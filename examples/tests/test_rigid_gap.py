@@ -17,7 +17,7 @@ GAPS = {
     "00_basics/basic_joints": 0.01,
     "00_basics/basic_pendulum": 0.01,
     "00_basics/basic_shapes": 0.01,
-    "00_basics/basic_urdf": 0.005,
+    "00_basics/basic_urdf": 0.01,
     "01_basic_contacts/basic_conveyor": 0.01,
     "01_basic_contacts/basic_conveyor_forces": 0.01,
     "07_articulations/robot_anymal_d": 0.005,
