@@ -122,8 +122,11 @@ class Example:
         q_base = wp.transformf((0.0, 0.0, 0.1), q_b)
         q_base = np.array(q_base)
         q_base = np.tile(q_base, (self.world_count, 1))
+        # Worlds do not collide, so place them on a grid at the same height: stacked 0.2 m apart, world 4095
+        # would start 819 m up and a many-world run would mostly measure free fall.
+        side = int(np.ceil(np.sqrt(self.world_count)))
         for w in range(self.world_count):
-            q_base[w, :3] += np.array([0.0, 0.0, 0.2]) * float(w)
+            q_base[w, :2] += 0.5 * np.array([w % side, w // side], dtype=np.float32)
         self.base_q.assign(q_base)
         if self.preset.name == "kamino":
             reset_config = newton.solvers.SolverKamino.ResetConfig(
@@ -223,7 +226,9 @@ class Example:
         self.viewer.end_frame()
 
     def test_final(self):
-        pass  # TODO: Add some assertions here once we have a more meaningful test scenario
+        """Verify final body poses and velocities remain finite."""
+        assert np.isfinite(self.state_0.body_q.numpy()).all(), "Body poses must remain finite"
+        assert np.isfinite(self.state_0.body_qd.numpy()).all(), "Body velocities must remain finite"
 
     @staticmethod
     def create_parser():
