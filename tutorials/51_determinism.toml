@@ -26,7 +26,7 @@ fit = "end"
 [param]
 name = "deterministic"
 text = """\
-wp.DeterministicMode.RUN_TO_RUN, together with CollisionPipeline(model, deterministic=True)."""
+wp.DeterministicMode.RUN_TO_RUN, together with CollisionPipeline(model, deterministic=wp.DeterministicMode.RUN_TO_RUN)."""
 
 [metric]
 key = "divergence_mm"
