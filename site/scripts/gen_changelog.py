@@ -105,6 +105,13 @@ REWRITE = {
     "22a34f901": "Add an experimental sparse direct loop-closure solve (closure_direct_factor=\"sparse\")",
     "e5876676e": "Add contact rows to the sparse direct loop-closure solve (closure_direct_contacts=\"elim\")",
     "1f0ad0983": "Speed up Nesterov momentum on large, densely coupled articulations such as closed loops",
+    "c427013c0": "Add implicit Coriolis, centrifugal and gyroscopic terms for articulations (velocity_terms_theta)",
+    "2c3e8b430": "Solve small mechanisms in the sparse direct loop-closure solve with a dense per-world factor",
+    "2c93088eb": "Pack several worlds per warp in the sparse direct solve's contact sweep",
+    "b560a5038": "Generate the dense closure solve for its factor's fill pattern and choose it by size",
+    "2752e6f9f": "Run sleeping model-change notifications on the device, so they can be graph-captured",
+    "3bc9b994d": "Check shape friction, friction modes and adhesion on the device in eager notifications",
+    "1f1435540": "Read the per-variant adhesion table directly when validating model changes",
 }
 
 # Merge commits of fork PRs: the PR author, since the merge commit names whoever merged it. A merge needs a REWRITE.
@@ -116,6 +123,13 @@ MERGE_AUTHOR = {
     "22a34f901": "vishal-2000",
     "e5876676e": "vishal-2000",
     "1f0ad0983": "jaredmejia",
+    "c427013c0": "vishal-2000",
+    "2c3e8b430": "vishal-2000",
+    "2c93088eb": "vishal-2000",
+    "b560a5038": "vishal-2000",
+    "2752e6f9f": "jaredmejia",
+    "3bc9b994d": "jaredmejia",
+    "1f1435540": "jaredmejia",
 }
 
 AREA_OVERRIDE: dict[str, str] = {
@@ -127,6 +141,13 @@ AREA_OVERRIDE: dict[str, str] = {
     "22a34f901": "Joints and drives",
     "e5876676e": "Joints and drives",
     "1f0ad0983": "Performance",
+    "c427013c0": "Joints and drives",
+    "2c3e8b430": "Performance",
+    "2c93088eb": "Performance",
+    "b560a5038": "Performance",
+    "2752e6f9f": "API and observables",
+    "3bc9b994d": "Performance",
+    "1f1435540": "Performance",
     "#5201": "Performance",
     "#5200": "Performance",
     "#5175": "Performance",

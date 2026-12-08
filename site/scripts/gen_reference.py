@@ -36,7 +36,8 @@ OUT = HERE.parent / "src" / "data" / "reference.json"
 CATEGORIES = {
     "Solve": ["solve_mode", "articulated_contact_response", "iterations", "relaxation", "cfm", "row_schedule",
               "nesterov_momentum", "velocity_iterations", "velocity_drive_mode", "deterministic",
-              "enable_bilateral_preelimination", "bilateral_preelimination_include_mimics"],
+              "enable_bilateral_preelimination", "bilateral_preelimination_include_mimics",
+              "velocity_terms_theta"],
     "Stabilization": ["baumgarte", "contact_regularization", "contact_speculative_scale", "contact_gap_gate"],
     "Contacts and friction": ["friction_anchor_beta", "friction_mode", "friction_combine", "contact_friction_scale",
                               "contact_warmstart", "contact_warmstart_decay", "enable_restitution",
@@ -128,6 +129,9 @@ WHEN = {
                              "several fast paths, so leave it off otherwise.",
     "drive_mode": "\"rows\" when drive torques must respect the effort limit exactly (torque-limited robots, "
                   "sim-to-real), or to solve drives together with contacts.",
+    "velocity_terms_theta": "0.5 for fast closed loops whose period drifts with the explicit Coriolis and "
+                            "gyroscopic terms; keep 0.0 otherwise. 0.5 can still diverge at a large step "
+                            "times angular rate, and can cost phase accuracy on slow loops.",
     "drive_stiffness_theta": "0.0 integrates drive stiffness symplectically, as MuJoCo integrates position "
                              "actuators, for mechanisms that flex on impact and should spring back without "
                              "losing drive energy each step. Only with drive_mode=\"augmented\".",

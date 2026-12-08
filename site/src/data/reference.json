@@ -1,8 +1,8 @@
 {
  "source": {
-  "commit": "06dd39d0aee6036c66aeb5358ba61ad798c594ec",
+  "commit": "835e69064b22e2fedcca0911c24be19a6f6cef62",
   "file": "newton/_src/solvers/steel/solver_steel.py",
-  "init_line": 2352
+  "init_line": 2425
  },
  "options": [
   {
@@ -19,7 +19,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2356
+   "line": 2429
   },
   {
    "name": "iterations",
@@ -35,7 +35,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2357
+   "line": 2430
   },
   {
    "name": "baumgarte",
@@ -51,7 +51,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2358
+   "line": 2431
   },
   {
    "name": "cfm",
@@ -67,7 +67,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2359
+   "line": 2432
   },
   {
    "name": "relaxation",
@@ -83,7 +83,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2360
+   "line": 2433
   },
   {
    "name": "update_mass_matrix_interval",
@@ -99,7 +99,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2361
+   "line": 2434
   },
   {
    "name": "enable_joint_limits",
@@ -115,7 +115,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2362
+   "line": 2435
   },
   {
    "name": "joint_limit_activation_gap",
@@ -134,7 +134,7 @@
     "default in Newton 1.8.0: float('inf')",
     "default in Newton main: float('inf')"
    ],
-   "line": 2363
+   "line": 2436
   },
   {
    "name": "enable_joint_velocity_limits",
@@ -150,7 +150,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2364
+   "line": 2437
   },
   {
    "name": "velocity_limit_activation_fraction",
@@ -166,7 +166,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2365
+   "line": 2438
   },
   {
    "name": "enable_joint_friction",
@@ -182,7 +182,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2366
+   "line": 2439
   },
   {
    "name": "articulation_constraint_max",
@@ -200,7 +200,7 @@
    "differences": [
     "default in Newton 1.8.0: 32"
    ],
-   "line": 2367
+   "line": 2440
   },
   {
    "name": "free_body_constraint_max",
@@ -216,7 +216,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2368
+   "line": 2441
   },
   {
    "name": "propagation_constraint_max",
@@ -232,7 +232,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2369
+   "line": 2442
   },
   {
    "name": "warn_constraint_overflow",
@@ -248,7 +248,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2370
+   "line": 2443
   },
   {
    "name": "row_watermark",
@@ -264,7 +264,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2371
+   "line": 2444
   },
   {
    "name": "drive_mode",
@@ -280,7 +280,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2372
+   "line": 2445
   },
   {
    "name": "fuse_joint_velocity_limits",
@@ -296,7 +296,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2373
+   "line": 2446
   },
   {
    "name": "enable_bilateral_preelimination",
@@ -312,7 +312,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2374
+   "line": 2447
   },
   {
    "name": "bilateral_preelimination_include_mimics",
@@ -328,7 +328,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2375
+   "line": 2448
   },
   {
    "name": "parallel_tree",
@@ -344,7 +344,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2376
+   "line": 2449
   },
   {
    "name": "reuse_kinematics",
@@ -353,14 +353,14 @@
    "units": "",
    "step": false,
    "category": "Performance",
-   "doc": "<p>Opt in to carrying the kinematics and inverse-dynamics terms the solver forms when it publishes a step's body state into the next step, instead of re-deriving them from the joint coordinates. The carry runs on CUDA only and stays off with gradients, joint velocity limits, sleeping, the parallel tree, or a FREE or DISTANCE joint that is not the first joint of its articulation; the attribute of the same name reports whether it runs. Off by default: every step then re-derives the kinematics from its input state and publishes through <code>eval_fk</code>, as before. With the carry on, the terms belong to the state object they were published into: <code>reset</code> drops them for the selected worlds, <code>notify_model_changed</code> drops them for joint, body and model property changes, a coupler's input-state notice drops them, and a step whose input state is another object recomputes them; a caller that overwrites or replaces <code>joint_q</code>, <code>joint_qd</code> or <code>body_q</code> of that state outside <code>step</code> must call <code>notify_state_changed</code> (or <code>reset</code> with a world mask) first. The published body poses and velocities then come from the solver's own kinematics and can differ from <code>eval_fk</code>'s in their last bit.</p>",
+   "doc": "<p>Opt in to carrying the kinematics and inverse-dynamics terms the solver forms when it publishes a step's body state into the next step, instead of re-deriving them from the joint coordinates. The carry runs on CUDA only and stays off with gradients, joint velocity limits, sleeping or the parallel tree; the attribute of the same name reports whether it runs. Off by default: every step then re-derives the kinematics from its input state and publishes through <code>eval_fk</code>, as before. With the carry on, the terms belong to the state object they were published into: <code>reset</code> drops them for the selected worlds, <code>notify_model_changed</code> drops them for joint, body and model property changes, a coupler's input-state notice drops them, and a step whose input state is another object recomputes them; a caller that overwrites or replaces <code>joint_q</code>, <code>joint_qd</code> or <code>body_q</code> of that state outside <code>step</code> must call <code>notify_state_changed</code> (or <code>reset</code> with a world mask) first. The published body poses and velocities then come from the solver's own kinematics and can differ from <code>eval_fk</code>'s in their last bit.</p>",
    "when": "Time it on your scene; call notify_state_changed after writing state outside step().",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2377
+   "line": 2450
   },
   {
    "name": "use_parallel_streams",
@@ -376,7 +376,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2378
+   "line": 2451
   },
   {
    "name": "double_buffer",
@@ -392,7 +392,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2379
+   "line": 2452
   },
   {
    "name": "friction_anchor_beta",
@@ -408,7 +408,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2380
+   "line": 2453
   },
   {
    "name": "contact_regularization",
@@ -424,7 +424,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2381
+   "line": 2454
   },
   {
    "name": "velocity_iterations",
@@ -440,7 +440,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2382
+   "line": 2455
   },
   {
    "name": "velocity_drive_mode",
@@ -456,7 +456,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2383
+   "line": 2456
   },
   {
    "name": "row_schedule",
@@ -472,7 +472,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2384
+   "line": 2457
   },
   {
    "name": "friction_mode",
@@ -488,7 +488,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2385
+   "line": 2458
   },
   {
    "name": "contact_warmstart",
@@ -504,7 +504,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2386
+   "line": 2459
   },
   {
    "name": "contact_warmstart_decay",
@@ -520,7 +520,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2387
+   "line": 2460
   },
   {
    "name": "enable_restitution",
@@ -536,7 +536,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2388
+   "line": 2461
   },
   {
    "name": "restitution_velocity_threshold",
@@ -552,7 +552,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2389
+   "line": 2462
   },
   {
    "name": "contact_speculative_scale",
@@ -568,7 +568,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2390
+   "line": 2463
   },
   {
    "name": "contact_gap_gate",
@@ -584,7 +584,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2391
+   "line": 2464
   },
   {
    "name": "contact_friction_scale",
@@ -600,7 +600,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2392
+   "line": 2465
   },
   {
    "name": "contact_friction_position_iterations",
@@ -616,7 +616,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2393
+   "line": 2466
   },
   {
    "name": "contact_friction_gap_max",
@@ -632,7 +632,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2394
+   "line": 2467
   },
   {
    "name": "contact_shared_anchor",
@@ -648,7 +648,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2395
+   "line": 2468
   },
   {
    "name": "contact_friction_shared_anchor",
@@ -664,7 +664,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2396
+   "line": 2469
   },
   {
    "name": "contact_torsion_device",
@@ -680,7 +680,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2397
+   "line": 2470
   },
   {
    "name": "contact_compliance",
@@ -696,7 +696,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2398
+   "line": 2471
   },
   {
    "name": "enable_sleeping",
@@ -712,7 +712,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2399
+   "line": 2472
   },
   {
    "name": "sleep_linear_threshold",
@@ -728,7 +728,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2400
+   "line": 2473
   },
   {
    "name": "sleep_angular_threshold",
@@ -744,7 +744,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2401
+   "line": 2474
   },
   {
    "name": "sleep_quiet_time",
@@ -760,7 +760,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2402
+   "line": 2475
   },
   {
    "name": "sleep_skip_constraints",
@@ -776,7 +776,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2403
+   "line": 2476
   },
   {
    "name": "articulated_contact_response",
@@ -792,7 +792,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2404
+   "line": 2477
   },
   {
    "name": "propagation_same_articulation_rows",
@@ -808,7 +808,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2405
+   "line": 2478
   },
   {
    "name": "propagation_cached_response",
@@ -824,7 +824,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2406
+   "line": 2479
   },
   {
    "name": "propagation_cached_response_body_max",
@@ -840,7 +840,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2407
+   "line": 2480
   },
   {
    "name": "propagation_color_order",
@@ -849,7 +849,7 @@
    "units": "",
    "step": false,
    "category": "Propagation response",
-   "doc": "<p>Order in which <code>solve_mode=\"colored\"</code> colors a world's contacts and runs those left without a batch: <code>\"contact\"</code> (default) by contact index, or <code>\"longest_first\"</code> by row count, longest first, then contact index. A batch takes as long as its longest contact, so <code>\"longest_first\"</code> puts long contacts together, which shortens the sweep where one body carries many contacts with different row counts; on some stacked scenes it converges more slowly at a fixed iteration count. <code>\"rotating\"</code> walks the contact-index order in a different deterministic permutation every step. Gauss-Seidel favours the contacts it solves last, so a fixed order over a sorted contact stream (<code>CollisionPipeline(deterministic=True)</code> or contact matching) can favour the same contacts every step and twist a symmetric grasp; rotating spreads that over the contacts. Equal contact streams and step counts give equal orders; reproducible runs still need <code>deterministic</code> and a deterministic pipeline. It supports fewer than 1,048,583 propagation rows per world. <code>solve_mode=\"serial\"</code> ignores it.</p>",
+   "doc": "<p>Order in which <code>solve_mode=\"colored\"</code> colors a world's contacts and runs those left without a batch: <code>\"contact\"</code> (default) by contact index, or <code>\"longest_first\"</code> by row count, longest first, then contact index. A batch takes as long as its longest contact, so <code>\"longest_first\"</code> puts long contacts together, which shortens the sweep where one body carries many contacts with different row counts; on some stacked scenes it converges more slowly at a fixed iteration count. <code>\"rotating\"</code> walks the contact-index order in a different deterministic permutation every step. Gauss-Seidel favours the contacts it solves last, so a fixed order over a sorted contact stream (a <code>RUN_TO_RUN</code> <code>CollisionPipeline</code> or contact matching) can favour the same contacts every step and twist a symmetric grasp; rotating spreads that over the contacts. Equal contact streams and step counts give equal orders; reproducible runs still need <code>deterministic</code> and a deterministic pipeline. It supports fewer than 1,048,583 propagation rows per world. <code>solve_mode=\"serial\"</code> ignores it.</p>",
    "when": "\"rotating\" spreads Gauss-Seidel bias over a symmetric grasp on a sorted contact stream; \"longest_first\" can shorten sweeps with uneven row counts.",
    "available": {
     "Newton 1.8.0": true,
@@ -859,7 +859,7 @@
     "'rotating' not in Newton 1.8.0",
     "'rotating' not in Newton main"
    ],
-   "line": 2408
+   "line": 2481
   },
   {
    "name": "friction_combine",
@@ -875,7 +875,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2409
+   "line": 2482
   },
   {
    "name": "restitution_combine",
@@ -891,7 +891,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2410
+   "line": 2483
   },
   {
    "name": "free_rigid_torsional_friction",
@@ -907,7 +907,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2411
+   "line": 2484
   },
   {
    "name": "free_rigid_rolling_friction",
@@ -923,7 +923,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2412
+   "line": 2485
   },
   {
    "name": "deterministic",
@@ -932,14 +932,14 @@
    "units": "",
    "step": false,
    "category": "Solve",
-   "doc": "<p>Run-to-run determinism of the solve. Pass a <code>DeterministicMode</code>, or <code>None</code> (default) to inherit <code>wp.config.deterministic</code>, which defaults to <code>NOT_GUARANTEED</code>. With <code>RUN_TO_RUN</code> the solver reserves its constraint rows in a fixed order instead of the order in which GPU threads reach the per-world row counters: joint rows in articulation order, contact rows in contact-buffer order within each world. Mimic and loop-closure rows take element order in either mode, since they couple the DOFs of one articulation and a serial sweep visits rows in slot order. Given identical inputs, including identically ordered contacts, repeated runs are then bitwise identical on the same GPU model, driver and Warp build, eagerly and under CUDA graph replay; combine it with <code>CollisionPipeline(deterministic=True)</code> for a reproducible contact order (see :ref:`Deterministic Contacts`). A world that overflows a row capacity keeps the rows of its earliest contacts and drops the rest, so unchanged inputs drop the same contacts every step; overflowed steps remain flagged in <code>constraint_overflow</code>. The mode adds a per-step sort of the contacts by world and row family and 24 bytes of storage per contact slot. With the <code>\"propagation\"</code> response it also lists each world's contact-active bodies by body index and sums each body's warm-start seed in row order. The seed walks a world's rows serially, so its cost grows with the contact rows in one world; <code>solve_mode=\"colored\"</code> regroups a world's contact rows by color, an order fixed by the contact set. <code>GPU_TO_GPU</code> is not supported: passing it raises <code>ValueError</code>, and an inherited one emits a <code>NewtonWarning</code> and runs <code>RUN_TO_RUN</code>. <code>deterministic</code> reports the mode that runs, after any fallback. <code>BODY_PARENT_F</code> sums contact wrenches with atomics, so it is outside this guarantee. Steel's kernel modules always opt out of Warp's <code>deterministic</code> module option, so a process-wide <code>wp.config.deterministic</code> only selects this mode.</p>",
+   "doc": "<p>Run-to-run determinism of the solve. Pass a <code>DeterministicMode</code>, or <code>None</code> (default) to inherit <code>wp.config.deterministic</code>, which defaults to <code>NOT_GUARANTEED</code>. With <code>RUN_TO_RUN</code> the solver reserves its constraint rows in a fixed order instead of the order in which GPU threads reach the per-world row counters: joint rows in articulation order, contact rows in contact-buffer order within each world. Mimic and loop-closure rows take element order in either mode, since they couple the DOFs of one articulation and a serial sweep visits rows in slot order. Given identical inputs, including identically ordered contacts, repeated runs are then bitwise identical on the same GPU model, driver and Warp build, eagerly and under CUDA graph replay; combine it with <code>CollisionPipeline(deterministic=wp.DeterministicMode.RUN_TO_RUN)</code> for a reproducible contact order (see :ref:`Deterministic Contacts`). A world that overflows a row capacity keeps the rows of its earliest contacts and drops the rest, so unchanged inputs drop the same contacts every step; overflowed steps remain flagged in <code>constraint_overflow</code>. The mode adds a per-step sort of the contacts by world and row family and 24 bytes of storage per contact slot. With the <code>\"propagation\"</code> response it also lists each world's contact-active bodies by body index and sums each body's warm-start seed in row order. The seed walks a world's rows serially, so its cost grows with the contact rows in one world; <code>solve_mode=\"colored\"</code> regroups a world's contact rows by color, an order fixed by the contact set. <code>GPU_TO_GPU</code> is not supported: passing it raises <code>ValueError</code>, and an inherited one emits a <code>NewtonWarning</code> and runs <code>RUN_TO_RUN</code>. <code>deterministic</code> reports the mode that runs, after any fallback. <code>BODY_PARENT_F</code> sums contact wrenches with atomics, so it is outside this guarantee. Steel's kernel modules always opt out of Warp's <code>deterministic</code> module option, so a process-wide <code>wp.config.deterministic</code> only selects this mode.</p>",
    "when": "Set wp.DeterministicMode.RUN_TO_RUN for tests, debugging and data generation that must reproduce bit for bit. Pair it with CollisionPipeline(deterministic=True).",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2413
+   "line": 2486
   },
   {
    "name": "nesterov_momentum",
@@ -957,7 +957,7 @@
    "differences": [
     "default in Newton main: False"
    ],
-   "line": 2414
+   "line": 2487
   },
   {
    "name": "drive_stiffness_theta",
@@ -973,7 +973,23 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2415
+   "line": 2488
+  },
+  {
+   "name": "velocity_terms_theta",
+   "type": "float",
+   "default": "0.0",
+   "units": "",
+   "step": false,
+   "category": "Solve",
+   "doc": "<p>Weight <code>theta</code> in <code>[0, 0.5]</code> of the end-of-step velocity in the velocity-product forces of the inverse dynamics (Coriolis, centrifugal, gyroscopic), in first-order form: each step measures <code>-theta * dt * H^-1 D (qd - qd_0)</code>, with <code>D</code> the derivative of the joint bias force <code>c(q, qd)</code> with respect to <code>qd</code> at the start-of-step velocity <code>qd_0</code> and <code>qd</code> the solved velocity, and adds it to the next step's unconstrained prediction. That step's constraint solve projects it, so every loop closure and contact still meets its velocity target at the end of each step; the one-step delay changes the step by <code>O(dt^3)</code>. <code>0</code> (the default) keeps the explicit bias and adds no work. The explicit bias leaves a fast closed loop with a frequency error first order in <code>dt</code>; the weight scales it by <code>1 - 2 * theta</code>, so <code>0.5</code> cancels it. On a four-bar swinging for 10 s at a 1.04 ms step the crank angle error is 17 deg at <code>0</code> and 0.6 deg at <code>0.5</code>. The delay makes the step a two-step recurrence that is only conditionally stable: for a gyroscopic mode with <code>a = dt * eig(H^-1 D)</code> imaginary, the step grows faster than the explicit one once <code>|a|</code> passes about 0.84 at <code>0.5</code>, so it can still diverge at a large <code>dt</code> times the angular rate. Weights above <code>0.5</code> are rejected: they cross that bound earlier (0.66 at <code>1</code>), add energy on fast loops and diverge sooner, so <code>1</code> does not behave like MuJoCo's <code>implicit</code> integrator although it matches it to first order. On slow loops <code>0.5</code> can cost some phase accuracy. A nonzero <code>theta</code> costs one more inverse-dynamics pass and mass solve per step. The delayed correction applies only to articulations whose input velocity is, bitwise, the one the previous step published; a written velocity or a <code>reset</code> of their world drops it. Single free rigid bodies keep their own gyroscopic update. Construction-only.</p>",
+   "when": "0.5 for fast closed loops whose period drifts with the explicit Coriolis and gyroscopic terms; keep 0.0 otherwise. 0.5 can still diverge at a large step times angular rate, and can cost phase accuracy on slow loops.",
+   "available": {
+    "Newton 1.8.0": false,
+    "Newton main": false
+   },
+   "differences": [],
+   "line": 2489
   }
  ],
  "attributes": [
@@ -1005,7 +1021,7 @@
    "usd": "physxRigidBody:maxLinearVelocity",
    "mjcf": "",
    "units": "m/s",
-   "doc": "<p>bound the velocity of free bodies (<code>physxRigidBody:maxLinearVelocity</code> and <code>physxRigidBody:maxAngularVelocity</code>, default unbounded).</p>"
+   "doc": "<p>bound the velocity of free bodies (<code>physxRigidBody:maxLinearVelocity</code> and <code>physxRigidBody:maxAngularVelocity</code>, default unbounded). The solver adds their rows only when a free body has a finite limit at construction; notify <code>BODY_PROPERTIES</code> after editing them.</p>"
   },
   {
    "name": "steel:rigid_body_max_angular_velocity",
@@ -1015,7 +1031,7 @@
    "usd": "physxRigidBody:maxAngularVelocity",
    "mjcf": "",
    "units": "rad/s",
-   "doc": "<p>bound the velocity of free bodies (<code>physxRigidBody:maxLinearVelocity</code> and <code>physxRigidBody:maxAngularVelocity</code>, default unbounded).</p>"
+   "doc": "<p>bound the velocity of free bodies (<code>physxRigidBody:maxLinearVelocity</code> and <code>physxRigidBody:maxAngularVelocity</code>, default unbounded). The solver adds their rows only when a free body has a finite limit at construction; notify <code>BODY_PROPERTIES</code> after editing them.</p>"
   },
   {
    "name": "steel:min_torsional_patch_radius",
@@ -1260,8 +1276,8 @@
   }
  ],
  "counts": {
-  "options": 60,
-  "documented": 60,
+  "options": 61,
+  "documented": 61,
   "step_options": 9,
   "attributes": 8,
   "inputs": 28,
