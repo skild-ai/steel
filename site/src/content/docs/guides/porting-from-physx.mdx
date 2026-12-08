@@ -17,7 +17,7 @@ What Newton's importer reads from PhysX USD, and where Steel uses it.
 |---|---|---|
 | `physxRigidBody:angularDamping` | `steel:rigid_body_angular_damping` | Free bodies and floating bases; default 0.05 as in PhysX. |
 | `physxRigidBody:linearDamping` | `steel:rigid_body_linear_damping` | Same bodies; default 0. |
-| `physxRigidBody:maxLinearVelocity` | `steel:rigid_body_max_linear_velocity` | m/s. Enforced as free-body rows, which take free-body capacity. |
+| `physxRigidBody:maxLinearVelocity` | `steel:rigid_body_max_linear_velocity` | m/s. Enforced as free-body rows, which take free-body capacity, when a free body has a finite limit at construction. |
 | `physxRigidBody:maxAngularVelocity` | `steel:rigid_body_max_angular_velocity` | Converted from deg/s to rad/s on import. |
 | `physxRigidBody:maxDepenetrationVelocity` | `steel:rigid_body_max_depenetration_velocity` | Bounds the contact correction velocity of free bodies. |
 | `physxRigidBody:disableGravity` | body gravity flag | Steel honors per-body gravity disable. |
