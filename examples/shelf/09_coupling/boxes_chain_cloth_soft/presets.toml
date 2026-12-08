@@ -62,7 +62,7 @@ status = "works"
 sim = { fps = 60, substeps = 8 }
 model = { rigid_gap = 0.01 }
 solver = { coupling_mode = "lagged", proxy_iterations = 1, mass_scale = 1.0, collide_interval = 1 }
-entries.kamino.solver = { use_collision_detector = false, use_fk_solver = false, dynamics = { preconditioning = true }, padmm = { max_iterations = 120, primal_tolerance = 1.0e-5, dual_tolerance = 1.0e-5, compl_tolerance = 1.0e-5, rho_0 = 0.1, use_acceleration = true, warmstart_mode = "containers" } }
+entries.kamino.solver = { use_collision_detector = false, use_fk_solver = false, dynamics = { preconditioning = true }, padmm = { max_iterations = 120, primal_tolerance = 1.0e-5, dual_tolerance = 1.0e-5, rho_0 = 0.1, use_acceleration = true, warmstart_mode = "containers" } }
 entries.vbd.solver = { iterations = 10, friction_epsilon = 0.01, particle_enable_self_contact = true, particle_self_contact_margin = 0.01, particle_self_contact_gap = 0.0 }
 checked = "2026-12-02, newton 06dd39d0a, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 

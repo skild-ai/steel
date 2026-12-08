@@ -52,7 +52,7 @@ checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 status = "works"
 sim = { fps = 100, substeps = 6 }
 collision = { interval = 2, speculative_contact_gap_max = 0.1 }
-solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dynamics = { cull_speculative_contacts = false }, dvi = { max_alternating_iterations = 2 } }
+solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, dynamics = { cull_unreachable_contacts = false }, dvi = { max_alternating_iterations = 2 } }
 model = { rigid_gap = 0.01, default_shape_cfg = { mu_torsional = 0.01, mu_rolling = 3e-3 } }
 checked = "2026-12-05, newton 06dd39d0a, NVIDIA RTX A6000"
 

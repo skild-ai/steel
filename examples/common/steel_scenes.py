@@ -217,6 +217,9 @@ class SceneExample:
         collision = {"contact_matching": matching, **self.preset.collision}
         if isinstance(collision.get("body_pair_reduction"), dict):  # a TOML table: the BodyPairReductionConfig fields
             collision["body_pair_reduction"] = newton.CollisionPipeline.BodyPairReductionConfig(**collision["body_pair_reduction"])
+        if isinstance(collision.get("deterministic"), bool):  # TOML has no enums: true means RUN_TO_RUN
+            on = collision["deterministic"]
+            collision["deterministic"] = wp.DeterministicMode.RUN_TO_RUN if on else wp.DeterministicMode.NOT_GUARANTEED
         self.collision_pipeline = newton.CollisionPipeline(self.model, **collision)
         self.contacts = self.collision_pipeline.contacts()
 
