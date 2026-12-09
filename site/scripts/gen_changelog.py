@@ -112,6 +112,15 @@ REWRITE = {
     "2752e6f9f": "Run sleeping model-change notifications on the device, so they can be graph-captured",
     "3bc9b994d": "Check shape friction, friction modes and adhesion on the device in eager notifications",
     "1f1435540": "Read the per-variant adhesion table directly when validating model changes",
+    "866493717": "Keep Nesterov momentum stable when three or more mimic constraints share a DOF",
+    "1c5ade164": "Use sparse mass factors for branched articulations up to 128 DOFs and for mixed topologies",
+    "cf2bf0703": "Elide unused buffers and fuse dense row preparation",
+    "ba95c4eaf": "Build loop-closure rows in each row group's eigenbasis (closure_row_basis)",
+    "cba1acb7f": "Read one shared articulation layout in the tree passes (shared_articulation_model)",
+    "5361d02e3": "Flag unnotified finite rigid-body velocity limits in the constraint status check",
+    "6004ce60e": "Review follow-ups for the dense closure solve's size choice and the packed contact sweep",
+    "5c04f385f": "Bound normalized loop-closure errors near singular poses",
+    "5a90c251b": "Add joint-limit and mimic rows, and Nesterov momentum, to the sparse direct loop-closure solve",
 }
 
 # Merge commits of fork PRs: the PR author, since the merge commit names whoever merged it. A merge needs a REWRITE.
@@ -130,6 +139,15 @@ MERGE_AUTHOR = {
     "2752e6f9f": "jaredmejia",
     "3bc9b994d": "jaredmejia",
     "1f1435540": "jaredmejia",
+    "866493717": "jaredmejia",
+    "1c5ade164": "xueminchi",
+    "cf2bf0703": "xueminchi",
+    "ba95c4eaf": "vishal-2000",
+    "cba1acb7f": "vishal-2000",
+    "5361d02e3": "jaredmejia",
+    "6004ce60e": "vishal-2000",
+    "5c04f385f": "jaredmejia",
+    "5a90c251b": "vishal-2000",
 }
 
 AREA_OVERRIDE: dict[str, str] = {
