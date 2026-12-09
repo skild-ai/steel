@@ -36,7 +36,8 @@ OUT = HERE.parent / "src" / "data" / "reference.json"
 CATEGORIES = {
     "Solve": ["solve_mode", "articulated_contact_response", "iterations", "relaxation", "cfm", "row_schedule",
               "nesterov_momentum", "velocity_iterations", "velocity_drive_mode", "deterministic",
-              "enable_bilateral_preelimination", "bilateral_preelimination_include_mimics"],
+              "enable_bilateral_preelimination", "bilateral_preelimination_include_mimics",
+              "velocity_terms_theta", "closure_row_basis"],
     "Stabilization": ["baumgarte", "contact_regularization", "contact_speculative_scale", "contact_gap_gate"],
     "Contacts and friction": ["friction_anchor_beta", "friction_mode", "friction_combine", "contact_friction_scale",
                               "contact_warmstart", "contact_warmstart_decay", "enable_restitution",
@@ -54,7 +55,7 @@ CATEGORIES = {
     "Sleeping": ["enable_sleeping", "sleep_linear_threshold", "sleep_angular_threshold", "sleep_quiet_time",
                  "sleep_skip_constraints"],
     "Performance": ["update_mass_matrix_interval", "parallel_tree", "reuse_kinematics", "use_parallel_streams",
-                    "double_buffer"],
+                    "double_buffer", "shared_articulation_model"],
 }
 
 # When to change an option. Hand-written guidance; every option must have an entry.
@@ -128,6 +129,11 @@ WHEN = {
                              "several fast paths, so leave it off otherwise.",
     "drive_mode": "\"rows\" when drive torques must respect the effort limit exactly (torque-limited robots, "
                   "sim-to-real), or to solve drives together with contacts.",
+    "velocity_terms_theta": "0.5 for fast closed loops whose period drifts with the explicit Coriolis and "
+                            "gyroscopic terms; keep 0.0 otherwise. 0.5 can still diverge at a large step "
+                            "times angular rate, and can cost phase accuracy on slow loops.",
+    "closure_row_basis": "Leave at \"eig\". \"world\" builds the world-axis rows of earlier pins, to compare "
+                         "against results recorded before the eigenbasis rows.",
     "drive_stiffness_theta": "0.0 integrates drive stiffness symplectically, as MuJoCo integrates position "
                              "actuators, for mechanisms that flex on impact and should spring back without "
                              "losing drive energy each step. Only with drive_mode=\"augmented\".",
@@ -165,6 +171,8 @@ WHEN = {
     "use_parallel_streams": "Models with several articulation sizes, or many independent single-DOF joints on one "
                             "base.",
     "double_buffer": "Time it on your scene; results are unchanged.",
+    "shared_articulation_model": "Leave on; results are unchanged. Set False only to time the per-articulation "
+                                 "kernels.",
 }
 
 MODEL_ROLE = r":(?:attr|class|meth|func):`~?newton\.((?:Model|State|Control|Contacts|ModelBuilder\.ShapeConfig)\.\w+)`"
