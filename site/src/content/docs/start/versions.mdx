@@ -27,7 +27,9 @@ Steel reaches users through three builds. New Steel work lands first on [skild-a
 | One-launch colored solve for few large worlds (automatic) | no | no | yes |
 | `drive_stiffness_theta` (symplectic augmented drives) | no | no | yes |
 | Last solved `contact_f` of sleeping islands | no | yes | yes |
-| Sparse direct loop-closure solve, with contact rows (experimental) | no | no | yes |
+| Sparse direct loop-closure solve, with contact, joint-limit and mimic rows (experimental) | no | no | yes |
+| Loop-closure rows in each row group's eigenbasis (`closure_row_basis`) | no | no | yes, `"eig"` by default |
+| `shared_articulation_model` (one shared layout read for identical articulations) | no | no | yes, on by default |
 | `velocity_terms_theta` (implicit Coriolis and gyroscopic terms of articulations) | no | no | yes |
 | MuJoCo-style tendons | no | no | in review |
 
