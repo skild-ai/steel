@@ -59,7 +59,7 @@ height of 0.250 m. Late friction lets the slope boxes creep."""
 [[concept.consider]]
 term = "Cost"
 text = """\
-On the pile at 1024 worlds: 7.1 ms default, 5.9 ms with friction in the last 4 iterations, 4.5 \
+On the pile at 1024 worlds: 7.1 ms default, 5.9 ms with friction in the last 4 iterations, 4.4 \
 ms with gap_max=0."""
 
 [[concept.consider]]

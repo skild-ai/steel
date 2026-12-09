@@ -42,7 +42,7 @@ original mesh or URDF is absent.
 
 Newton-derived examples retain their original copyright and Apache-2.0 SPDX
 headers. The pinned Newton dependency is
-[835e6906](https://github.com/skild-ai/newton/blob/2d6900ee5ee5f61effd7cb71e192115767aeed22/LICENSE.md).
+[2d6900ee5](https://github.com/skild-ai/newton/blob/2d6900ee5ee5f61effd7cb71e192115767aeed22/LICENSE.md).
 
 The 27 Steel WebGPU ports (16 builder scenes and 11 exported scenes) identify
 **steel-webgpu as their direct source** in the source header and `presets.toml`.
