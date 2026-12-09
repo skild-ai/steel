@@ -1,8 +1,8 @@
 {
  "source": {
-  "commit": "835e69064b22e2fedcca0911c24be19a6f6cef62",
+  "commit": "2d6900ee5ee5f61effd7cb71e192115767aeed22",
   "file": "newton/_src/solvers/steel/solver_steel.py",
-  "init_line": 2425
+  "init_line": 2523
  },
  "options": [
   {
@@ -19,7 +19,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2429
+   "line": 2527
   },
   {
    "name": "iterations",
@@ -35,7 +35,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2430
+   "line": 2528
   },
   {
    "name": "baumgarte",
@@ -44,14 +44,14 @@
    "units": "",
    "step": true,
    "category": "Stabilization",
-   "doc": "<p>Baumgarte position-correction factor of contact, joint-limit, mimic and loop-closure rows, as a fraction of the position error removed per step. On a loop closure it sets how much of the closure gap each step removes: with a steady drift per step, the gap settles near <code>drift / baumgarte</code>.</p>",
+   "doc": "<p>Baumgarte position-correction factor of contact, joint-limit, mimic and loop-closure rows, as a fraction of the position error removed per step. On a loop closure it sets how much of the closure gap each step removes: with a steady drift per step, the gap settles near <code>drift / baumgarte</code>. Each closure row's error, normalized by the norm of the row's Jacobian, is clamped to 0.5 as a numerical safeguard, which bounds the correction a large gap along a nearly degenerate row asks for in one step.</p>",
    "when": "Up to 0.5 for light bodies pressed into the ground by heavy ones. Higher values launched bodies in testing; prefer velocity_iterations for deep start overlaps.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2431
+   "line": 2529
   },
   {
    "name": "cfm",
@@ -67,7 +67,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2432
+   "line": 2530
   },
   {
    "name": "relaxation",
@@ -83,7 +83,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2433
+   "line": 2531
   },
   {
    "name": "update_mass_matrix_interval",
@@ -99,7 +99,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2434
+   "line": 2532
   },
   {
    "name": "enable_joint_limits",
@@ -115,7 +115,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2435
+   "line": 2533
   },
   {
    "name": "joint_limit_activation_gap",
@@ -134,7 +134,7 @@
     "default in Newton 1.8.0: float('inf')",
     "default in Newton main: float('inf')"
    ],
-   "line": 2436
+   "line": 2534
   },
   {
    "name": "enable_joint_velocity_limits",
@@ -150,7 +150,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2437
+   "line": 2535
   },
   {
    "name": "velocity_limit_activation_fraction",
@@ -166,7 +166,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2438
+   "line": 2536
   },
   {
    "name": "enable_joint_friction",
@@ -182,7 +182,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2439
+   "line": 2537
   },
   {
    "name": "articulation_constraint_max",
@@ -200,7 +200,7 @@
    "differences": [
     "default in Newton 1.8.0: 32"
    ],
-   "line": 2440
+   "line": 2538
   },
   {
    "name": "free_body_constraint_max",
@@ -216,7 +216,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2441
+   "line": 2539
   },
   {
    "name": "propagation_constraint_max",
@@ -232,7 +232,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2442
+   "line": 2540
   },
   {
    "name": "warn_constraint_overflow",
@@ -248,7 +248,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2443
+   "line": 2541
   },
   {
    "name": "row_watermark",
@@ -264,7 +264,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2444
+   "line": 2542
   },
   {
    "name": "drive_mode",
@@ -280,7 +280,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2445
+   "line": 2543
   },
   {
    "name": "fuse_joint_velocity_limits",
@@ -296,7 +296,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2446
+   "line": 2544
   },
   {
    "name": "enable_bilateral_preelimination",
@@ -312,7 +312,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2447
+   "line": 2545
   },
   {
    "name": "bilateral_preelimination_include_mimics",
@@ -328,7 +328,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2448
+   "line": 2546
   },
   {
    "name": "parallel_tree",
@@ -337,14 +337,30 @@
    "units": "",
    "step": false,
    "category": "Performance",
-   "doc": "<p>Traverse the independent branches of each articulation tree in parallel (forward kinematics and dynamics, the inverse-dynamics backward pass and state publication), with up to 32 threads per articulation instead of one. Results match the serial traversal up to floating-point summation order. Unbranched articulations, models whose joints are not ordered parent before child, and CPU devices keep the serial traversal. Broad trees can benefit; narrow trees can be slower, so measure the full step before enabling it.</p>",
+   "doc": "<p>Traverse the independent branches of each articulation tree in parallel (forward kinematics and dynamics, the inverse-dynamics backward pass, the drive pass, the composite-inertia reduction, the root-relative poses of loop closures and state publication, plus the articulated-body factor and solve, which run only with <code>mass_solve=\"articulated_body\"</code> set through the internal <code>kernel_overrides</code> test seam), with up to 32 threads per articulation instead of one. Forward kinematics and inverse dynamics match the serial traversal up to floating-point summation order; the other passes match it bit for bit. Articulations closed by loop joints traverse their spanning tree; the loop joints stay constraint rows. Unbranched articulations, models whose joints are not ordered parent before child, and CPU devices keep the serial traversal. Broad trees can benefit; narrow trees can be slower, so measure the full step before enabling it.</p>",
    "when": "Broad trees such as hands; time the full step before keeping it.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2449
+   "line": 2547
+  },
+  {
+   "name": "shared_articulation_model",
+   "type": "bool",
+   "default": "True",
+   "units": "",
+   "step": false,
+   "category": "Performance",
+   "doc": "<p>Read the model layout of replicated articulations once for all of them. <code>True</code> (default) turns this on whenever every articulation shares one layout and keeps the per-articulation kernels otherwise; <code>False</code> always keeps the per-articulation kernels. The layout is the joint count, types, DOF dimensions, parents and children, and coordinate and DOF offsets, relative to the articulation's first joint, body, coordinate and DOF; the root joint's parent must be the world and every other parent the world or a body moved by one of the articulation's own joints. With it, forward kinematics and the root-relative poses of loop closures read the layout once for all articulations, in the serial traversal and in <code>parallel_tree</code> when every articulation is in one tree group. While every articulation's joint frames, body COM, mass, inertia and gravity flag equal the first one's bit for bit, those are read from the first articulation too, so the threads of a warp read one address and only the state is per world. The root joint's parent frame, which places each copy, and the joint axes stay per articulation. Joint, body and body-inertial notifications re-compare the copies on the device, also inside CUDA graph capture, so per-world edits such as mass randomization switch every articulation back to its own data. Results match the per-articulation kernels bit for bit, so the option only changes speed.</p>",
+   "when": "Leave on; results are unchanged. Set False only to time the per-articulation kernels.",
+   "available": {
+    "Newton 1.8.0": false,
+    "Newton main": false
+   },
+   "differences": [],
+   "line": 2548
   },
   {
    "name": "reuse_kinematics",
@@ -360,7 +376,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2450
+   "line": 2549
   },
   {
    "name": "use_parallel_streams",
@@ -376,7 +392,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2451
+   "line": 2550
   },
   {
    "name": "double_buffer",
@@ -392,7 +408,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2452
+   "line": 2551
   },
   {
    "name": "friction_anchor_beta",
@@ -408,7 +424,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2453
+   "line": 2552
   },
   {
    "name": "contact_regularization",
@@ -424,7 +440,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2454
+   "line": 2553
   },
   {
    "name": "velocity_iterations",
@@ -440,7 +456,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2455
+   "line": 2554
   },
   {
    "name": "velocity_drive_mode",
@@ -456,7 +472,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2456
+   "line": 2555
   },
   {
    "name": "row_schedule",
@@ -472,7 +488,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2457
+   "line": 2556
   },
   {
    "name": "friction_mode",
@@ -488,7 +504,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2458
+   "line": 2557
   },
   {
    "name": "contact_warmstart",
@@ -504,7 +520,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2459
+   "line": 2558
   },
   {
    "name": "contact_warmstart_decay",
@@ -520,7 +536,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2460
+   "line": 2559
   },
   {
    "name": "enable_restitution",
@@ -536,7 +552,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2461
+   "line": 2560
   },
   {
    "name": "restitution_velocity_threshold",
@@ -552,7 +568,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2462
+   "line": 2561
   },
   {
    "name": "contact_speculative_scale",
@@ -568,7 +584,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2463
+   "line": 2562
   },
   {
    "name": "contact_gap_gate",
@@ -584,7 +600,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2464
+   "line": 2563
   },
   {
    "name": "contact_friction_scale",
@@ -600,7 +616,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2465
+   "line": 2564
   },
   {
    "name": "contact_friction_position_iterations",
@@ -616,7 +632,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2466
+   "line": 2565
   },
   {
    "name": "contact_friction_gap_max",
@@ -632,7 +648,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2467
+   "line": 2566
   },
   {
    "name": "contact_shared_anchor",
@@ -648,7 +664,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2468
+   "line": 2567
   },
   {
    "name": "contact_friction_shared_anchor",
@@ -664,7 +680,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2469
+   "line": 2568
   },
   {
    "name": "contact_torsion_device",
@@ -680,7 +696,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2470
+   "line": 2569
   },
   {
    "name": "contact_compliance",
@@ -696,7 +712,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2471
+   "line": 2570
   },
   {
    "name": "enable_sleeping",
@@ -712,7 +728,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2472
+   "line": 2571
   },
   {
    "name": "sleep_linear_threshold",
@@ -728,7 +744,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2473
+   "line": 2572
   },
   {
    "name": "sleep_angular_threshold",
@@ -744,7 +760,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2474
+   "line": 2573
   },
   {
    "name": "sleep_quiet_time",
@@ -760,7 +776,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2475
+   "line": 2574
   },
   {
    "name": "sleep_skip_constraints",
@@ -776,7 +792,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2476
+   "line": 2575
   },
   {
    "name": "articulated_contact_response",
@@ -792,7 +808,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2477
+   "line": 2576
   },
   {
    "name": "propagation_same_articulation_rows",
@@ -808,7 +824,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2478
+   "line": 2577
   },
   {
    "name": "propagation_cached_response",
@@ -824,7 +840,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2479
+   "line": 2578
   },
   {
    "name": "propagation_cached_response_body_max",
@@ -840,7 +856,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2480
+   "line": 2579
   },
   {
    "name": "propagation_color_order",
@@ -859,7 +875,7 @@
     "'rotating' not in Newton 1.8.0",
     "'rotating' not in Newton main"
    ],
-   "line": 2481
+   "line": 2580
   },
   {
    "name": "friction_combine",
@@ -875,7 +891,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2482
+   "line": 2581
   },
   {
    "name": "restitution_combine",
@@ -891,7 +907,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2483
+   "line": 2582
   },
   {
    "name": "free_rigid_torsional_friction",
@@ -907,7 +923,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2484
+   "line": 2583
   },
   {
    "name": "free_rigid_rolling_friction",
@@ -923,7 +939,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2485
+   "line": 2584
   },
   {
    "name": "deterministic",
@@ -939,7 +955,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2486
+   "line": 2585
   },
   {
    "name": "nesterov_momentum",
@@ -948,7 +964,7 @@
    "units": "",
    "step": false,
    "category": "Solve",
-   "doc": "<p>Accelerate the matrix-free Gauss-Seidel sweep by extrapolating its impulses and their velocity response. An opposing projected correction restarts momentum (the O'Donoghue-Candes gradient restart). The squared cosine between the correction and the preceding lookahead scales extrapolation. A friction patch carrying traction into the solve contributes its initial tangential impulse to both directions. Patch torsion limits angular extrapolation to the magnitude of the projected angular correction. Can converge in fewer iterations on stacks, mass ratios and long chains; gains appear above a few iterations. The position and velocity passes each start fresh history. On CUDA this preserves the selected mass factorization, row ownership, scheduling and propagation fusion. Defaults to enabled on CUDA. CPU uses plain sweeps, so at a fixed iteration count the device defaults can produce different trajectories. Pass <code>False</code> for plain Gauss-Seidel sweeps on CUDA. Construction-only.</p>",
+   "doc": "<p>Accelerate the matrix-free Gauss-Seidel sweep by extrapolating its impulses and their velocity response. An opposing projected correction restarts momentum (the O'Donoghue-Candes gradient restart). The squared cosine between the correction and the preceding lookahead scales extrapolation. A friction patch carrying traction into the solve contributes its initial tangential impulse to both directions. Patch torsion limits angular extrapolation to the magnitude of the projected angular correction. Can converge in fewer iterations on stacks, mass ratios and long chains; gains appear above a few iterations. The position and velocity passes each start fresh history. On CUDA this preserves the selected mass factorization, row ownership, scheduling and propagation fusion. Defaults to enabled on CUDA. CPU uses plain sweeps, so at a fixed iteration count the device defaults can produce different trajectories. Pass <code>False</code> for plain Gauss-Seidel sweeps on CUDA. With the experimental sparse direct closure solve's contact rows (kernel overrides <code>closure_direct_factor=\"sparse\"</code> and <code>closure_direct_contacts=\"elim\"</code>) it defaults to disabled; <code>True</code> applies it to their compact sweep. Construction-only.</p>",
    "when": "On by default on CUDA; CPU runs plain sweeps. It helps resting stacks with mass ratios of roughly 100:1 to 1000:1 and long chains. Set False to compare the plain sweep across devices, and check accuracy and step time before lowering the sweep count.",
    "available": {
     "Newton 1.8.0": false,
@@ -957,7 +973,7 @@
    "differences": [
     "default in Newton main: False"
    ],
-   "line": 2487
+   "line": 2586
   },
   {
    "name": "drive_stiffness_theta",
@@ -973,7 +989,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2488
+   "line": 2587
   },
   {
    "name": "velocity_terms_theta",
@@ -989,7 +1005,23 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2489
+   "line": 2588
+  },
+  {
+   "name": "closure_row_basis",
+   "type": "Literal['eig', 'world']",
+   "default": "'eig'",
+   "units": "",
+   "step": false,
+   "category": "Solve",
+   "doc": "<p>Directions of a loop-closing joint's rows: its three point rows, a FIXED closure's three rotation rows and a REVOLUTE closure's two hinge-alignment rows. Each row is normalized, and a row whose norm is below <code>1e-4</code> is inert. <code>\"eig\"</code> (the default) builds each group along the eigenvectors of its Gram matrix <code>R R^T</code> (<code>R</code> the group's rows over the articulation's DOFs, taken along the world axes or, for the hinge rows, the parent frame's two hinge normals), and a row is also inert below <code>1e-5</code> of the largest row norm of its group. A direction the tree cannot move the closure along is then an exactly null row in every orientation of the loop, and it stays inert: the plane normal of a planar loop, or on a spatial loop such as a Sarrus linkage a hinge normal that no joint of the loop turns. <code>\"world\"</code> builds the point and FIXED rotation rows along the world axes and the hinge rows along the parent frame's hinge normals. Such a row has a small but nonzero norm once the loop turns away from it, and normalization scales it into a near copy of a live row, which makes the closure's <code>J H^-1 J^T</code> singular. An error that the tree cannot correct (float rounding or an authored anchor offset <code>dn</code>) then turns into a miss along the live row: on a planar loop tilted by <code>tilt</code> out of a world-axis plane, an in-plane miss of about <code>0.5 * baumgarte * dn / tan(tilt)</code>. <code>\"world\"</code> keeps the rows of earlier releases for reproducing their results. The basis applies to the matrix-free, pre-elimination and sparse direct closure rows, and the closure forces in <code>body_parent_f</code> use each row's direction. Other values raise <code>ValueError</code>. Construction-only.</p>",
+   "when": "Leave at \"eig\". \"world\" builds the world-axis rows of earlier pins, to compare against results recorded before the eigenbasis rows.",
+   "available": {
+    "Newton 1.8.0": false,
+    "Newton main": false
+   },
+   "differences": [],
+   "line": 2589
   }
  ],
  "attributes": [
@@ -1021,7 +1053,7 @@
    "usd": "physxRigidBody:maxLinearVelocity",
    "mjcf": "",
    "units": "m/s",
-   "doc": "<p>bound the velocity of free bodies (<code>physxRigidBody:maxLinearVelocity</code> and <code>physxRigidBody:maxAngularVelocity</code>, default unbounded). The solver adds their rows only when a free body has a finite limit at construction; notify <code>BODY_PROPERTIES</code> after editing them.</p>"
+   "doc": "<p>bound the velocity of free bodies (<code>physxRigidBody:maxLinearVelocity</code> and <code>physxRigidBody:maxAngularVelocity</code>, default unbounded). The solver adds their rows only when a free body has a finite limit at construction; notify <code>BODY_PROPERTIES</code> after editing them. Writing a first finite limit onto a solver constructed without one without notification latches a device flag reported by <code>check_constraint_capacity</code> (and <code>snapshot_constraint_status</code>) until <code>reset</code>; discard affected step outputs.</p>"
   },
   {
    "name": "steel:rigid_body_max_angular_velocity",
@@ -1031,7 +1063,7 @@
    "usd": "physxRigidBody:maxAngularVelocity",
    "mjcf": "",
    "units": "rad/s",
-   "doc": "<p>bound the velocity of free bodies (<code>physxRigidBody:maxLinearVelocity</code> and <code>physxRigidBody:maxAngularVelocity</code>, default unbounded). The solver adds their rows only when a free body has a finite limit at construction; notify <code>BODY_PROPERTIES</code> after editing them.</p>"
+   "doc": "<p>bound the velocity of free bodies (<code>physxRigidBody:maxLinearVelocity</code> and <code>physxRigidBody:maxAngularVelocity</code>, default unbounded). The solver adds their rows only when a free body has a finite limit at construction; notify <code>BODY_PROPERTIES</code> after editing them. Writing a first finite limit onto a solver constructed without one without notification latches a device flag reported by <code>check_constraint_capacity</code> (and <code>snapshot_constraint_status</code>) until <code>reset</code>; discard affected step outputs.</p>"
   },
   {
    "name": "steel:min_torsional_patch_radius",
@@ -1150,6 +1182,10 @@
   {
    "name": "Model.joint_velocity_limit",
    "context": "<p>Joint velocity limits (<code>joint_velocity_limit</code>) are enforced as rows when <code>enable_joint_velocity_limits</code> is set.</p>"
+  },
+  {
+   "name": "Model.shape_material_friction_mode",
+   "context": "<p>The torque part [N\u00b7m] is the couple of the contact's rolling and spin friction rows on that body (see <code>shape_material_friction_mode</code>), which only free-body contacts have; it is zero for every other contact, and the torsional friction of articulated contacts (<code>steel:min_torsional_patch_radius</code>) is not reported.</p>"
   },
   {
    "name": "Model.shape_material_mu",
@@ -1276,11 +1312,11 @@
   }
  ],
  "counts": {
-  "options": 61,
-  "documented": 61,
+  "options": 63,
+  "documented": 63,
   "step_options": 9,
   "attributes": 8,
-  "inputs": 28,
+  "inputs": 29,
   "methods": 17
  }
 }
