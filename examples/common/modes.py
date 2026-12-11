@@ -874,7 +874,7 @@ class Tuner(Recording):
 
     def current_settings(self) -> dict[str, Any]:
         """Flattened settings of the preset being tuned, with applied overrides."""
-        data = presets.read(self.path)
+        data = presets.read(self.path, self.presets_file)
         block = data.get(self.preset_name, {})
         flat = _flatten({k: v for k, v in block.items() if k in (*presets.SECTIONS, "entries")})
         defs = defaults.solver_defaults(self.example, self.preset) if self.example is not None else {}
@@ -906,7 +906,7 @@ class Tuner(Recording):
         if target.exists() and not overwrite:
             return f"{file_name} already exists; choose another name or tick overwrite"
 
-        source = presets.read(self.path)  # the file the preset was loaded from
+        source = presets.read(self.path, self.presets_file)  # the file the preset was loaded from
         block = source.get(name, {})
         settings: dict[str, Any] = {}
         for dotted, value in self.current_settings().items():
@@ -922,9 +922,10 @@ class Tuner(Recording):
         doc["example"] = self.example_name
         doc["source"] = source.get("source", "")
         doc["default"] = name
-        doc["tuned_from"] = f"{presets.presets_path(self.path).name} [{name}]"
+        doc["tuned_from"] = f"{presets.presets_path(self.path, self.presets_file).name} [{name}]"
         check = tomlkit.table()
-        check["args"] = source.get("check", {}).get("args", [])
+        preset_check = block.get("check", {}).get("args")
+        check["args"] = list(source.get("check", {}).get("args", [])) if preset_check is None else list(preset_check)
         doc["check"] = check
         table = tomlkit.table()
         if "kind" in block:
