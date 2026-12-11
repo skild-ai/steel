@@ -259,6 +259,7 @@ def cmd_check(args) -> None:
     failures = 0
     for example, path in targets.items():
         data = presets.read(path, args.presets)
+        valid_names = set(presets.names(path, args.presets))
         if args.solver:
             wanted = [args.solver]
         elif args.every:
@@ -267,12 +268,15 @@ def cmd_check(args) -> None:
         else:
             wanted = [n for n in presets.names(path, args.presets) if data[n].get("status") in ("works", "unstable")]
         for name in wanted:
-            if name not in data:
+            if name not in valid_names:
                 print(f"{example:45s} {name:14s} no such preset")
                 failures += 1
                 continue
             if data[name].get("status") == "unsupported":
                 print(f"{example:45s} {name:14s} unsupported, skipped")
+                continue
+            if presets.is_placeholder(name, data[name]):
+                print(f"{example:45s} {name:14s} no preset yet, skipped")
                 continue
             ok, note, elapsed = run_check(example, path, name, args.timeout, args.presets)
             failures += not ok
