@@ -32,6 +32,14 @@ kind = "int"
 min = 1
 max = 64
 
+# ---------------------------------------------------------------- lengths, gaps and tolerances
+# Placed before the broad `*_max` capacity rule below so `*_gap_max` settings use length bounds.
+[[control]]
+match = ["*margin*", "*gap*", "*_radius", "*.voxel_size", "*.grid_padding", "*.speculative_contact_gap_max", "*.sleep_tolerance"]
+kind = "log"
+min = 1e-5
+max = 10.0
+
 [[control]]
 match = ["*.nconmax", "*.njmax", "*_max", "*.max_contacts_per_world", "*.max_contacts_per_pair", "*.max_triangle_pairs", "*_buffer_size", "*.max_active_cell_count", "*.dense_max_constraints"]
 kind = "log"
@@ -65,19 +73,7 @@ kind = "log"
 min = 1e-9
 max = 1000.0
 
-[[control]]
-match = ["*margin*", "*gap*", "*_radius", "*.voxel_size", "*.grid_padding", "*.speculative_contact_gap_max", "*.sleep_tolerance"]
-kind = "log"
-min = 1e-5
-max = 10.0
-
 # ---------------------------------------------------------------- options Newton does not type as Literal
-[[control]]
-match = ["solver.solve_mode", "entries.*.solver.solve_mode"]
-solver = ["steel"]
-kind = "enum"
-options = ["split", "matrix_free"]
-
 [[control]]
 match = ["solver.integrator", "entries.*.solver.integrator"]
 solver = ["mujoco"]
@@ -109,8 +105,7 @@ options = ["auto", "dense", "sparse"]
 match = ["solver.articulated_contact_response", "entries.*.solver.articulated_contact_response"]
 solver = ["steel"]
 short = "all contacts, free bodies too"
-text = """How contact rows are scheduled under solve_mode = "matrix_free", despite the name.
+text = """How contact rows are scheduled, despite the name.
 immediate: articulated rows in the D-wide path; free bodies in the matrix-free one.
-propagation: every contact row (free/free and free/ground too) on body-space rows, swept serially per world.
-propagation_colored: the same rows solved in graph-colored parallel batches; much faster on
-large free-body stacks (about 8x)."""
+propagation: every contact row (free/free and free/ground too) on body-space rows, swept serially per world
+(or in graph-colored parallel batches with solve_mode = "colored", much faster on large free-body stacks)."""
