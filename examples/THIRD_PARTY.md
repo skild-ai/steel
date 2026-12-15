@@ -8,9 +8,10 @@ The exact files, source revisions, notices and content hashes are recorded in
 ## What the package contains
 
 Project source code and original project documentation artwork are Apache-2.0.
-The package also contains exported robot model data under BSD-3-Clause and a
+The package also contains exported robot model data under BSD-3-Clause, two MuJoCo
+Menagerie models (Robotiq 2F-85 under BSD-2-Clause, IIT SoftFoot under BSD-3-Clause, below) and a
 tactile sensor port with its background image under MIT (HydroShear, below), so the
-wheel and sdist declare **`Apache-2.0 AND BSD-3-Clause AND MIT`**. These are the terms of
+wheel and sdist declare **`Apache-2.0 AND BSD-2-Clause AND BSD-3-Clause AND MIT`**. These are the terms of
 distinct components, not a choice of license for every file.
 
 Both distributions include all 11 tracked `scene.json` / `scene.bin` pairs and
@@ -56,6 +57,18 @@ it is retained in full in
 NOTICE. It provides Apache-2.0 code terms and, under *Bundled models*, the
 UR10e, UR5e and Kinova Gen3 notices used above. It lists the Franka model under Apache-2.0; the
 appended BSD/Willow Garage terms are supplemented above.
+
+## MuJoCo Menagerie models in the looped-linkage contact examples
+
+| Bundled files | Example | Terms | Source |
+| --- | --- | --- | --- |
+| `2f85.xml` and its 8 meshes in `assets/` (Robotiq 2F-85), unmodified | `loop_robotiq_curl` | [BSD-2-Clause, Copyright (c) 2013, ROS-Industrial](licenses/Robotiq-2F85-BSD-2-Clause.txt) | [mujoco_menagerie `da76818e` robotiq_2f85](https://github.com/google-deepmind/mujoco_menagerie/tree/da76818e269b82289eba39808e2fb91d679d6994/robotiq_2f85) |
+| `softfoot.xml` (IIT SoftFoot), unmodified; its meshes are not bundled | `loop_iit_softfoot` | [BSD-3-Clause, Copyright (c) 2024, Istituto Italiano di Tecnologia](licenses/IIT-SoftFoot-BSD-3-Clause.txt) | [mujoco_menagerie `78ff4530` iit_softfoot](https://github.com/google-deepmind/mujoco_menagerie/tree/78ff4530713028c0571bd97d3c77c5b455a8ab59/iit_softfoot) |
+
+Each example folder keeps the upstream `LICENSE` next to the model, and its README.md lists what the example
+changes at load time (pose, collision approximation, loop closures as loop joints, per-solver workarounds; the
+SoftFoot's virtual rolling-joint bodies). The `reference.json` next to each example is project-generated
+Apache-2.0 data (a float64 reference of the scene, not model geometry); `make_reference.py` next to it writes it.
 
 ## HydroShear tactile model and GelSight Mini background image (MIT)
 

@@ -371,6 +371,14 @@
    "preview_seconds": 5.0,
    "poster": 1.0
   },
+  "loop_iit_softfoot": {
+   "preset": "steel",
+   "speed": 2.0,
+   "clip_seconds": 5.25,
+   "preview_start": 0.2,
+   "preview_seconds": 5.0,
+   "poster": 2.7
+  },
   "loop_parallel_gripper": {
    "preset": "steel",
    "speed": 1.0,
@@ -378,6 +386,14 @@
    "preview_start": 2.4,
    "preview_seconds": 5.0,
    "poster": 1.5
+  },
+  "loop_robotiq_curl": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 0.9,
+   "preview_seconds": 5.0,
+   "poster": 3.4
   },
   "mjorg_falling_chain": {
    "preset": "steel",
