@@ -371,6 +371,14 @@
    "preview_seconds": 5.0,
    "poster": 1.0
   },
+  "loop_hoberman_throw": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 0.0,
+   "preview_seconds": 5.0,
+   "poster": 0.6
+  },
   "loop_parallel_gripper": {
    "preset": "steel",
    "speed": 1.0,
