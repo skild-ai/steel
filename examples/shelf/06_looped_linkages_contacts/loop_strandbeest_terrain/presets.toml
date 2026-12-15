@@ -76,10 +76,11 @@ solver = { iterations = 1, update_mass_matrix_interval = 1, articulation_constra
 # memory (the dense Delassus matrix).
 checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 [kamino]
-status = "untested"
+status = "works"
 sim = { fps = 60, substeps = 10 }
 collision = { broad_phase = "sap", rigid_contact_max_per_world = 128, shape_pairs_max_per_world = 256 }
 solver = { dynamics_solver = "padmm", rotation_correction = "continuous", constraints = { alpha = 1.0, gamma = 1.0 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"
