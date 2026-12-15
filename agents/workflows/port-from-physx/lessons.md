@@ -19,6 +19,13 @@ details differ for Steel, the checks do not. Treat them as things to check, not 
 
 ## Actuation and forces
 
+- **Authored joint limits are off by default in Steel (`enable_joint_limits=False`).** Without setting
+  `enable_joint_limits=True`, fingers and other light joints can spin to 10-98 rad under contact or aggressive
+  policy commands. Even with limits on, a small fixed `joint_limit_activation_gap` can be skipped in one substep by
+  a fast joint (`2 * max|qd| * dt > gap`), and `drive_mode="augmented"` only clamps the explicit drive force while
+  leaving the implicit `dt * kd + dt^2 * ke` reaction unbounded. For PhysX-like clamped drives and reliable finger
+  limits, set `enable_joint_limits=True`, keep `joint_limit_activation_gap=None` (speed-aware), use
+  `drive_mode="rows"`, and gate every run on `check_constraint_capacity()` so limit rows are never dropped.
 - **Explicit actuator gains applied twice**, once by the framework and once by the backend adapter.
 - **External wrenches cleared after the first internal substep.** Forces and targets applied by the application
   must hold for every solver substep.
@@ -35,6 +42,20 @@ details differ for Steel, the checks do not. Treat them as things to check, not 
 
 ## Contacts and collision model
 
+- **`shape_margin` is an outward surface inflation, not a detection distance (floating grasps).** In Newton/Steel,
+  `shape_margin` (`newton:contactMargin`, PhysX `restOffset`) shifts both contact surfaces outward so two colliding
+  shapes rest `margin_a + margin_b` apart: a 2 mm setting leaves a 4 mm phantom gap, and even 0.5 mm leaves a 1 mm
+  gap. Keep `shape_margin = 0.0` for rigid contact and put speculative detection in `shape_gap` (`rigid_gap`,
+  `newton:contactGap`, PhysX `contactOffset - restOffset`), sized below the thinnest grasped wall (e.g. 1-2 mm for a
+  2.5-4 mm bowl rim; a 5 mm `rigid_gap` loses thin-wall grasps).
+- **Disabling or over-coarsening task-critical colliders hides pass-through until policy evaluation.** Filtering out
+  hand-rack wire collisions or dropping most rack wires to save step time lets fingers cross wires during data
+  generation and breaks parity with PhysX and the real robot. Keep task-relevant collision pairs on and preserve
+  every wire with a tight polyline tolerance.
+- **Real grasps failing without an assist force usually trace to stacked config errors.** Before blaming the solver
+  or adding assist forces, verify `shape_margin = 0.0`, tight `shape_gap`, `enable_joint_limits=True`,
+  `drive_mode="rows"`, `friction_anchor_beta=0.2` (anchors on), `contact_warmstart=False`, and converged substeps x
+  iterations (e.g. 4 x 32 at 10 ms for dexterous pinches), then replay reference PhysX trajectories open-loop.
 - **Collision APIs on instanced ancestors were not inherited** by the leaf meshes in the new backend; a collider
   overlay was needed. Check the finalized model's collision shapes, not the source asset's annotations.
 - **A clone or import path substituted a convex hull** for a detailed mesh or SDF. Check the realized collision
