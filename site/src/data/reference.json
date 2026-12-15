@@ -1,8 +1,8 @@
 {
  "source": {
-  "commit": "2d6900ee5ee5f61effd7cb71e192115767aeed22",
+  "commit": "a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e",
   "file": "newton/_src/solvers/steel/solver_steel.py",
-  "init_line": 2523
+  "init_line": 2669
  },
  "options": [
   {
@@ -12,14 +12,14 @@
    "units": "",
    "step": false,
    "category": "Solve",
-   "doc": "<p>Gauss-Seidel sweep order of the matrix-free solve, which never assembles the Delassus matrix: it recomputes <code>J v</code> every iteration and uses only the diagonal for preconditioning. <code>\"serial\"</code> (default) sweeps each world's rows in order in one fused kernel. <code>\"colored\"</code> colors the propagation contact rows every step so that no two rows of a color share a responding body (a kinematic free body has no response and may be shared) and solves each color as one parallel launch across all worlds; contacts left without a color run last, in the order set by <code>propagation_color_order</code>. <code>\"colored\"</code> covers free bodies as well as articulations and requires <code>articulated_contact_response=\"propagation\"</code>; any other response raises <code>ValueError</code>. On CPU both modes run world-serial portable kernels (<code>\"colored\"</code> sweeps in serial order), and the CUDA-only features listed in the class description raise <code>NotImplementedError</code>.</p><p><b>Deprecated 1.8.</b> <code>\"matrix_free\"</code> maps to <code>\"serial\"</code>, and <code>\"split\"</code>, whose dense Delassus solve was removed, runs <code>\"serial\"</code>; each emits a <code>NewtonDeprecationWarning</code>.</p>",
+   "doc": "<p>Gauss-Seidel sweep order of the matrix-free solve, which never assembles the Delassus matrix: it recomputes <code>J v</code> every iteration and uses only the diagonal for preconditioning. <code>\"serial\"</code> (default) sweeps each world's rows in order in one fused kernel. <code>\"colored\"</code> colors the propagation contact rows every step so that no two rows of a color share a responding body (a kinematic free body has no response and may be shared) and solves each color as one parallel launch across all worlds; contacts left without a color run last, in the order set by <code>propagation_color_order</code>. With immediate response, colored CUDA sweeps schedule independent articulations together and apply full generalized impulse responses after each color. On CPU, serial sweeps and the portable propagation ordering are available. The CUDA-only features listed in the class description raise <code>NotImplementedError</code>.</p><p><b>Deprecated 1.8.</b> <code>\"matrix_free\"</code> maps to <code>\"serial\"</code>, and <code>\"split\"</code>, whose dense Delassus solve was removed, runs <code>\"serial\"</code>; each emits a <code>NewtonDeprecationWarning</code>.</p>",
    "when": "Use \"colored\" (with the propagation response) for worlds with many free bodies, such as piles and pours. Keep \"serial\" for articulated robots, small scenes and loop closures.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2527
+   "line": 2673
   },
   {
    "name": "iterations",
@@ -35,7 +35,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2528
+   "line": 2674
   },
   {
    "name": "baumgarte",
@@ -51,7 +51,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2529
+   "line": 2675
   },
   {
    "name": "cfm",
@@ -67,7 +67,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2530
+   "line": 2676
   },
   {
    "name": "relaxation",
@@ -83,7 +83,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2531
+   "line": 2677
   },
   {
    "name": "update_mass_matrix_interval",
@@ -99,23 +99,26 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2532
+   "line": 2678
   },
   {
    "name": "enable_joint_limits",
-   "type": "bool",
-   "default": "False",
+   "type": "bool | None",
+   "default": "None",
    "units": "",
    "step": false,
    "category": "Joints and drives",
-   "doc": "<p>Enforce <code>joint_limit_lower</code> and <code>joint_limit_upper</code> of PRISMATIC, REVOLUTE and D6 DOFs, and the anchor-distance bounds of root DISTANCE joints, as unilateral rows. When <code>False</code> (the default), no joint-limit rows are created, joint position limits are not enforced, and limits use no <code>articulation_constraint_max</code> capacity. The default matches the Steel reference implementation this solver is ported from.</p>",
+   "doc": "<p>Enforce <code>joint_limit_lower</code> and <code>joint_limit_upper</code> of PRISMATIC, REVOLUTE and D6 DOFs, and the anchor-distance bounds of root DISTANCE joints, as unilateral rows. When <code>False</code> or <code>None</code> (the default), all of these limits are ignored and use no <code>articulation_constraint_max</code> capacity; with <code>None</code> the constructor also warns if a tree PRISMATIC, REVOLUTE or D6 DOF has a limit below <code>MAXVAL</code> in magnitude, leaving out DOFs that are kinematic at construction and joints another coupled entry simulates. The attribute reads <code>False</code> for both. Ignoring limits by default matches the Steel reference implementation this solver is ported from.</p>",
    "when": "Set True whenever the model authors joint limits. Off, limits are not simulated. DISTANCE joint limits hold only on articulation roots.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
-   "differences": [],
-   "line": 2533
+   "differences": [
+    "default in Newton 1.8.0: False",
+    "default in Newton main: False"
+   ],
+   "line": 2679
   },
   {
    "name": "joint_limit_activation_gap",
@@ -134,7 +137,7 @@
     "default in Newton 1.8.0: float('inf')",
     "default in Newton main: float('inf')"
    ],
-   "line": 2534
+   "line": 2680
   },
   {
    "name": "enable_joint_velocity_limits",
@@ -150,7 +153,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2535
+   "line": 2681
   },
   {
    "name": "velocity_limit_activation_fraction",
@@ -166,7 +169,23 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2536
+   "line": 2682
+  },
+  {
+   "name": "velocity_limit_mode",
+   "type": "Literal['releasable', 'stateless']",
+   "default": "'releasable'",
+   "units": "",
+   "step": false,
+   "category": "Joints and drives",
+   "doc": "<p>How the joint and free-body velocity-limit rows are solved. <code>\"releasable\"</code> gives each row an accumulated impulse <code>lambda &gt;= 0</code>, projected like the contact and joint-limit rows: an impulse applied while a DOF overshot its limit early in the solve is released again when contacts, drives or other rows slow the DOF, so the rows converge to the constrained step, where a limit carries impulse only while its DOF is at the limit. <code>\"stateless\"</code> is the behavior of earlier releases, a PhysX-style clamp: each visit applies only the impulse that returns the current speed to the limit and nothing is ever released, so the result depends on when the rows were visited and does not converge to that step. Both visit the rows last in every iteration without relaxation, so each limit holds at the end of an iteration. The fused clamp of <code>fuse_joint_velocity_limits</code> is stateless in either mode.</p>",
+   "when": "Leave \"releasable\". \"stateless\" reproduces the PhysX-style clamp of earlier releases, for comparing against older results.",
+   "available": {
+    "Newton 1.8.0": false,
+    "Newton main": false
+   },
+   "differences": [],
+   "line": 2683
   },
   {
    "name": "enable_joint_friction",
@@ -182,7 +201,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2537
+   "line": 2684
   },
   {
    "name": "articulation_constraint_max",
@@ -200,23 +219,26 @@
    "differences": [
     "default in Newton 1.8.0: 32"
    ],
-   "line": 2538
+   "line": 2685
   },
   {
    "name": "free_body_constraint_max",
-   "type": "int",
-   "default": "512",
+   "type": "int | None",
+   "default": "None",
    "units": "",
    "step": false,
    "category": "Capacity and diagnostics",
-   "doc": "<p>Capacity of free-body rows per world: free-body contact rows and free-body velocity-limit rows. Under the <code>\"propagation\"</code> response free-body contacts use the propagation rows, so it sizes only the velocity-limit rows. Rows beyond it are dropped and reported, see <code>constraint_overflow</code>. On CUDA, once these rows no longer fit the sweep's shared memory beside <code>articulation_constraint_max</code> and the world's response DOFs (about 12,000 in total), the sweep keeps their impulses in global memory: the results are the same, each sweep is slower, and <code>solve_mode=\"colored\"</code> with the <code>\"propagation\"</code> response is usually faster for such large worlds. The CUDA sweep indexes at most 8,388,608 rows per world and 357,913,941 over all worlds; a larger value raises <code>ValueError</code> on CUDA.</p>",
+   "doc": "<p>Capacity of free-body rows per world: free-body contact rows and free-body velocity-limit rows. Under the <code>\"propagation\"</code> response free-body contacts use the propagation rows, so it sizes only the velocity-limit rows. Rows beyond it are dropped and reported, see <code>constraint_overflow</code>. <code>None</code> (default) sizes it at construction for the busiest world: three rows (six with free-body rolling and spin friction) per contact of the collision pipeline's per-world estimate over the shape pairs whose bodies are free, static or without response DOFs, at most the pipeline's contact capacity, plus twelve rows per free body with velocity limits. The result is at least 512 and at most 1024: every world pays for the capacity in memory (about 170 bytes per row) and, at large world counts, in sweep time, whether it uses the rows or not. Under the <code>\"propagation\"</code> response, or without free bodies, it is 512. The attribute reads the resolved capacity. An explicit value is used as given. On CUDA, once these rows no longer fit the sweep's shared memory beside <code>articulation_constraint_max</code> and the world's response DOFs (about 12,000 in total), the sweep keeps their impulses in global memory: the results are the same, each sweep is slower, and <code>solve_mode=\"colored\"</code> with the <code>\"propagation\"</code> response is usually faster for such large worlds. The CUDA sweep indexes at most 8,388,608 rows per world and 357,913,941 over all worlds; a larger value raises <code>ValueError</code> on CUDA.</p>",
    "when": "Size from row_watermark under the immediate response. Past the shared-memory limit the immediate sweep keeps running with these impulses in global memory, slower per sweep; colored propagation is usually faster for such large worlds.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
-   "differences": [],
-   "line": 2539
+   "differences": [
+    "default in Newton 1.8.0: 512",
+    "default in Newton main: 512"
+   ],
+   "line": 2686
   },
   {
    "name": "propagation_constraint_max",
@@ -232,7 +254,39 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2540
+   "line": 2687
+  },
+  {
+   "name": "propagation_contact_max",
+   "type": "int | None",
+   "default": "None",
+   "units": "",
+   "step": false,
+   "category": "Capacity and diagnostics",
+   "doc": "<p>Propagation contacts one world holds, which sizes the colored sweep's unit lists: a unit is a contact (one row, or three with its friction pair) or a loop closure, so each world keeps this many plus its own closures, at most <code>propagation_constraint_max</code>. <code>None</code> (default) keeps one unit per row. A step whose contacts exceed it leaves them unsolved and is reported like a row overflow (<code>check_constraint_capacity</code>). At least 1; only with <code>articulated_contact_response=\"propagation\"</code>.</p>",
+   "when": "Leave None; set it from row_watermark to shrink the colored sweep's unit lists in many-world propagation runs.",
+   "available": {
+    "Newton 1.8.0": false,
+    "Newton main": false
+   },
+   "differences": [],
+   "line": 2688
+  },
+  {
+   "name": "propagation_same_articulation_contact_max",
+   "type": "int | None",
+   "default": "None",
+   "units": "",
+   "step": false,
+   "category": "Capacity and diagnostics",
+   "doc": "<p>Contacts between two links of one articulation one world holds with contact units (the colored propagation sweep's per-contact records): such a contact stores its rows' exact responses, while a contact between two articulations rebuilds them from its bodies' responses. <code>None</code> (default) reserves storage for every contact. A step with more is reported like a row overflow (<code>check_constraint_capacity</code>) and solves the excess with their bodies' responses. At least 1.</p>",
+   "when": "Leave None; set it to cap the storage for self-contacts of one articulation when memory is tight.",
+   "available": {
+    "Newton 1.8.0": false,
+    "Newton main": false
+   },
+   "differences": [],
+   "line": 2689
   },
   {
    "name": "warn_constraint_overflow",
@@ -248,7 +302,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2541
+   "line": 2690
   },
   {
    "name": "row_watermark",
@@ -264,7 +318,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2542
+   "line": 2691
   },
   {
    "name": "drive_mode",
@@ -280,7 +334,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2543
+   "line": 2692
   },
   {
    "name": "fuse_joint_velocity_limits",
@@ -289,14 +343,14 @@
    "units": "",
    "step": false,
    "category": "Joints and drives",
-   "doc": "<p>With <code>drive_mode=\"rows\"</code> and <code>enable_joint_velocity_limits</code>, enforce the velocity limit of each driven DOF with a clamp of its velocity at the end of every iteration (after the contact rows, like the velocity-limit rows it replaces) instead of two velocity-limit rows, and exclude it from the pre-solve velocity scaling. Limited DOFs without a drive row keep their rows. In every other configuration, including <code>velocity_limit_activation_fraction=inf</code>, the option has no effect; <code>velocity_limits_fused</code> reports whether the clamp is active.</p>",
+   "doc": "<p>With <code>drive_mode=\"rows\"</code> and <code>enable_joint_velocity_limits</code>, enforce the velocity limit of each driven DOF with a clamp of its velocity at the end of every iteration (after the contact rows, like the velocity-limit rows it replaces) instead of two velocity-limit rows, and exclude it from the pre-solve velocity scaling. The clamp is PhysX's stateless joint-velocity clamp: unlike the rows of the default <code>velocity_limit_mode</code>, it never releases an impulse it applied. Limited DOFs without a drive row keep their rows. In every other configuration, including <code>velocity_limit_activation_fraction=inf</code>, the option has no effect; <code>velocity_limits_fused</code> reports whether the clamp is active.</p>",
    "when": "Leave on; set False to keep explicit velocity-limit rows on driven DOFs.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2544
+   "line": 2693
   },
   {
    "name": "enable_bilateral_preelimination",
@@ -312,7 +366,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2545
+   "line": 2694
   },
   {
    "name": "bilateral_preelimination_include_mimics",
@@ -328,7 +382,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2546
+   "line": 2695
   },
   {
    "name": "parallel_tree",
@@ -344,7 +398,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2547
+   "line": 2696
   },
   {
    "name": "shared_articulation_model",
@@ -360,7 +414,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2548
+   "line": 2697
   },
   {
    "name": "reuse_kinematics",
@@ -376,7 +430,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2549
+   "line": 2698
   },
   {
    "name": "use_parallel_streams",
@@ -392,7 +446,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2550
+   "line": 2699
   },
   {
    "name": "double_buffer",
@@ -408,7 +462,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2551
+   "line": 2700
   },
   {
    "name": "friction_anchor_beta",
@@ -424,7 +478,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2552
+   "line": 2701
   },
   {
    "name": "contact_regularization",
@@ -440,7 +494,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2553
+   "line": 2702
   },
   {
    "name": "velocity_iterations",
@@ -456,7 +510,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2554
+   "line": 2703
   },
   {
    "name": "velocity_drive_mode",
@@ -472,7 +526,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2555
+   "line": 2704
   },
   {
    "name": "row_schedule",
@@ -488,7 +542,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2556
+   "line": 2705
   },
   {
    "name": "friction_mode",
@@ -497,14 +551,14 @@
    "units": "",
    "step": false,
    "category": "Contacts and friction",
-   "doc": "<p>Experimental Coulomb friction update of the matrix-free solve. <code>\"fixed_normal\"</code> updates both tangent impulses together on the friction disk of the current normal impulse: sticking uses the inverse of their 2x2 block, sliding a bounded scalar solve that keeps isotropic maximum dissipation. <code>\"bisection\"</code> bisects the normal impulse of each contact and at every probe solves the tangent pair on the friction disk of that load, as <code>\"fixed_normal\"</code> does, so normal and friction impulses are updated together. <code>\"bisection_desaxce\"</code> adds the de Saxce maximum-dissipation bias <code>mu * |c_T|</code> to the normal target velocity of free-body contacts (Le Lidec and Carpentier, 2024); on sliding, spinning contacts it is less accurate than <code>\"bisection\"</code>. <code>\"coulomb_newton\"</code> solves each free-body contact's Coulomb cone exactly with a bracketed scalar Newton iteration on the tangential-force ratio; articulated contacts keep the <code>\"fixed_normal\"</code> update. The other modes replace each contact's normal and friction impulses with their coupled solution, which <code>relaxation</code> does not scale, and use point friction: an omitted <code>friction_anchor_beta</code> selects it with a warning, and friction patches, contact torsion, contact compliance, <code>contact_regularization</code> and <code>articulated_contact_response=\"propagation\"</code> with <code>solve_mode=\"serial\"</code> require <code>\"fixed_normal\"</code>. The free-body and articulated rules above apply to <code>articulated_contact_response=\"immediate\"</code>. <code>solve_mode=\"colored\"</code> solves every contact on a propagation row, articulated ones included, with the free-body update of the selected mode; contacts between two links of one articulation stay on dense rows and keep the articulated update. This option may change without the normal deprecation period.</p>",
+   "doc": "<p>Experimental Coulomb friction update of the matrix-free solve. <code>\"fixed_normal\"</code> updates both tangent impulses together on the friction disk of the current normal impulse: sticking uses the inverse of their 2x2 block, sliding a bounded scalar solve that keeps isotropic maximum dissipation. <code>\"bisection\"</code> bisects the normal impulse of each contact and at every probe solves the tangent pair on the friction disk of that load, as <code>\"fixed_normal\"</code> does, so normal and friction impulses are updated together. <code>\"bisection_desaxce\"</code> adds the de Saxce maximum-dissipation bias <code>mu * |c_T|</code> to the normal target velocity of free-body contacts (Le Lidec and Carpentier, 2024); on sliding, spinning contacts it is less accurate than <code>\"bisection\"</code>. <code>\"coulomb_newton\"</code> solves each free-body contact's Coulomb cone exactly with a bracketed scalar Newton iteration on the tangential-force ratio; articulated contacts keep the <code>\"fixed_normal\"</code> update. The other modes replace each contact's normal and friction impulses with their coupled solution, which <code>relaxation</code> does not scale, and use point friction: an omitted <code>friction_anchor_beta</code> selects it with a warning, and friction patches, contact torsion, contact compliance, <code>contact_regularization</code> and <code>articulated_contact_response=\"propagation\"</code> with <code>solve_mode=\"serial\"</code> require <code>\"fixed_normal\"</code>. The free-body and articulated rules above apply to <code>articulated_contact_response=\"immediate\"</code>. <code>solve_mode=\"colored\"</code> with propagation solves every contact on a propagation row, articulated ones included, with the free-body update of the selected mode; contacts between two links of one articulation stay on dense rows and keep the articulated update. This option may change without the normal deprecation period.</p>",
    "when": "Experimental. Leave at \"fixed_normal\"; \"coulomb_newton\" for free bodies near the friction limit. \"bisection\" and \"bisection_desaxce\" let a box near the friction limit slide; a fix is in review in skild-ai/newton#26.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2557
+   "line": 2706
   },
   {
    "name": "contact_warmstart",
@@ -513,14 +567,14 @@
    "units": "",
    "step": false,
    "category": "Contacts and friction",
-   "doc": "<p>Start each step from the previous step's contact impulses, matched by contact identity through <code>rigid_contact_match_index</code>, so the <code>CollisionPipeline</code> must be created with contact matching enabled. Substeps that reuse a contact set without a collision pass seed each contact from its own previous substep. History carries across one collision pass into the same <code>Contacts</code> buffer when that pass matched against the solved contact set (<code>rigid_contact_match_generation</code>); a different buffer, skipped passes, or a pass after the pipeline wrote another buffer start cold. Carried impulses are scaled by the ratio of the step to the previous one, including under graph replay; tangent impulses are rotated into the current tangent frame and clamped to the current friction cone; other rows start cold. The pipeline's default matching compares world-space contact midpoints, so contacts that two bodies carry together farther than <code>contact_matching_pos_threshold</code> per step can lose their match and start cold; <code>contact_matching_body_frame=True</code> also matches them in their bodies' frames. The <code>\"bisection\"</code> and <code>\"bisection_desaxce\"</code> friction modes reject it.</p>",
+   "doc": "<p>Start each step from the previous step's contact impulses, matched by contact identity through <code>rigid_contact_match_index</code>, so the <code>CollisionPipeline</code> must be created with contact matching enabled (<code>contact_matching_sort=\"keys\"</code> matches without sorting the contact buffer or deterministic mode). Substeps that reuse a contact set without a collision pass seed each contact from its own previous substep. History carries across one collision pass into the same <code>Contacts</code> buffer when that pass matched against the solved contact set (<code>rigid_contact_match_generation</code>); a different buffer, skipped passes, or a pass after the pipeline wrote another buffer start cold. Carried impulses are scaled by the ratio of the step to the previous one, including under graph replay; tangent impulses are rotated into the current tangent frame and clamped to the current friction cone; other rows start cold. The pipeline's default matching compares world-space contact midpoints, so contacts that two bodies carry together farther than <code>contact_matching_pos_threshold</code> per step can lose their match and start cold; <code>contact_matching_body_frame=True</code> also matches them in their bodies' frames. The <code>\"bisection\"</code> and <code>\"bisection_desaxce\"</code> friction modes reject it.</p>",
    "when": "Off by default. Turn on only where a measured scene needs it (for example a house of cards with momentum). Needs contact matching; never for a grasp without anchors.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2558
+   "line": 2707
   },
   {
    "name": "contact_warmstart_decay",
@@ -536,7 +590,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2559
+   "line": 2708
   },
   {
    "name": "enable_restitution",
@@ -552,7 +606,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2560
+   "line": 2709
   },
   {
    "name": "restitution_velocity_threshold",
@@ -568,7 +622,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2561
+   "line": 2710
   },
   {
    "name": "contact_speculative_scale",
@@ -584,7 +638,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2562
+   "line": 2711
   },
   {
    "name": "contact_gap_gate",
@@ -600,7 +654,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2563
+   "line": 2712
   },
   {
    "name": "contact_friction_scale",
@@ -616,7 +670,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2564
+   "line": 2713
   },
   {
    "name": "contact_friction_position_iterations",
@@ -632,7 +686,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2565
+   "line": 2714
   },
   {
    "name": "contact_friction_gap_max",
@@ -648,7 +702,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2566
+   "line": 2715
   },
   {
    "name": "contact_shared_anchor",
@@ -664,7 +718,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2567
+   "line": 2716
   },
   {
    "name": "contact_friction_shared_anchor",
@@ -680,7 +734,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2568
+   "line": 2717
   },
   {
    "name": "contact_torsion_device",
@@ -689,14 +743,14 @@
    "units": "",
    "step": false,
    "category": "Contacts and friction",
-   "doc": "<p>Experimental contact torsion is enabled at construction when any shape has a positive <code>steel:min_torsional_patch_radius</code> (see <code>register_custom_attributes</code>), which needs a <code>friction_mode</code> with torsional friction. It adds one angular row per contact group of an articulated body, about the group's normal, bounded by <code>r * (mu * N - sliding)</code>: sliding and spin share one Coulomb budget, <code>N</code> is the final solved load of the group's normal rows, and <code>r</code> is the largest radius of the group's shapes (a patch region can span several shape pairs; contacts whose pair has no positive radius get no torsion). With point friction a group is a coplanar cluster of touching contacts of one shape pair; with friction patches it is one patch region, budgeted by its pooled load and undivided friction coefficient. The radius is an effective footprint, not derived from the geometry: for uniform pressure on a disk of radius <code>R</code> it is <code>2 * R / 3</code>. Rows are rebuilt every step and carry no spin history; free-body contacts get none. Supported geometry is sphere, box, capsule, cylinder, cone, ellipsoid, plane and convex mesh. Requires <code>contact_warmstart=False</code>; contacts with hydroelastic stiffness are rejected. Dense torsion rows count against <code>articulation_constraint_max</code> after the world's other dense rows. A world whose groups do not all fit keeps the rows that fit, and a world that dropped dense rows gets no dense torsion rows; both set the world's <code>constraint_overflow</code> entry and warn when <code>warn_constraint_overflow</code> is set, and other worlds step unaffected. <code>contact_torsion_device</code> prepares the torsion rows on the device instead of on the host. The host preparation is the reference implementation; it reads the contacts back every step and cannot be captured in a CUDA graph. The device preparation builds the same groups and rows with preallocated buffers and supports CUDA graph capture of <code>step</code>. Invalid torsion input (contact-buffer overflow, hydroelastic contacts, or a friction-patch load ring that does not match its group) makes an eager step raise before it applies torsion rows. In a captured step the error is deferred: the failing step restores its output motion arrays (<code>joint_q</code>, <code>joint_qd</code>, <code>body_q</code>, <code>body_qd</code>) to the input values, while other outputs, observables and solver history still advance, and <code>check_constraint_capacity</code> raises after the replays. Check before using replay results, discard failed output, fix the cause and <code>reset</code>. The input error is solver-wide: any reset clears it, and a cause that persists latches it again on the next step. Grouping runs serially per world with worst-case quadratic cost in the contacts of a world. No effect without contact torsion. With <code>articulated_contact_response=\"propagation\"</code>, every positive-radius contact on an articulated body that is routed to propagation reserves one more propagation row for torsion (same-articulation contacts stay dense unless <code>propagation_same_articulation_rows</code> is set), so size <code>propagation_constraint_max</code>, or <code>articulation_constraint_max</code> and <code>free_body_constraint_max</code> when it is unset, for it. A group's torsion row takes that row of its last member. The serial sweep solves the torsion rows after the other rows; the colored sweep solves each in its last member's contact unit, after the rows of the group's other members. Both use the same budget, and both solve modes require <code>contact_torsion_device=True</code> and <code>velocity_iterations=0</code>. <code>solve_mode=\"colored\"</code> rejects contact torsion with <code>contact_compliance</code>, whose contacts are hydroelastic. When propagation rows overflow, a group keeps the contacts that received rows and the step does not raise: it sets <code>constraint_overflow</code>, warns when <code>warn_constraint_overflow</code> is set, and <code>check_constraint_capacity</code> raises.</p>",
+   "doc": "<p>Experimental contact torsion is enabled at construction when any shape has a positive <code>steel:min_torsional_patch_radius</code> (see <code>register_custom_attributes</code>), which needs a <code>friction_mode</code> with torsional friction. It adds one angular row per contact group of an articulated body, about the group's normal, bounded by <code>r * (mu * N - sliding)</code>: sliding and spin share one Coulomb budget, <code>N</code> is the final solved load of the group's normal rows, and <code>r</code> is the largest radius of the group's shapes (a patch region can span several shape pairs; contacts whose pair has no positive radius get no torsion). With point friction a group is a coplanar cluster of touching contacts of one shape pair; with friction patches it is one patch region, budgeted by its pooled load and undivided friction coefficient. The radius is an effective footprint, not derived from the geometry: for uniform pressure on a disk of radius <code>R</code> it is <code>2 * R / 3</code>. Rows are rebuilt every step and carry no spin history; free-body contacts get none. Supported geometry is sphere, box, capsule, cylinder, cone, ellipsoid, plane and convex mesh. A warm-started solve starts each torsion row cold (only contact and friction rows carry history); contacts with hydroelastic stiffness are rejected. Dense torsion rows count against <code>articulation_constraint_max</code> after the world's other dense rows. A world whose groups do not all fit keeps the rows that fit, and a world that dropped dense rows gets no dense torsion rows; both set the world's <code>constraint_overflow</code> entry and warn when <code>warn_constraint_overflow</code> is set, and other worlds step unaffected. <code>contact_torsion_device</code> prepares the torsion rows on the device instead of on the host. The host preparation is the reference implementation; it reads the contacts back every step and cannot be captured in a CUDA graph. The device preparation builds the same groups and rows with preallocated buffers and supports CUDA graph capture of <code>step</code>. Invalid torsion input (contact-buffer overflow, hydroelastic contacts, or a friction-patch load ring that does not match its group) makes an eager step raise before it applies torsion rows. In a captured step the error is deferred: the failing step restores its output motion arrays (<code>joint_q</code>, <code>joint_qd</code>, <code>body_q</code>, <code>body_qd</code>) to the input values, while other outputs, observables and solver history still advance, and <code>check_constraint_capacity</code> raises after the replays. Check before using replay results, discard failed output, fix the cause and <code>reset</code>. The input error is solver-wide: any reset clears it, and a cause that persists latches it again on the next step. Grouping runs serially per world with worst-case quadratic cost in the contacts of a world. No effect without contact torsion. With <code>articulated_contact_response=\"propagation\"</code>, every positive-radius contact on an articulated body that is routed to propagation reserves one more propagation row for torsion (same-articulation contacts stay dense unless <code>propagation_same_articulation_rows</code> is set), so size <code>propagation_constraint_max</code>, or <code>articulation_constraint_max</code> and <code>free_body_constraint_max</code> when it is unset, for it. A group's torsion row takes that row of its last member. The serial sweep solves the torsion rows after the other rows; the colored sweep solves each in its last member's contact unit, after the rows of the group's other members. Both use the same budget, and both solve modes require <code>contact_torsion_device=True</code> and <code>velocity_iterations=0</code>. <code>solve_mode=\"colored\"</code> rejects contact torsion with <code>contact_compliance</code>, whose contacts are hydroelastic. When propagation rows overflow, a group keeps the contacts that received rows and the step does not raise: it sets <code>constraint_overflow</code>, warns when <code>warn_constraint_overflow</code> is set, and <code>check_constraint_capacity</code> raises.</p>",
    "when": "Set True whenever shapes author steel:min_torsional_patch_radius and you capture CUDA graphs or use the propagation response.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2569
+   "line": 2718
   },
   {
    "name": "contact_compliance",
@@ -712,7 +766,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2570
+   "line": 2719
   },
   {
    "name": "enable_sleeping",
@@ -721,14 +775,14 @@
    "units": "",
    "step": false,
    "category": "Sleeping",
-   "doc": "<p>Experimental passive-island sleeping. Articulations in contact are joined into islands every step. Static geometry and articulations with no responding degrees of freedom (such as a body welded to the world) support an island without joining it. A fixed-base articulation with responding joints, such as a robot arm, joins the island of everything it touches, so it can connect them into one island; its fixed root supports that island. A supported island whose bodies stay below <code>sleep_linear_threshold</code> and <code>sleep_angular_threshold</code> for <code>sleep_quiet_time</code> falls asleep, and its published state (<code>joint_q</code>, <code>joint_qd</code>, <code>body_q</code>, <code>body_qd</code>) and, when requested, its <code>observables.body_parent_f</code> rows are frozen until a wake event: a nonzero or nonfinite external force (<code>body_f</code>, <code>joint_f</code>), a changed state or gravity, a contact with an awake or moving body, lost support or row capacity, a <code>reset</code> of its world, or <code>notify_model_changed</code> for properties of its joints, DOFs, bodies or shapes (other notifications and changes to static or kinematic owners wake every island). Driven articulations (nonzero drive gains) and articulations with passive springs (nonzero <code>joint_stiffness</code> on a PRISMATIC, REVOLUTE or D6 tree joint) stay awake. For resting stacks that stay awake with the default contact order, see :ref:`Tuning Solver Reference`. Sleeping is configured at construction; rebuild captured graphs to change it. Construction raises <code>ValueError</code> with <code>contact_warmstart</code> or <code>velocity_iterations</code>, or for a model without articulations, and <code>NotImplementedError</code> with <code>articulated_contact_response=\"propagation\"</code> and <code>solve_mode=\"serial\"</code>, and with <code>solve_mode=\"colored\"</code> on CPU, where the colored mode runs the serial propagation sweep; with <code>solve_mode=\"colored\"</code> on CUDA skipped islands are left out of the coloring, the colored sweep and the propagation trees, and, where CUDA conditional graph nodes are supported, a captured step in which every articulation that can sleep sleeps skips the propagation solve. <code>step</code> raises <code>ValueError</code> for a nonpositive or nonfinite <code>dt</code> and when <code>state_in</code> and <code>state_out</code> share arrays. The sleeping options are runtime solver settings with no USD schema.</p>",
+   "doc": "<p>Experimental passive-island sleeping. Articulations in contact are joined into islands every step. Static geometry and articulations with no responding degrees of freedom (such as a body welded to the world) support an island without joining it. A fixed-base articulation with responding joints, such as a robot arm, joins the island of everything it touches, so it can connect them into one island; its fixed root supports that island. A supported island whose bodies stay below <code>sleep_linear_threshold</code> and <code>sleep_angular_threshold</code> for <code>sleep_quiet_time</code> falls asleep, and its published state (<code>joint_q</code>, <code>joint_qd</code>, <code>body_q</code>, <code>body_qd</code>) and, when requested, its <code>observables.body_parent_f</code> rows are frozen until a wake event: a nonzero or nonfinite external force (<code>body_f</code>, <code>joint_f</code>), a changed state or gravity, a contact with an awake or moving body, lost support or row capacity, a <code>reset</code> of its world, or <code>notify_model_changed</code> for properties of its joints, DOFs, bodies or shapes (other notifications and changes to static or kinematic owners wake every island). Driven articulations (nonzero drive gains) and articulations with passive springs (nonzero <code>joint_stiffness</code> on a PRISMATIC, REVOLUTE or D6 tree joint) stay awake. A ROD joint's gains are its bend, twist and stretch material, not a drive, so cables can sleep. For resting stacks that stay awake with the default contact order, see :ref:`Tuning Solver Reference`. Sleeping is configured at construction; rebuild captured graphs to change it. Construction raises <code>ValueError</code> with <code>velocity_iterations</code>, or for a model without articulations, and <code>NotImplementedError</code> with <code>articulated_contact_response=\"propagation\"</code> and <code>solve_mode=\"serial\"</code>, and with <code>solve_mode=\"colored\"</code> on CPU, where the colored mode runs the serial propagation sweep; with <code>solve_mode=\"colored\"</code> on CUDA skipped islands are left out of the coloring, the colored sweep and the propagation trees, and, where CUDA conditional graph nodes are supported, a captured step in which every articulation that can sleep sleeps skips the propagation solve. <code>step</code> raises <code>ValueError</code> for a nonpositive or nonfinite <code>dt</code> and when <code>state_in</code> and <code>state_out</code> share arrays. The sleeping options are runtime solver settings with no USD schema.</p>",
    "when": "Settling scenes with many passive objects. Excludes warm start and velocity iterations. In many worlds, pair it with CollisionPipeline(deterministic=True), or most islands can stay awake; check body_awake.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2571
+   "line": 2720
   },
   {
    "name": "sleep_linear_threshold",
@@ -744,7 +798,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2572
+   "line": 2721
   },
   {
    "name": "sleep_angular_threshold",
@@ -760,7 +814,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2573
+   "line": 2722
   },
   {
    "name": "sleep_quiet_time",
@@ -776,7 +830,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2574
+   "line": 2723
   },
   {
    "name": "sleep_skip_constraints",
@@ -792,7 +846,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2575
+   "line": 2724
   },
   {
    "name": "articulated_contact_response",
@@ -801,30 +855,49 @@
    "units": "",
    "step": false,
    "category": "Solve",
-   "doc": "<p>How contacts touching an articulation that is not a free body are solved.</p><ul><li><code>\"immediate\"</code>: dense rows of the articulation's generalized coordinates, <code>Y = H^-1 J^T</code> per row.</li><li><code>\"propagation\"</code>: fixed-size rows of the touched bodies at their centers of mass, with each body's 6x6 response from the articulated-body factorization of its tree. Each iteration solves these rows and then propagates the accumulated body impulses through the trees to the joint velocities. All contacts, including those of free bodies, use these rows, whose capacity per world is <code>propagation_constraint_max</code>, or <code>free_body_constraint_max + articulation_constraint_max</code> when that is <code>None</code>. With <code>solve_mode=\"colored\"</code> each sweep solves the contacts of a world in batches of contacts that share no responding body, one batch after the other.</li></ul><p>The propagation response avoids the per-row <code>H^-1 J^T</code> of contact rows at the cost of tree passes over every articulation in each iteration; which response is faster depends on the model. They keep joint-limit and velocity-limit rows dense, and contacts between two links of the same articulation dense unless <code>propagation_same_articulation_rows</code> is set. The tree factorization is rebuilt every step, independently of <code>update_mass_matrix_interval</code>.</p><p><b>Deprecated 1.8.</b> <code>\"propagation_colored\"</code> maps to <code>solve_mode=\"colored\"</code> with <code>\"propagation\"</code> and emits a <code>NewtonDeprecationWarning</code>.</p>",
+   "doc": "<p>How contacts touching an articulation that is not a free body are solved.</p><ul><li><code>\"immediate\"</code>: dense rows of the articulation's generalized coordinates, <code>Y = H^-1 J^T</code> per row. With rod material the factored mass includes the implicit material tangent. Closed rods contribute through both endpoints.</li><li><code>\"propagation\"</code>: fixed-size rows of the touched bodies at their centers of mass, with each body's 6x6 response from the articulated-body factorization of its tree. Each iteration solves these rows and then propagates the accumulated body impulses through the trees to the joint velocities. All contacts, including those of free bodies, use these rows, whose capacity per world is <code>propagation_constraint_max</code>, or <code>free_body_constraint_max + articulation_constraint_max</code> when that is <code>None</code>. With <code>solve_mode=\"colored\"</code> each sweep solves the contacts of a world in batches of contacts that share no responding body, one batch after the other. Loop-closing joints are rows of the same sweep (a loop-closing rod joint a compliant row carrying the rod's material), and rod material enters each rod joint's articulated block; trees made only of rod joints take their unconstrained velocity from the same factorization.</li></ul><p>The propagation response avoids the per-row <code>H^-1 J^T</code> of contact rows at the cost of tree passes over every articulation in each iteration; which response is faster depends on the model. They keep joint-limit and velocity-limit rows dense, and contacts between two links of the same articulation dense unless <code>propagation_same_articulation_rows</code> is set. The tree factorization is rebuilt every step, independently of <code>update_mass_matrix_interval</code>.</p><p>Both responses solve a grasp (a gripper's contacts on what it holds, such as jaws on a rod) as a pinch block on its exact Delassus matrix inside every sweep, so a light body squeezed between heavy ones does not converge at their mass ratio. Up to 64 such contacts per world fit the blocks; more fall back to the sweep (<code>check_constraint_capacity</code>).</p><p><b>Deprecated 1.8.</b> <code>\"propagation_colored\"</code> maps to <code>solve_mode=\"colored\"</code> with <code>\"propagation\"</code> and emits a <code>NewtonDeprecationWarning</code>.</p>",
    "when": "\"propagation\" is required by the colored sweep. Keep \"immediate\" for loop-closing joints, Nesterov momentum and coupled solvers.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
    "differences": [],
-   "line": 2576
+   "line": 2725
   },
   {
    "name": "propagation_same_articulation_rows",
-   "type": "bool",
-   "default": "False",
+   "type": "bool | None",
+   "default": "None",
    "units": "",
    "step": false,
    "category": "Propagation response",
-   "doc": "<p>Solve contacts between two links of the same articulation as propagation rows, with the exact cross response of the two links, instead of dense rows. Requires <code>articulated_contact_response=\"propagation\"</code> (either <code>solve_mode</code>).</p>",
+   "doc": "<p>Solve contacts between two links of the same articulation as propagation rows, with the exact cross response of the two links, instead of dense rows. Requires <code>articulated_contact_response=\"propagation\"</code> (either <code>solve_mode</code>). <code>None</code> (default) enables it for models with rod joints under that response, whose links touch each other along the rod, and leaves it off otherwise; rod models reject <code>False</code> there (their dense same-articulation rows are not supported).</p>",
    "when": "Robots with many self-contacts under the propagation response, to move those contacts off the dense rows.",
    "available": {
     "Newton 1.8.0": true,
     "Newton main": true
    },
+   "differences": [
+    "default in Newton 1.8.0: False",
+    "default in Newton main: False"
+   ],
+   "line": 2726
+  },
+  {
+   "name": "pinch_blocks",
+   "type": "bool | None",
+   "default": "None",
+   "units": "",
+   "step": false,
+   "category": "Contacts and friction",
+   "doc": "<p>Solve the contacts of a grasp (a light body squeezed between moving bodies of other articulations, such as a cable link or an object between gripper fingers) as one block on their exact coupling matrix inside every sweep, under either contact response, instead of one contact at a time. <code>None</code> (default) turns them on for models with rod joints (cables), where a sweep alone converges a grasp at the jaws' mass ratio, and off otherwise; <code>True</code> turns them on wherever the solve route supports them (CUDA, and under the immediate response its dense fixed-normal rows), and <code>False</code> off. Only worlds holding two articulations, at least one of them not a free body, search for grasps, and a step without a candidate contact skips the search on the device.</p>",
+   "when": "Leave None (on with cables). Set True for grasps of light objects between fingers of other articulations that slip under the row-by-row sweep.",
+   "available": {
+    "Newton 1.8.0": false,
+    "Newton main": false
+   },
    "differences": [],
-   "line": 2577
+   "line": 2727
   },
   {
    "name": "propagation_cached_response",
@@ -840,7 +913,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2578
+   "line": 2728
   },
   {
    "name": "propagation_cached_response_body_max",
@@ -856,7 +929,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2579
+   "line": 2729
   },
   {
    "name": "propagation_color_order",
@@ -875,7 +948,23 @@
     "'rotating' not in Newton 1.8.0",
     "'rotating' not in Newton main"
    ],
-   "line": 2580
+   "line": 2730
+  },
+  {
+   "name": "propagation_interval",
+   "type": "int",
+   "default": "1",
+   "units": "",
+   "step": false,
+   "category": "Propagation response",
+   "doc": "<p>With <code>articulated_contact_response=\"propagation\"</code>, propagate the impulses of a sweep through the rod trees every that many iterations, and after the last one. In between, the sweep's own body estimates of the rod links carry the impulses it keeps summing, so their exact joint velocities arrive less often in exchange for fewer passes over the long trees. Every other articulation and free body still propagates after each sweep: between passes each sweep moves a body by its own split response, and repeated sweeps of a small articulation whose contacts oppose each other (a latch squeezed in a socket) can build impulses that cancel in that estimate but not in the articulation. Keep 1 for inextensible rods (3-DoF rod joints): their links are rigidly coupled, and the split estimates between passes diverge on a tied knot. 1 (default) propagates every iteration. At least 1.</p>",
+   "when": "Raise above 1 to propagate long rod trees less often; keep 1 for inextensible rods.",
+   "available": {
+    "Newton 1.8.0": false,
+    "Newton main": false
+   },
+   "differences": [],
+   "line": 2731
   },
   {
    "name": "friction_combine",
@@ -891,7 +980,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2581
+   "line": 2732
   },
   {
    "name": "restitution_combine",
@@ -907,7 +996,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2582
+   "line": 2733
   },
   {
    "name": "free_rigid_torsional_friction",
@@ -923,7 +1012,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2583
+   "line": 2734
   },
   {
    "name": "free_rigid_rolling_friction",
@@ -939,7 +1028,23 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2584
+   "line": 2735
+  },
+  {
+   "name": "articulated_rolling_friction",
+   "type": "bool",
+   "default": "False",
+   "units": "",
+   "step": false,
+   "category": "Contacts and friction",
+   "doc": "<p>Give articulated contacts (cable or robot links) a rolling pair after their sliding pair, bounded by <code>shape_material_mu_rolling</code> times <code>contact_friction_scale</code> and the contact's pooled normal load, for shapes whose friction mode enables rolling. Off by default, so an imported <code>condim=\"6\"</code> robot keeps sliding friction on its links. Requires CUDA, <code>row_schedule=\"interleaved\"</code>, <code>friction_mode=\"fixed_normal\"</code> and no contact compliance; it keeps the immediate response on the serial dense sweep. Construction-only.</p>",
+   "when": "Set True when cable or robot links must resist rolling (shapes whose friction mode enables rolling).",
+   "available": {
+    "Newton 1.8.0": false,
+    "Newton main": false
+   },
+   "differences": [],
+   "line": 2736
   },
   {
    "name": "deterministic",
@@ -955,7 +1060,7 @@
     "Newton main": true
    },
    "differences": [],
-   "line": 2585
+   "line": 2737
   },
   {
    "name": "nesterov_momentum",
@@ -964,7 +1069,7 @@
    "units": "",
    "step": false,
    "category": "Solve",
-   "doc": "<p>Accelerate the matrix-free Gauss-Seidel sweep by extrapolating its impulses and their velocity response. An opposing projected correction restarts momentum (the O'Donoghue-Candes gradient restart). The squared cosine between the correction and the preceding lookahead scales extrapolation. A friction patch carrying traction into the solve contributes its initial tangential impulse to both directions. Patch torsion limits angular extrapolation to the magnitude of the projected angular correction. Can converge in fewer iterations on stacks, mass ratios and long chains; gains appear above a few iterations. The position and velocity passes each start fresh history. On CUDA this preserves the selected mass factorization, row ownership, scheduling and propagation fusion. Defaults to enabled on CUDA. CPU uses plain sweeps, so at a fixed iteration count the device defaults can produce different trajectories. Pass <code>False</code> for plain Gauss-Seidel sweeps on CUDA. With the experimental sparse direct closure solve's contact rows (kernel overrides <code>closure_direct_factor=\"sparse\"</code> and <code>closure_direct_contacts=\"elim\"</code>) it defaults to disabled; <code>True</code> applies it to their compact sweep. Construction-only.</p>",
+   "doc": "<p>Accelerate the matrix-free Gauss-Seidel sweep by extrapolating its impulses and their velocity response. An opposing projected correction restarts momentum (the O'Donoghue-Candes gradient restart). The squared cosine between the correction and the preceding lookahead scales extrapolation. A friction patch carrying traction into the solve contributes its initial tangential impulse to both directions. Patch torsion limits angular extrapolation to the magnitude of the projected angular correction. Can converge in fewer iterations on stacks, mass ratios and long chains; gains appear above a few iterations. The position and velocity passes each start fresh history. On CUDA this preserves the selected mass factorization, row ownership, scheduling and propagation fusion. Under <code>articulated_contact_response=\"propagation\"</code> on rod models the propagation rows take their own momentum step at each tree propagation instead, which holds a tied cable's grips; the generalized and free-body rows keep this one. <code>None</code> (default) enables it on CUDA, and on rod models only that propagation-row step (Nesterov on their generalized rows lowered no arm task's budget). <code>True</code> enables both on rod models, <code>False</code> neither. CPU uses plain sweeps, so at a fixed iteration count the device defaults can produce different trajectories. Pass <code>False</code> for plain Gauss-Seidel sweeps on CUDA. With the experimental sparse direct closure solve's contact rows (kernel overrides <code>closure_direct_factor=\"sparse\"</code> and <code>closure_direct_contacts=\"elim\"</code>) it defaults to disabled; <code>True</code> applies it to their compact sweep. Construction-only.</p>",
    "when": "On by default on CUDA; CPU runs plain sweeps. It helps resting stacks with mass ratios of roughly 100:1 to 1000:1 and long chains. Set False to compare the plain sweep across devices, and check accuracy and step time before lowering the sweep count.",
    "available": {
     "Newton 1.8.0": false,
@@ -973,7 +1078,7 @@
    "differences": [
     "default in Newton main: False"
    ],
-   "line": 2586
+   "line": 2738
   },
   {
    "name": "drive_stiffness_theta",
@@ -986,10 +1091,10 @@
    "when": "0.0 integrates drive stiffness symplectically, as MuJoCo integrates position actuators, for mechanisms that flex on impact and should spring back without losing drive energy each step. Only with drive_mode=\"augmented\".",
    "available": {
     "Newton 1.8.0": false,
-    "Newton main": false
+    "Newton main": true
    },
    "differences": [],
-   "line": 2587
+   "line": 2739
   },
   {
    "name": "velocity_terms_theta",
@@ -1005,7 +1110,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2588
+   "line": 2740
   },
   {
    "name": "closure_row_basis",
@@ -1021,7 +1126,7 @@
     "Newton main": false
    },
    "differences": [],
-   "line": 2589
+   "line": 2741
   }
  ],
  "attributes": [
@@ -1104,6 +1209,26 @@
    "mjcf": "",
    "units": "",
    "doc": "<p>adds <code>c (|F| + |T|)</code> to the DOF's <code>joint_friction</code> (default 0). <code>F</code> [N] and <code>T</code> [N\u00b7m] are the force and the torque about the child body's center of mass that the joint transmits to its child's subtree under the step's free dynamics: gravity, applied body and joint forces, velocity-dependent terms and the resulting accelerations, before contacts, limits, friction and <code>drive_mode=\"rows\"</code> drives act. <code>T</code> keeps its component about the joint axis, so a joint's own applied effort raises its friction. This is the joint friction law of PhysX articulations before PhysX 5.6, and the sum mixes units as it does there. USD reads it only from an explicitly authored <code>newton:steel:jointFrictionLoadCoefficient</code>, not from <code>physxJoint:jointFriction</code>, because the rows interact with drives differently from PhysX. The earlier spelling <code>newton:steel:joint_friction_load_coefficient</code> is read with a <code>NewtonDeprecationWarning</code> when the current name is not authored. <b>Experimental.</b><code>steel:joint_friction_load_coefficient</code>, its USD name <code>newton:steel:jointFrictionLoadCoefficient</code> and its load law may change without the normal deprecation period.</p>"
+  },
+  {
+   "name": "steel:dahl_eps_max",
+   "frequency": "joint",
+   "dtype": "float32",
+   "default": "0.0",
+   "usd": "newton:steel:dahl_eps_max",
+   "mjcf": "",
+   "units": "",
+   "doc": "<p>Dahl hysteresis of a rod joint: the hysteretic moment relative to the joint's stiffness. Set with <code>dahl_tau</code> on the participating rod joints; 0 (default) turns it off.</p>"
+  },
+  {
+   "name": "steel:dahl_tau",
+   "frequency": "joint",
+   "dtype": "float32",
+   "default": "0.0",
+   "usd": "newton:steel:dahl_tau",
+   "mjcf": "",
+   "units": "",
+   "doc": "<p>Dahl hysteresis of a rod joint: the deformation scale over which the hysteretic moment evolves. Set with <code>dahl_eps_max</code>.</p>"
   }
  ],
  "inputs": [
@@ -1312,10 +1437,10 @@
   }
  ],
  "counts": {
-  "options": 63,
-  "documented": 63,
+  "options": 69,
+  "documented": 69,
   "step_options": 9,
-  "attributes": 8,
+  "attributes": 10,
   "inputs": 29,
   "methods": 17
  }
