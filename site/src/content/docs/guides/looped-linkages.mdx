@@ -37,9 +37,10 @@ import warp as wp
 import newton
 
 builder = newton.ModelBuilder()
-crank = builder.add_link(xform=wp.transform((0.0, 0.0, 0.5), wp.quat_identity()), mass=1.0)
-coupler = builder.add_link(xform=wp.transform((0.5, 0.0, 1.0), wp.quat_identity()), mass=1.0)
-rocker = builder.add_link(xform=wp.transform((1.0, 0.0, 0.5), wp.quat_identity()), mass=1.0)
+inertia = wp.diag(wp.vec3(0.08, 0.08, 0.08))  # about each link's center of mass [kg·m²]
+crank = builder.add_link(xform=wp.transform((0.0, 0.0, 0.5), wp.quat_identity()), mass=1.0, inertia=inertia)
+coupler = builder.add_link(xform=wp.transform((0.5, 0.0, 1.0), wp.quat_identity()), mass=1.0, inertia=inertia)
+rocker = builder.add_link(xform=wp.transform((1.0, 0.0, 0.5), wp.quat_identity()), mass=1.0, inertia=inertia)
 
 
 def hinge(parent, child, parent_pos, child_pos):
@@ -76,7 +77,7 @@ The two frames of the closing joint should coincide at the authored pose. Steel 
 
 - **Other types are rejected.** A PRISMATIC, D6, DISTANCE or other loop-closing joint raises `NotImplementedError` at construction.
 - **Parents.** The parent is a body of the child's articulation, the world or a kinematic body. Steel raises a `NotImplementedError` if the parent belongs to another dynamic articulation; build the mechanism as one articulation.
-- **No coordinate.** A closure has no joint coordinate, so its limits, drive gains, damping, armature, velocity limit and `joint_f` are ignored. Construction warns if they are set, and if a REVOLUTE closure's axis is zero or not finite. When the closing joint needs a drive, a limit or a mimic, cut a body instead of a joint: split a link into a primary and a shadow that share its mass, make the closing joint a tree joint into the shadow, and weld the shadow to the primary with a FIXED closure.
+- **No coordinate.** A closure has no joint coordinate, so its limits, drive gains, damping, spring stiffness, armature, velocity limit and `joint_f` are ignored. For a REVOLUTE closure, construction warns about limits, drive gains, damping, stiffness or armature, and about an axis that is zero or not finite; the velocity limit and `joint_f` are dropped without a warning. When the closing joint needs a drive, a limit or a mimic, cut a body instead of a joint: split a link into a primary and a shadow that share its mass, make the closing joint a tree joint into the shadow, and weld the shadow to the primary with a FIXED closure.
 - **Live edits.** The rows read `joint_enabled`, `joint_X_p`, `joint_X_c` and a REVOLUTE closure's `joint_axis` every step. Edit them in place to release, engage, re-anchor or re-aim a closure, also from a kernel between CUDA graph replays; a replaced array needs a recapture. [Weld release](/tutorials/weld-release/) toggles `joint_enabled` mid-run.
 - **Row directions.** `closure_row_basis="eig"` (the default) builds each row group in the eigenbasis of its Gram matrix, so a direction in which the mechanism cannot move is an exactly inert row in every orientation of the loop. `"world"` keeps the world-axis rows of earlier releases. On a planar loop that tilts out of a world-axis plane, they turn float rounding and authored offsets into a closure miss.
 
@@ -86,7 +87,7 @@ The three solvers work as follows:
 
 - **Iterative sweep** (default): closure rows are rows of the projected Gauss-Seidel sweep, with contacts, limits and drives. The loop converges with `iterations` and substeps.
 - **Bilateral pre-elimination** (`enable_bilateral_preelimination=True`): each articulation's closure and mimic rows are eliminated before the sweep through a regularized Schur complement, so the loop depends much less on `iterations`.
-- **Direct solver** (experimental, integration branch): one regularized factorization of $K = \tilde H + J^\top W J$ per world and substep solves the closures. Contacts, limits, mimic rows and drives are handled through one of two contact modes, `"elim"` and `"sweep"`.
+- **Direct solver** (experimental, integration branch): one regularized factorization of $K = \tilde H + J^\top W J$ per world and substep solves the closures. Contacts, joint limits and mimic rows are handled through one of two contact modes, `"elim"` and `"sweep"`, and PGS drive rows (`drive_mode="rows"`) through `"sweep"` only. The default augmented drives are part of $\tilde H$ and work in every mode.
 
 <LoopChooseFigure n={21} />
 
@@ -150,7 +151,7 @@ The table gives the solver to start from and the reason. Settle the final values
 | The same, touching the ground or static geometry | add `closure_direct_contacts="elim"` and 4 to 16 contact sweeps | Contact responses come through the factor, so every sweep already accounts for the closures. Impacts need more sweeps as the number of worlds grows. |
 | A looped gripper that holds a free object, or a mechanism that needs joint friction, drive rows, velocity limits or warm start | `closure_direct_contacts="sweep"` | `"elim"` does not support those rows; `"sweep"` keeps them on Steel's regular builders. |
 | Medium mechanisms: closure ladders, walkers (about 20 to 60 DOFs) | direct solver; `parallel_tree=True` on branched trees | The block kernel in small batches, the dense kernel from 4,096 worlds where the factor is small enough. |
-| Large mechanisms: Hoberman spheres, hundreds of DOFs and closures | direct solver with `mass_solve="articulated_body"`, `parallel_tree=True`, `iterations=1`, 1 to 3 substeps, `baumgarte` 1.0 to 1.3 | The per-articulation passes dominate the step. The Cholesky mass solve costs about 80× the articulated-body solve on a 360-DOF mechanism at one world. |
+| Large mechanisms: Hoberman spheres, hundreds of DOFs and closures | direct solver with `mass_solve="articulated_body"`, `parallel_tree=True`, `iterations=1`, 1 to 3 substeps, `baumgarte` 1.0 to 1.3 | The per-articulation passes dominate the step. The Cholesky mass solve costs about 84× the articulated-body solve on a 360-DOF mechanism at one world. |
 | Linkages that pass through a flat or folded pose (long scissors, linkages through a dead center) | iterative sweep; `mass_solve="articulated_body"` for long chains, `velocity_terms_theta=0.5`, 16 to 32 substeps | Near such a pose the factorization encounters pivots float32 cannot resolve. The pivot shift keeps the world finite but misses the motion along that direction. |
 | Anything on CPU, or a scene the direct solver does not support | iterative sweep, with pre-elimination where it fits | Pre-elimination needs at most 8 bilateral rows per articulation (one REVOLUTE plus one BALL closure, or one weld), closure parents inside the articulation, the immediate response and `velocity_iterations=0`; otherwise the solver turns it off with a warning. Time it at your target batch size. |
 
@@ -216,7 +217,7 @@ Select a group to see which part of the step it shrinks and which options belong
 
 ### Reducing closure solver overhead
 
-**Closure row basis: `closure_row_basis="world"`** (`SolverSteel` argument). The eigenbasis costs a small decomposition per row group and step. On a mechanism whose loops stay in world-axis planes, or whose closure gap you have measured at every pose the task reaches, `"world"` was a few percent faster at the same accuracy. Never use it on loops that tilt or float.
+**Closure row basis: `closure_row_basis="world"`** (`SolverSteel` argument). The eigenbasis costs a small decomposition per row group and step. On a mechanism whose loops stay in world-axis planes, or whose closure gap you have measured at every pose the task reaches, `"world"` was a few percent faster at the same accuracy. On loops that tilt or float, measure the gap at every pose before using it.
 
 **Contact response refinement: `closure_direct_contact_refinements=0`** (`kernel_overrides` key, direct solver only). In benchmarks of looped mechanisms with contacts, enabling one contact-response refinement increased frame time by 1% to 67% compared with disabling refinement. The largest overhead occurred in mechanisms with many contacts and closures. Most tested configurations still met their accuracy targets without refinement.
 
@@ -275,7 +276,7 @@ def qmul(a, b):
                      aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz])
 ```
 
-Report the peak over every closure, world and frame, and the mean. A gap that only peaks on an impact frame reads differently from one that grows. `body_q` is float32 in world coordinates, so worlds far from the origin limit what the gap can resolve: at 256 m its spacing is 31 µm per component. For gaps below about 0.1 mm, measure in worlds near the origin.
+A model built from one builder without `replicate` or `begin_world` has no worlds: its joints and bodies carry world -1, and `closure_residuals` and `momentum` below report them under world -1. Report the peak over every closure, world and frame, and the mean. A gap that only peaks on an impact frame reads differently from one that grows. `body_q` is float32 in world coordinates, so worlds far from the origin limit what the gap can resolve: at 256 m its spacing is 31 µm per component. For gaps below about 0.1 mm, measure in worlds near the origin.
 
 **Reaction forces.** `body_parent_f` ([Observables](/guides/observables/)) reports the wrench each body receives through its inbound tree joint. Closure impulses contribute to that wrench, but the observable has no separate reaction for an individual closure, so on a mechanism with several closures it cannot attribute a load to one of them. Two further limits apply:
 

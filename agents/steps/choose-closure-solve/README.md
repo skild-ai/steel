@@ -2,7 +2,7 @@
 
 > **Does:** picks the closure solver for a looped mechanism (iterative sweep, bilateral pre-elimination or the experimental direct solver) and the settings that go with it, from the mechanism's size, contacts, poses and the features it needs.
 > **Use in:** build-a-looped-mechanism, debug-instability.
-> **Passes when:** a short run with the chosen settings builds and steps (no `NotImplementedError`), the number of closures Steel built equals the number you declared, and the choice is written down with its reason.
+> **Passes when:** a short run with the chosen settings builds and steps (no `NotImplementedError`), the number of closures Steel built per world equals the number you declared, and the choice is written down with its reason.
 
 **Inputs.** An example with loop closures (`uv run python -m shelf list`); your target batch size; what the
 mechanism touches (nothing, the ground or static geometry, free objects); whether it passes a flat or folded
@@ -19,12 +19,15 @@ uv run python -c "
 import json; f = json.load(open('outputs/EXAMPLE_facts/trial.json'))['facts']
 print(json.dumps({k: f['model'][k] for k in ('world_count', 'articulations_world0', 'articulated_dofs_world0',
       'free_bodies_world0', 'limited_dofs_world0', 'joint_types_world0')}, indent=1))
-print('closures', f['episode']['structure']['connect_rows_joints'], 'mimic', f['episode']['structure']['mimic_constraints'])
+s = f['episode']['structure']
+print('closures per world', s['connect_rows_joints'] / f['model']['world_count'], 'mimic', s['mimic_constraints'])
 print('contacts max', f['episode']['contact_count_max'], 'solver', {k: f['solver_kwargs'].get(k) for k in
-      ('enable_joint_limits', 'drive_mode', 'velocity_iterations', 'articulated_contact_response')})"
+      ('enable_joint_limits', 'velocity_iterations', 'articulated_contact_response')},
+      'drive_mode', f['settings'].get('solver', {}).get('drive_mode', 'augmented (default)'))"
 ```
 
-- `connect_rows_joints` is the number of closures Steel built. Zero, or fewer than you declared, means a closing
+- `connect_rows_joints` counts the closures Steel built in all worlds together, so the script divides it by
+  `world_count`; compare that with the closures you declared per mechanism. Zero, or fewer than you declared, means a closing
   joint went into the articulation (builder), lacks `physics:excludeFromArticulation` (USD), or its bodies are in
   two top-level bodies (MJCF); fix the scene before going on. A `build_error` naming a PRISMATIC, D6 or DISTANCE
   loop-closing joint means the loop must be cut at a revolute, ball or weld.
