@@ -387,6 +387,14 @@
    "preview_seconds": 5.0,
    "poster": 1.0
   },
+  "loop_jansen_leg": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 4.5,
+   "preview_seconds": 5.0,
+   "poster": 7.0
+  },
   "loop_parallel_gripper": {
    "preset": "steel",
    "speed": 1.0,
@@ -434,6 +442,14 @@
    "preview_start": 1.2,
    "preview_seconds": 5.0,
    "poster": 3.7
+  },
+  "loop_suspension": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 3.0,
+   "preview_seconds": 5.0,
+   "poster": 5.5
   },
   "loop_toddlerbot_neck": {
    "preset": "steel",
