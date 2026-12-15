@@ -379,6 +379,30 @@
    "preview_seconds": 5.0,
    "poster": 1.5
   },
+  "loop_strandbeest": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 6.2,
+   "preview_seconds": 5.0,
+   "poster": 8.7
+  },
+  "loop_strandbeest_blocks": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 2.7,
+   "preview_seconds": 5.0,
+   "poster": 5.2
+  },
+  "loop_strandbeest_terrain": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 1.2,
+   "preview_seconds": 5.0,
+   "poster": 3.7
+  },
   "mjorg_falling_chain": {
    "preset": "steel",
    "speed": 1.0,
