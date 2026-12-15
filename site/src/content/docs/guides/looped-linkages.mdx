@@ -87,9 +87,10 @@ with kernel_overrides({
     "closure_direct_eps": 1e-3,             # closure compliance
 }):
     solver = newton.solvers.SolverSteel(model, iterations=1)
+assert solver._closure_ds_active, "the direct solve is off: check the override keys"
 ```
 
-The seam is private, so its keys can change between Newton revisions without a deprecation. It ignores keys it does not know, without an error: a misspelled key keeps its default silently. The shelf's preset tables take only constructor arguments, so a shelf preset cannot select the direct solve; build the solver in your own script to try it.
+The seam is private, so its keys can change between Newton revisions without a deprecation. It does not validate its keys: a misspelled key keeps its default without an error, and the solver runs the sweep. No public attribute reports which closure solve is on. The private `solver._closure_ds_active`, as in the assert above, is the direct check; a change in the closure gap or the step time confirms it in a run. The shelf's preset tables take only constructor arguments, so a shelf preset cannot select the direct solve; build the solver in your own script to try it.
 
 | Key | Default | What it does |
 |---|---|---|
@@ -108,7 +109,7 @@ The public options that matter most for loops are `closure_row_basis`, `parallel
 
 ### What the direct solve refuses
 
-Every mode needs CUDA and one loop-closed mechanism per world, identical in every world and in world order; construction checks every world. A closure may touch at most 64 DOFs, and a world may hold at most 4,095 closures. Each refusal below is a `NotImplementedError` at construction that names the conflict.
+Every mode needs CUDA and one loop-closed mechanism per world, identical in every world and in world order; construction checks every world. A closure may touch at most 64 DOFs, and a world may hold at most 4,095 closures. Each refusal below is a `NotImplementedError` that names the conflict, raised at construction, except that contacts and enforced joint limits under `"off"` raise at the first step. Enforced joint limits need `"elim"` or `"sweep"`; the error under `"off"` names only `"elim"`.
 
 | Mode | Takes | Refuses |
 |---|---|---|
@@ -267,7 +268,8 @@ Steel's explicit velocity-product forces make energy and momentum drift first or
 | Shapes of the mechanism fight it from the first frame | Shapes of the mechanism overlap at rest | Collision-filter the pairs. |
 | Slow at one world | One world leaves the GPU mostly idle; the serial tree walks and the mass solve dominate | `parallel_tree=True` on branched or large mechanisms, `mass_solve="articulated_body"` from about 100 DOFs, fewer substeps through `velocity_terms_theta` or `drive_stiffness_theta` where they apply. Batch independent cases as worlds. |
 | Slow at many worlds | Rows that never act, or capacity sized for an estimate | [Rows that never act](#rows-that-never-act). |
-| A `kernel_overrides` setting has no effect | A misspelled key (ignored silently), or the solver was built outside the `with` block | Check the key against the [table](#kernel-overrides); construct the solver inside the block. |
+| A `kernel_overrides` setting has no effect | A misspelled key (ignored silently), or the solver was built outside the `with` block | Check the key against the [table](#kernel-overrides); construct the solver inside the block; check `solver._closure_ds_active`. |
+| `NotImplementedError: closure_direct_factor='sparse' builds joint-limit rows only with closure_direct_contacts='elim'` at the first step | Enforced joint limits on the direct solve without a contact mode | `closure_direct_contacts="elim"` or `"sweep"`. |
 | `NotImplementedError` naming `closure_direct_factor` or `closure_direct_contacts` | A feature the chosen mode does not build | Another contact mode or the sweep; see [What the direct solve refuses](#what-the-direct-solve-refuses). |
 | `NotImplementedError: ... loop-closing joint ... is a PRISMATIC joint` | Only BALL, REVOLUTE and FIXED close loops | Re-cut the loop at a revolute or spherical joint, or close a slider with a link-break weld. |
 

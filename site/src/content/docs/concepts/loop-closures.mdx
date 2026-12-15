@@ -68,7 +68,7 @@ A world whose factor meets a pivot that float32 cannot resolve, such as a scisso
 
 Contacts, joint limits, mimic rows and drives still need a sweep. `closure_direct_contacts` decides how they meet the factored closures:
 
-- **`"off"`** (default): no other rows. Contacts, enforced joint limits or mimic rows raise `NotImplementedError`.
+- **`"off"`** (default): no other rows. Mimic rows raise `NotImplementedError` at construction; contacts and enforced joint limits raise at the first step.
 - **`"elim"`**: contact, joint-limit and mimic rows take their responses $K^{-1}J^\top$ from the closure factor and are swept after the closure solve, `closure_direct_contact_sweeps` times (default 16). Every contact sweep then already accounts for the closures. It takes one articulation per world, `friction_mode="fixed_normal"` and `velocity_iterations=0`, and no free bodies, contact torsion, compliance, adhesion, joint friction, joint velocity limits, warm start or drive rows.
 - **`"sweep"`**: every other row stays on Steel's regular row builders and matrix-free sweep. Only the mechanism's block of each row's response comes from the factor. Free bodies, other articulations, contact torsion, joint friction, warm start, drive rows, joint velocity limits, velocity-only iterations, compliance and adhesion all work. It refuses options that replace that sweep: a `row_schedule` other than `"interleaved"`, `solve_mode="colored"`, pre-elimination and rod joints.
 
@@ -76,7 +76,7 @@ Without refinement, a contact response from the factor lets each closure give li
 
 Small factors run a different kernel: a few threads per world each hold the factor's nonzero entries in registers. It is chosen per mechanism from the factor's size and the world count: up to 300 entries at any count, 600 from 4,096 worlds and 1,024 from 16,384, at most 64 DOFs. It is compiled on the first step. Its results match the block kernel to float32 rounding, not bitwise, so one world can part at rounding between a small and a large batch; `closure_direct_dense_max_dofs` pins the choice. The `elim` sweeps pack several worlds into a warp once one warp per world no longer fits on the device (`closure_compact_worlds_per_warp`, default `"auto"`).
 
-Every mode needs CUDA and one loop-closed mechanism per world, identical in every world and checked on every world at construction. Each refusal is a `NotImplementedError` at construction that names the conflict. [Looped linkages](/guides/looped-linkages/) lists them and the settings that matter.
+Every mode needs CUDA and one loop-closed mechanism per world, identical in every world and checked on every world at construction. Each refusal is a `NotImplementedError` that names the conflict. The overrides are not validated, so a misspelled key silently leaves the sweep in place. [Looped linkages](/guides/looped-linkages/) lists them and the settings that matter.
 
 ## Large mechanisms
 

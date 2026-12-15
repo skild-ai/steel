@@ -83,7 +83,7 @@ Leave the joint that closes each loop out of `add_articulation`. In USD, set `ph
 
 ### Why does a `kernel_overrides` setting change nothing?
 
-`kernel_overrides` (in `newton._src.solvers.steel._testing`) is a private test and tuning seam, not a `SolverSteel` argument. The solver reads it once, at construction, so the solver must be built inside the `with` block. Keys it does not know are ignored without an error, so a misspelled key silently keeps the default. Check the spelling against the keys listed on [Looped linkages](/guides/looped-linkages/#kernel-overrides), and confirm the effect in a run: a direct-solve setting changes the closure gap or the step time.
+`kernel_overrides` (in `newton._src.solvers.steel._testing`) is a private test and tuning seam, not a `SolverSteel` argument. The solver reads it once, at construction, so the solver must be built inside the `with` block. Keys it does not know are ignored without an error, so a misspelled key silently keeps the default. Check the spelling against the keys listed on [Looped linkages](/guides/looped-linkages/#kernel-overrides). No public attribute reports which closure solve is on; the private `solver._closure_ds_active` is `True` when the direct solve is, and a run confirms it through the closure gap or the step time.
 
 ### How do I port a PhysX scene?
 
