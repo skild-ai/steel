@@ -284,8 +284,7 @@ class Example:
             self._setup_measurement()
 
         self.viewer.set_model(m)
-        if W > 1:
-            self.viewer.set_world_offsets((0.0, 2.5, 0.0))
+        self.viewer.set_world_offsets((0.0, 0.0, 0.0))  # every world on the one terrain: a batch shows as a crowd
         self.viewer.set_camera(pos=wp.vec3(-2.6, -6.2, 2.0), pitch=-14.0, yaw=95.0)
         self.capture()
 
