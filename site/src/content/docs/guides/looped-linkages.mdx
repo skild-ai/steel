@@ -6,6 +6,9 @@ sidebar:
 ---
 
 import Note from '~/components/Note.astro';
+import Viz from '~/components/Viz.astro';
+import LoopChooseFigure from '~/components/figures/LoopChooseFigure.astro';
+import LoopTuneFigure from '~/components/figures/LoopTuneFigure.astro';
 
 <p class="tutlinks">Tutorials [Four-bar loop closure](/tutorials/loop-closure/) · [Weld release](/tutorials/weld-release/) · [Pre-elimination with mimic rows](/tutorials/preelimination-mimics/) · Examples [Four-bar](/examples/loop_fourbar/) · [Parallel gripper](/examples/loop_parallel_gripper/) · [Delta robot](/examples/loop_delta_robot/) · [Hoberman sphere](/examples/loop_hoberman_sphere/) · [Legs](/examples/loop_dr_legs/)</p>
 
@@ -85,6 +88,8 @@ The three solvers work as follows:
 - **Bilateral pre-elimination** (`enable_bilateral_preelimination=True`): each articulation's closure and mimic rows are eliminated before the sweep through a regularized Schur complement, so the loop depends much less on `iterations`.
 - **Direct solver** (experimental, integration branch): one regularized factorization of $K = \tilde H + J^\top W J$ per world and substep solves the closures. Contacts, limits, mimic rows and drives are handled through one of two contact modes, `"elim"` and `"sweep"`.
 
+<LoopChooseFigure n={21} />
+
 ### Kernel overrides
 
 The direct solver and its settings are not `SolverSteel` arguments. They are keys of `kernel_overrides`, a private interface for testing and tuning in `newton._src.solvers.steel._testing`. The solver reads the overrides once, when it is constructed inside the `with` block, and keeps them:
@@ -149,6 +154,10 @@ Trees without loops follow the same mass-solve rule: the articulated-body solve 
 
 ## Settings that matter
 
+Tune from those starting points one setting at a time, and measure health after each change.
+
+<LoopTuneFigure n={22} />
+
 **`closure_direct_eps`** (default `1e-3`). The direct solver weights each closure row by $1/(\varepsilon \sum_d J_d^2 / H_{dd})$, so the closure behaves like a stiff spring whose compliance scales with $\varepsilon$.
 
 - Smaller is tighter, down to a limit. Each solve carries float32 noise of about $u/\varepsilon$, so below `1e-4` the closure is limited by rounding: an undriven landing four-bar ended 75 mm from a 1,024-iteration sweep at `1e-5`, against 7 mm at `1e-4`. Prefer `1e-4` or more, ideally the default with the refinement.
@@ -183,6 +192,10 @@ Steel may allocate and process constraint rows that rarely contribute to the mot
 
 Some optimizations change when constraints become active or how accurately they are solved. Apply one change at a time and repeat the accuracy checks over the full range of motion ([Measuring health](#measuring-health)). [Tuning](/guides/tuning/#making-it-faster) lists the general speed levers.
 
+<Viz name="loopperf" n={23} title="Three groups of options, by what they change.">
+Fewer rows removes rows that rarely act; right-sized buffers shrink capacity that every world pays for; less closure-solver work keeps the rows and solves them more cheaply. A schematic: the segment widths are illustrative, not measured.
+</Viz>
+
 ### Reducing unnecessary constraint rows
 
 **Joint-limit activation: `joint_limit_activation_gap`** (`SolverSteel` argument). The default `None` gates limit rows by distance and speed, except on the joints a closure or mimic row can move inside the solve: both mimic ends, the joints between the two ends of each closure or mimic, and every joint below them. Those keep their limit rows every step. On a soft-finger foot with 15 closures and 45 mimic rows, 182 of its 320 rows per world were such limit rows. A finite gap applies to every DOF, those included: 0.02 to 0.05 rad held the Robotiq 2F-85 grasp. Keep the gap above $2\max\lvert\dot q\rvert\,h$, or a fast joint reaches its limit before the row exists.
@@ -201,13 +214,17 @@ Some optimizations change when constraints become active or how accurately they 
 
 **Closure row basis: `closure_row_basis="world"`** (`SolverSteel` argument). The eigenbasis costs a small decomposition per row group and step. On a mechanism whose loops stay in world-axis planes, or whose closure gap you have measured at every pose the task reaches, `"world"` was a few percent faster at the same accuracy. Never use it on loops that tilt or float.
 
-**Contact response refinement: `closure_direct_contact_refinements=0`** (`kernel_overrides` key, direct solver only). In benchmarks of looped mechanisms with contacts, enabling one contact-response refinement increased frame time by 2% to 67% compared with disabling refinement. The largest overhead occurred in mechanisms with many contacts and closures. Most tested configurations still met their accuracy targets without refinement.
+**Contact response refinement: `closure_direct_contact_refinements=0`** (`kernel_overrides` key, direct solver only). In benchmarks of looped mechanisms with contacts, enabling one contact-response refinement increased frame time by 1% to 67% compared with disabling refinement. The largest overhead occurred in mechanisms with many contacts and closures. Most tested configurations still met their accuracy targets without refinement.
 
 To evaluate this trade-off for your mechanism, set `closure_direct_contact_refinements=0` and measure the closure gap under representative contact loads.
 
 ## Measuring health
 
 A loop is healthy when it stays closed, transmits the right forces, still moves the way it should, and does not gain or lose momentum it should keep. Measure all four over the whole task, at your target batch size.
+
+<Viz name="loophealth" n={24} title="A small gap is not enough: four separate checks.">
+A loop can be open, twisted at a hinge, loaded with the wrong force, or stuck near a singular pose while its gap stays small. Each needs its own measurement, described below. Defects are exaggerated, and the travel inset is a sketch, not data.
+</Viz>
 
 **Closure gap.** Compose each closure's two frames from the body poses and compare them. `shelf trial` reports the worst point gap of an episode as `loop_gap_max_m` and the closure as `loop_gap_joint`. For your own scene:
 
