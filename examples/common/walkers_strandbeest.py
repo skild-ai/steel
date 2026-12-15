@@ -4,7 +4,7 @@
 """Theo Jansen's Strandbeest walker for the impact examples (loop_strandbeest_terrain, loop_strandbeest_blocks).
 
 Shared by the two scenes of the "Jansen walkers under impacts" studies: the walker (bodies, shapes, tree joints and
-24 revolute loop closures, built as the studies' jansen.py builds it), the wind load, the torque-limited crank motor
+24 revolute loop closures, built as the studies' tooling builds it), the wind load, the torque-limited crank motor
 with anti-windup, the seeded per-world jitter of the throw schedules, and the measurement kernels the examples'
 checks use (closure gaps in float64, contact penetration per contact class, block distances).
 

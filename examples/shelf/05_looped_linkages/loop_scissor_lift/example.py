@@ -22,8 +22,8 @@
 #
 # check runs the full cycle and compares body positions, the platform's orientation and the loop gaps with
 # reference.npz: a float64 maximal-coordinate integration with exact constraints (SciPy DOP853, rtol 1e-9; its own
-# loop gaps stay below 2e-9 mm), written by ground_truth.py next to this file. Bounds: loop gap 0.1 mm, body
-# position 0.5 mm, platform tilt 0.05 deg.
+# loop gaps stay below 2e-9 mm), written by ground_truth.py next to this file, which regenerates it (CPU only;
+# 18 s). Bounds: loop gap 0.1 mm, body position 0.5 mm, platform tilt 0.05 deg.
 #
 # Command: python -m shelf run loop_scissor_lift --world-count 16
 #

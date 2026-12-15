@@ -11,8 +11,9 @@
 # in the tree; the revolute knee of leg 2 closes the loop (5 rows, 3 of them redundant in the plane). 2 DOF.
 #
 # The geometry is common/loop_mechanisms.py's five_bar mechanism; the motion, the gravity preload and the 120 fps
-# frame are the parallel-platform study's (row p33_five_bar), and check scores the end-effector pin and every body
-# against its float64 reference (reference.npz, a maximal-coordinate DAE integrated with DOP853 at rtol 1e-10).
+# frame are the parallel-platform study's, and check scores the end-effector pin and every body against its float64
+# reference (reference.npz, a maximal-coordinate DAE integrated with DOP853 at rtol 1e-10). reference.npz is a frozen
+# output of the study's DAE; the generator is not included, so it cannot be regenerated from this repository.
 #
 # Command: python -m shelf run loop_five_bar --world-count 16
 #
@@ -109,7 +110,7 @@ class Example(PlatformLoopExample):
     horizon = 5.0  # [s] the scripted sweep; it then repeats
     camera: ClassVar = {"eye": (0.30, -0.95, 0.55), "target": (0.0, 0.0, 0.42)}
     world_offset = (0.5, 0.5, 0.0)
-    # tier H (study mpl_fb5_): loop gap, the end-effector pin against the reference, the orientation of every body,
+    # tier H: loop gap, the end-effector pin against the reference, the orientation of every body,
     # every frame of the sweep; no knee flips to the other branch
     limits: ClassVar = {"gap_mm": 0.1, "ee_mm": 1.0, "angle_deg": 0.5, "knee_flips": 0}
     tracked: ClassVar = [

@@ -17,11 +17,11 @@
 # float32 values the simulated model has. The ram's preload makes the stowed pose a static equilibrium: the
 # platform's initial vertical acceleration is linear in it, so two evaluations solve for it.
 #
-# Results (2026-12-09, many-closure scaling study, scene scissor_lift): 8,111 right-hand-side evaluations (5.5 min);
+# Results (2026-12-09, many-closure scaling study, scissor lift scene): 8,111 right-hand-side evaluations (5.5 min);
 # preload 3.839 mm; the reference's own loop gaps stay below 2e-9 mm; rtol 1e-10 agrees within 5e-8 mm in every body
 # origin; MuJoCo C in float64 (reduced coordinates, CONNECT equalities) at 200 steps per frame within 0.07 mm. The
 # ram holds 76.8 kN at rest (15.7x the payload's weight), 97.3 kN at most; the middle pins carry up to 116.7 kN.
-# Run again in the shelf's environment (numpy 2.5.4, scipy 1.18.1; 8,426 evaluations, 18 s on a CoreWeave CPU),
+# Run again in the shelf's environment (numpy 2.5.4, scipy 1.18.1; 8,426 evaluations, 18 s on one CPU core),
 # this script reproduces the shipped reference.npz within 4e-8 mm in every body origin and 4e-12 in the platform
 # quaternion (adaptive step choices differ in the last bits between numpy builds).
 #

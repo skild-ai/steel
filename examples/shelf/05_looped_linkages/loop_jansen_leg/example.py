@@ -19,7 +19,8 @@
 # check runs the 5 s of the driven-machines study (the ramp plus 4 revolutions, 600 frames at 120 fps) and scores
 # every world against reference.npz, a float64 maximal-coordinate DAE of the same leg (SciPy DOP853 at rtol 1e-10):
 # worst closure gap <= 0.1 mm, worst link orientation error <= 0.5 deg, crank speed within 0.5 % of the reference's
-# (as a fraction of 2 pi rad/s).
+# (as a fraction of 2 pi rad/s). reference.npz is a frozen output of the study's DAE; the generator is not included,
+# so it cannot be regenerated from this repository.
 #
 # Command: python -m shelf run loop_jansen_leg --world-count 16
 #

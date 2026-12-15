@@ -23,13 +23,14 @@
 # closed form, the drive tracking and the momentum.
 #
 # --world-count N stamps out N independent spheres, all at the origin (they never touch: no contact); the viewer
-# draws them on a grid. The *_scale presets are the many-world presets of the many-closure scaling study (mcz_), and
-# they run its scene exactly: the drive clock of that study (sim.clock = "counter": an integer step counter, each
+# draws them on a grid. The *_scale presets are the many-world presets of the many-closure scaling study, and they
+# run its scene exactly: the drive clock of that study (sim.clock = "counter": an integer step counter, each
 # substep's target taken at the substep's start time), MuJoCo's loop hinges left to SolverMuJoCo's own CONNECT pairs
 # (model.loop_closures = "joints") and Kamino on the plain joint graph (model.form = "graph"). --tier-h adds the
 # study's tier H to the test: worst over the sampled worlds and all 201 frames of one cycle, body positions within
 # 0.5 mm of the closed-form poses at the study's reference angle (reference_tier_h.npz, rigid translation removed),
-# every joint gap within 0.1 mm and every hinge axis within 0.05 deg.
+# every joint gap within 0.1 mm and every hinge axis within 0.05 deg. reference_tier_h.npz is written by
+# reference_tier_h.py next to this file, which regenerates it (CPU only).
 #
 # Command: python -m shelf run loop_hoberman_sphere
 #          python -m shelf bench loop_hoberman_sphere --solver steel_scale --world-count 16384
@@ -474,15 +475,15 @@ class Metrics:
         )
 
 
-TIER_H_LIMITS = {"traj_err_mm": 0.5, "gap_max_mm": 0.1, "axis_deg": 0.05}  # mcz_ data/tiers.json
+TIER_H_LIMITS = {"traj_err_mm": 0.5, "gap_max_mm": 0.1, "axis_deg": 0.05}  # the scaling study's tier H
 
 
 class TierH:
-    """The scaling study's tier H (mcz_, data/tiers.json), scored as its probe does: per sampled world and over all
-    frames of one cycle (frame 0 = the build pose), the worst body-origin error against the closed-form poses at the
-    reference angle with the rigid translation removed [mm], the worst anchor gap over all 240 joints [mm] and the worst
-    hinge-axis misalignment [deg]. The reference angle comes from the study's 1-coordinate Lagrange model with each
-    step's target held from the step's start (reference_tier_h.npz, the study's refs/ref_one_s2_f200_z1.npy)."""
+    """The scaling study's tier H, scored as its probe does: per sampled world and over all frames of one cycle
+    (frame 0 = the build pose), the worst body-origin error against the closed-form poses at the reference angle with
+    the rigid translation removed [mm], the worst anchor gap over all 240 joints [mm] and the worst hinge-axis
+    misalignment [deg]. The reference angle comes from the study's 1-coordinate Lagrange model with each
+    step's target held from the step's start (reference_tier_h.npz, written by reference_tier_h.py)."""
 
     def __init__(self, G: Graph, path):
         z = np.load(path)

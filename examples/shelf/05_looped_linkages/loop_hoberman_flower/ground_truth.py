@@ -18,8 +18,8 @@
 #
 # Checks (``python ground_truth.py --check``): the closed form closes every joint (pins on their rays and joint gaps
 # below 1e-9 m); energy is conserved with the drives off (|dE| / (m g r) ~ 1e-10); the splined mass matrix matches a
-# direct sum off the grid; rtol 1e-9 and 1e-12 agree. Measured on the P39 probe (2026-11-08): energy 6e-10, the
-# tolerance study within 1e-10 deg.
+# direct sum off the grid; rtol 1e-9 and 1e-12 agree. Measured in the earlier flower study (2026-11-08): energy
+# 6e-10, the tolerance study within 1e-10 deg.
 #
 # Usage:
 #     python shelf/05_looped_linkages/loop_hoberman_flower/ground_truth.py            # write the reference

@@ -11,10 +11,11 @@
 # yaw, wrist pitch) are joint equalities, mimic constraints in Newton. 42 revolute DOFs in one articulation; the
 # 30 servos are PD drives, all but the two neck servos holding the home pose.
 #
-# tb_scene.xml is the Menagerie model with the shapes, actuators, waist tendons and waist joints removed (the
-# parallel-platform study's tb_make_xml.py; see the comment at its top). Servo gains, the look-at path and the
-# 120 Hz command stream are the study's (row toddlerbot_neck), and check scores the head against its float64
-# reference (reference.npz, MuJoCo C with RK4 at 1,024 steps per frame).
+# tb_scene.xml is the Menagerie model with the shapes, actuators, waist tendons and waist joints removed (by the
+# parallel-platform study's tooling, not included; the file's opening comment lists the edits). Servo gains, the look-at
+# path and the 120 Hz command stream are the study's, and check scores the head against its float64 reference
+# (reference.npz, MuJoCo C with RK4 at 1,024 steps per frame). reference.npz is a frozen output of that MuJoCo C
+# run; the script is not included, so it cannot be regenerated from this repository.
 #
 # Kamino has no mimic or equality constraints: its preset sets model.mimic_mode = "emulate", which turns each gear
 # coupling q_f = c q_l into a servo on the follower with the reflected gains kp / c^2, kd / c^2, target c * target_l
@@ -120,7 +121,7 @@ class Example(PlatformLoopExample):
     horizon = 6.0  # [s] the look-at path; it then repeats
     camera: ClassVar = {"eye": (0.75, -0.6, 0.62), "target": (0.0, 0.0, 0.42)}
     world_offset = (0.6, 0.6, 0.0)
-    # tier H (study mpl_tb_): loop gap, head body origin and orientation against the reference, every frame of the path
+    # tier H: loop gap, head body origin and orientation against the reference, every frame of the path
     limits: ClassVar = {"gap_mm": 0.1, "head_pos_mm": 1.0, "head_ang_deg": 0.1}
     tracked: ClassVar = [("head_pos_mm", "head_ang_deg", "head", (0.0, 0.0, 0.0))]
 

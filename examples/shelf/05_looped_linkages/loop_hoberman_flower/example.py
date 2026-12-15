@@ -19,9 +19,10 @@
 # every world sits at the origin (the worlds never touch), as in the many-closure scaling study the presets come from.
 #
 # The exact motion is a two-coordinate ODE: every strut turns rigidly about its ring's normal and every pin stays on
-# its ray from the centre (ground_truth.py). check bounds, over every world, the worst joint gap (0.1 mm) and
-# hinge-axis misalignment (0.05 deg) over all 421 joints, and every body's distance from the exact trajectory
-# (0.5 mm) over the 6 s breath: the study's tier H.
+# its ray from the centre (reference_breath.npz, written by ground_truth.py next to this file, which regenerates
+# it). check bounds, over every world, the worst joint gap (0.1 mm) and hinge-axis misalignment (0.05 deg) over
+# all 421 joints, and every body's distance from the exact trajectory (0.5 mm) over the 6 s breath: the study's
+# tier H.
 #
 # Command: python -m shelf run loop_hoberman_flower --world-count 16
 #

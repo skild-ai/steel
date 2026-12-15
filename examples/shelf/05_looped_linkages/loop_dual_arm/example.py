@@ -11,10 +11,11 @@
 # closed chain: any loop drift sets the arms against each other.
 #
 # The geometry is common/loop_mechanisms.py's dual_arm mechanism; the path's minimum-jerk start-up ramp, the gravity
-# and squeeze feedforward and the scoring are the parallel-platform study's (row p33_dual_arm). check scores the
-# box against its float64 reference (reference.npz, a maximal-coordinate DAE integrated with DOP853 at rtol 1e-10),
-# and the squeeze: the pin force along the box, rebuilt from the recorded body states by planar Newton-Euler
-# inverse dynamics of the right arm, against the reference's exact constraint force.
+# and squeeze feedforward and the scoring are the parallel-platform study's. check scores the box against its
+# float64 reference (reference.npz, a maximal-coordinate DAE integrated with DOP853 at rtol 1e-10), and the squeeze:
+# the pin force along the box, rebuilt from the recorded body states by planar Newton-Euler inverse dynamics of the
+# right arm, against the reference's exact constraint force. reference.npz is a frozen output of the study's DAE;
+# the generator is not included, so it cannot be regenerated from this repository.
 #
 # Command: python -m shelf run loop_dual_arm --world-count 16
 #
@@ -96,7 +97,7 @@ class Example(PlatformLoopExample):
     horizon = 4.0  # [s] the scripted path; it then repeats
     camera: ClassVar = {"eye": (0.35, -1.75, 0.75), "target": (0.0, 0.0, 0.4)}
     world_offset = (1.5, 0.6, 0.0)
-    # tier H (study mpl_da_): loop gap, box origin and orientation against the reference, every frame of the path,
+    # tier H: loop gap, box origin and orientation against the reference, every frame of the path,
     # and the squeeze (pin force along the box) within 1 % of the commanded 20 N of the reference's
     limits: ClassVar = {"gap_mm": 0.1, "box_pos_mm": 1.0, "box_ang_deg": 0.1, "squeeze_pct": 1.0}
     tracked: ClassVar = [("box_pos_mm", "box_ang_deg", "object", (0.0, 0.0, 0.0))]

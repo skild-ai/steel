@@ -3,7 +3,7 @@
 
 """Large articulations run the shelf's way: two passive many-DOF trees, in the air or dropped on the ground.
 
-The scenes are the large-articulation scaling study's (F6 copy of the P41 v2 scenes), built here unchanged:
+The scenes are the large-articulation scaling study's (its cable and tree scenes), built here unchanged:
 
 * ``cable``: a fixed 7-DOF revolute arm holding a cable of ``k`` ball-jointed capsules (7 + 3 k DOFs; k = 60 is
   cable187), held out horizontally at the start and let go;

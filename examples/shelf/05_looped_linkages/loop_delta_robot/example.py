@@ -8,13 +8,17 @@
 # elbows, universal joints at the platform). Five ball closures, nearly redundant rows; 3 DOF.
 #
 # The mechanism comes from common/loop_mechanisms.py and runs through common/loop_linkage.py. check compares
-# the tracked bodies with reference.json, an exact-constraint reference integration.
+# the tracked bodies with reference.json, an exact-constraint reference integration (SciPy DOP853, rtol 1e-9). It
+# is a frozen output of that integrator; the generator is not included, so it cannot be regenerated from this
+# repository.
 #
 # --scenario pnp runs the parallel-platform study's pick-and-place cell on the same mechanism instead (presets
 # steel_pnp, mujoco_pnp, kamino_pnp): a 0.5 kg part held 4 cm under the platform, stiff shoulder servos
 # (300 N m/rad, 3 N m s/rad) on inverse-kinematics position and rate targets, five pick-and-place cycles to three
 # bins 0.10 m out (25 mm lift, 0.2 s moves, 0.1 s dwells, 3.8 g peak). It runs through common/platforms_loop.py, and
-# check scores it against reference_pnp.npz, a float64 maximal-coordinate DAE (DOP853, rtol 1e-10).
+# check scores it against reference_pnp.npz, a float64 maximal-coordinate DAE (DOP853, rtol 1e-10). It is a frozen
+# output of the parallel-platform study; the generator is not included, so it cannot be regenerated from this
+# repository.
 #
 # Command: python -m shelf run loop_delta_robot
 #          python -m shelf run loop_delta_robot --solver steel_pnp --scenario pnp --world-count 16
@@ -126,7 +130,7 @@ class PickAndPlace(PlatformLoopExample):
     horizon = DURATION
     camera: ClassVar = {"eye": (-0.248, -0.681, 0.814), "target": (0.0, 0.0, 0.58)}
     world_offset = (0.6, 0.6, 0.0)
-    # tier H (study mpl_dr_): loop gap, platform centre and orientation against the reference, every frame
+    # tier H: loop gap, platform centre and orientation against the reference, every frame
     limits: ClassVar = {"gap_mm": 0.1, "plat_pos_mm": 1.0, "plat_ang_deg": 0.1}
     tracked: ClassVar = [("plat_pos_mm", "plat_ang_deg", "platform", (0.0, 0.0, 0.0))]
 

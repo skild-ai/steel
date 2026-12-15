@@ -9,8 +9,9 @@
 # platform; leg 0 is in the tree, the five other ball joints close the loops (15 rows). 6 DOF, fully actuated.
 #
 # The geometry is common/loop_mechanisms.py's stewart mechanism; the payload, the path and the gravity preload are
-# the parallel-platform study's (row shelf_loop_stewart_platform), and check scores the platform against its float64
-# reference (reference.npz, a maximal-coordinate DAE integrated with DOP853 at rtol 1e-9).
+# the parallel-platform study's, and check scores the platform against its float64 reference (reference.npz, a
+# maximal-coordinate DAE integrated with DOP853 at rtol 1e-9). reference.npz is a frozen output of the study's DAE;
+# the generator is not included, so it cannot be regenerated from this repository.
 #
 # Command: python -m shelf run loop_stewart_platform --world-count 16
 #
@@ -64,7 +65,7 @@ class Example(PlatformLoopExample):
     horizon = 9.0  # [s] the scripted path; it then repeats
     camera: ClassVar = {"eye": (0.62, -0.62, 0.52), "target": (0.0, 0.0, 0.25)}
     world_offset = (1.0, 1.0, 0.0)
-    # tier H (study mpl_sp_): loop gap, platform origin and orientation against the reference, every frame of the path
+    # tier H: loop gap, platform origin and orientation against the reference, every frame of the path
     limits: ClassVar = {"gap_mm": 0.1, "pos_mm": 1.0, "ori_deg": 0.1}
     tracked: ClassVar = [("pos_mm", "ori_deg", "platform", (0.0, 0.0, 0.0))]
 

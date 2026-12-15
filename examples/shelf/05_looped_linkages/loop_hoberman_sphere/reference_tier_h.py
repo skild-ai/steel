@@ -4,18 +4,18 @@
 ###########################################################################
 # Tier-H reference for the Hoberman sphere's *_scale presets (loop_hoberman_sphere/example.py --tier-h)
 #
-# The many-closure scaling study (mcz_) scores the one-hub sphere against a one-coordinate model of the scissor angle
+# The many-closure scaling study scores the one-hub sphere against a one-coordinate model of the scissor angle
 # phi: every body pose follows from phi in closed form (Graph.analytic_body_q), the kinetic energy is
 # m(phi) phidot^2 / 2 with m(phi) summed from the closed-form body velocities (central differences of the analytic
 # poses, a cubic spline over a fine grid) and the model's float32 mass properties, and the drive adds
 # Q = sum_j (ke (q_target_j - q_j) - kd qdot_j) dq_j/dphi. Each solver step's target is held from the step's start time
 # (the example's sim.clock = "counter"), so the reference depends on the substep count. Lagrange's equation is
-# integrated in float64 with SciPy's DOP853 (rtol 1e-10). This reproduces the study's refs/ref_one_s2_f200_z1.npy
-# (scripts/p40_clockfix.py, class Reference) bitwise.
+# integrated in float64 with SciPy's DOP853 (rtol 1e-10). This reproduces the study's original reference
+# bitwise.
 #
 # Usage:
 #     python shelf/05_looped_linkages/loop_hoberman_sphere/reference_tier_h.py          # writes reference_tier_h.npz
-#     python shelf/05_looped_linkages/loop_hoberman_sphere/reference_tier_h.py --compare OTHER.npy  # compares, writes nothing
+#     python shelf/05_looped_linkages/loop_hoberman_sphere/reference_tier_h.py --compare OTHER.npy  # no write
 #
 ###########################################################################
 
