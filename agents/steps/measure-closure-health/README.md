@@ -1,0 +1,74 @@
+# Measure closure health
+
+> **Does:** measures whether a looped mechanism's closures hold (gap, hinge-axis and weld errors) and whether the mechanism still moves (joint travel against a reference run), over a whole episode at the world count you run.
+> **Use in:** build-a-looped-mechanism, debug-instability.
+> **Passes when:** every closure stays within the task's gap and axis bounds over every world and frame, the joint travel is within 5% of the reference run's, no frame is non-finite, and the example's check passes.
+
+**Inputs.** An example with loop closures; candidate settings; a reference setting that is the same with more
+substeps (twice, or the most the scene allows), so it is closer to the exact motion; the world count; the bounds the
+task needs (a gap in mm and a hinge-axis error in rad). **Tools.** `shelf trial` (its episode probe measures the
+closure gap every frame, in every world) for sweep and pre-elimination settings; the guide's `closure_residuals`
+helper in your own loop for the direct solve, and for the axis errors and joint travel on any path.
+
+## Shelf settings (sweep, pre-elimination)
+
+```bash
+cd examples
+uv run python -m shelf trial EXAMPLE --settings "$(cat cand.json)" --out outputs/EXAMPLE_cand --world-count 1024
+uv run python -m shelf trial EXAMPLE --settings "$(cat ref.json)" --out outputs/EXAMPLE_ref --world-count 1024
+uv run python -c "
+import json
+for run in ('cand', 'ref'):
+    t = json.load(open(f'outputs/EXAMPLE_{run}/trial.json'))
+    ep = t['facts']['episode']
+    print(run, t['status'], {k: ep.get(k) for k in ('loop_gap_max_m', 'loop_gap_joint')},
+          'nonfinite', ep['health'].get('nonfinite_frames'), 'check', t['facts'].get('check'))"
+```
+
+Drop `--world-count` for examples that do not take it. `loop_gap_max_m` is the largest distance between a
+closure's two anchors over every closure, world and frame; `loop_gap_joint` names the closure.
+
+## Your own loop (direct solve, axis errors, travel)
+
+Step the candidate and the reference from the same initial state, with the same drive targets, and record per frame,
+using `closure_residuals` from the [Looped linkages](../../../site/src/content/docs/guides/looped-linkages.mdx) guide:
+
+- the worst `gap` over closures and worlds, and its mean over the episode: a max far above the mean is a spike (an
+  impact frame); a mean close to the max is a loop that stays open;
+- the worst `axis_error` of REVOLUTE closures and `rotation_error` of FIXED closures;
+- joint travel: the summed |change| of `joint_q` over the hinge and slider coordinates of the looped articulation.
+  A mechanism can hold its gap because it is stuck; a jam shows as travel far below the reference's;
+- non-finite frames (`np.isfinite(state.body_q.numpy()).all()` per frame).
+
+**Passes** when, in the candidate:
+
+1. no frame is non-finite and the run built and stepped without error;
+2. the worst gap and axis error are within the task's bounds (the advisor counts a loop as open above 1 mm; precise
+   mechanisms such as walkers and grippers were gated at 0.1 mm);
+3. joint travel is within 5% of the reference run's, and the reference itself passes 1-2;
+4. the example's own check passed (`facts.check.ok`, or the same test in your loop): the driven coordinates follow
+   their targets.
+
+**Read with care.**
+
+- The gap is computed from `body_q`, which is float32 in world coordinates: worlds far from the origin limit what it
+  can resolve (31 µm per component at 256 m). For bounds below about 0.1 mm, check worlds near the origin before
+  blaming the solve.
+- A gap that grows with the world count but not with the distance from the origin is rare failures; one that grows
+  with the distance is float32 position rounding.
+- Joint travel compares like with like only when both runs start from the same state and drive the same targets.
+
+**Outputs.** One row per run: settings, worst and mean gap, worst axis and rotation errors, joint travel,
+non-finite frames, check result, and pass or fail with the failing criterion.
+
+**Missing tools.** These would make the step complete; until they exist, measure them in your own loop as the guide
+shows, or skip them and say so:
+
+- the mean gap, axis and weld errors and joint travel in `shelf trial` (today it reports only the worst gap);
+- momentum drift of a floating mechanism (linear and angular momentum over the episode, zero gravity, no contacts);
+- driven-coordinate tracking per drive (target against achieved), a sharper jam check than travel;
+- a public count of the direct solve's pivot-shift refactors (today a private solver field), which shows
+  `closure_direct_eps` below what float32 resolves;
+- the gap from float64 forward kinematics of `joint_q`, so worlds far from the origin measure as precisely as
+  world 0;
+- closure reaction forces from `body_parent_f` per closure.

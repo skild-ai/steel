@@ -1,0 +1,104 @@
+# Choose the closure solve
+
+> **Does:** picks how Steel solves a looped mechanism's closures (sweep, pre-elimination or the direct solve) and the settings that go with it, from the mechanism's size, contacts, poses and the features it needs.
+> **Use in:** build-a-looped-mechanism, debug-instability.
+> **Passes when:** a short run with the chosen settings builds and steps (no `NotImplementedError`), the number of closures Steel built equals the number you declared, and the choice is written down with its reason.
+
+**Inputs.** An example with loop closures (`uv run python -m shelf list`); the world count you will run; what the
+mechanism touches (nothing, the ground or static geometry, free objects); whether it passes a flat or folded
+(singular) pose. **Tools.** `shelf trial` for the facts and for sweep candidates; your own script for direct-solve
+candidates. The rules are on the site's [Looped linkages](../../../site/src/content/docs/guides/looped-linkages.mdx)
+guide; this step applies them.
+
+## 1. Read the facts
+
+```bash
+cd examples
+uv run python -m shelf trial EXAMPLE --seconds 1 --no-check --out outputs/EXAMPLE_facts
+uv run python -c "
+import json; f = json.load(open('outputs/EXAMPLE_facts/trial.json'))['facts']
+print(json.dumps({k: f['model'][k] for k in ('world_count', 'articulations_world0', 'articulated_dofs_world0',
+      'free_bodies_world0', 'limited_dofs_world0', 'joint_types_world0')}, indent=1))
+print('closures', f['episode']['structure']['connect_rows_joints'], 'mimic', f['episode']['structure']['mimic_constraints'])
+print('contacts max', f['episode']['contact_count_max'], 'solver', {k: f['solver_kwargs'].get(k) for k in
+      ('enable_joint_limits', 'drive_mode', 'velocity_iterations', 'articulated_contact_response')})"
+```
+
+- `connect_rows_joints` is the number of closures Steel built. Zero, or fewer than you declared, means a closing
+  joint went into the articulation (builder), lacks `physics:excludeFromArticulation` (USD), or its bodies are in
+  two top-level bodies (MJCF); fix the scene before going on. A `build_error` naming a PRISMATIC, D6 or DISTANCE
+  loop-closing joint means the loop must be cut at a revolute, ball or weld.
+- The articulated DOFs of world 0 give the mechanism's size (closure joints add their own DOFs to this count).
+
+## 2. Which direct-solve mode can run?
+
+The direct solve needs CUDA and one loop-closed mechanism per world, identical in every world, with no closure
+touching more than 64 DOFs. Then the contact mode (`closure_direct_contacts`) decides what else it takes:
+
+- **`"off"`**: no contacts, no enforced joint limits, no swept mimic rows, no free bodies or other articulations, no
+  drive rows, `velocity_iterations=0`, no warm start.
+- **`"elim"`**: adds contacts (`friction_mode="fixed_normal"`), joint limits and mimic rows; still no free bodies,
+  other articulations, contact torsion, compliance, adhesion, joint friction, joint velocity limits, warm start or
+  drive rows.
+- **`"sweep"`**: everything the regular sweep builds, free bodies and drive rows included; not with a `row_schedule`
+  other than `"interleaved"`, `solve_mode="colored"`, pre-elimination, rod joints or the propagation response.
+
+If no mode fits, take the sweep in step 3.
+
+## 3. Pick
+
+| Mechanism | Settings to start from |
+|---|---|
+| Small loops (up to about 24 DOFs), nothing to touch | direct: `{"closure_direct_factor": "sparse", "closure_direct_eps": 1e-3}`, `iterations=1` |
+| The same on the ground or static geometry | add `"closure_direct_contacts": "elim"` and `"closure_direct_contact_sweeps"`: 4 for small mechanisms, 8 for drops, 16 for throws and heavy impacts at scale |
+| Holding a free object, or needing drive rows, joint friction, velocity limits or warm start | `"closure_direct_contacts": "sweep"` instead of `"elim"` |
+| Medium (about 20-60 DOFs) | as above, plus `parallel_tree=True` for branched trees |
+| Large (hundreds of DOFs and closures) | direct with `"mass_solve": "articulated_body"`, `parallel_tree=True`, `iterations=1`, `baumgarte=1.3` |
+| Passes a flat or folded pose (scissors), or a closure touches more than 64 DOFs | sweep: `iterations=4`, `velocity_terms_theta=0.5`, 16-32 substeps; `"mass_solve": "articulated_body"` for long chains |
+| No direct-solve mode fits (step 2), or CPU | sweep at the preset's iterations; add `enable_bilateral_preelimination=True` when every articulation owns at most 8 bilateral rows and no closure has a world or kinematic parent, and time it at your world count |
+
+Keys in quotes inside a dict are `kernel_overrides` keys; the others are `SolverSteel` arguments. Then the two
+dynamics options, on every path:
+
+- passive, swinging loops: `velocity_terms_theta=0.5`;
+- stiff PD drives that ring after an impact or a settle: `drive_stiffness_theta=0`; keep the default 1 otherwise.
+
+For a floating mechanism you will compare with a reference or another solver, zero the free-root angular damping
+(`model.steel.rigid_body_angular_damping.fill_(0.0)`); it is a model attribute, not a solver setting.
+
+## 4. Check that it builds
+
+**Sweep and pre-elimination** go through the shelf. `cand.json` is the settings dict (`{"sim": {...}, "solver":
+{...}}`) with constructor arguments only:
+
+```bash
+cd examples
+uv run python -m shelf trial EXAMPLE --settings "$(cat cand.json)" --seconds 1 --no-check --out outputs/EXAMPLE_build
+```
+
+Add `--world-count N` for examples that take it.
+
+**The direct solve** cannot go in `cand.json`: the shelf rejects keys that are not constructor arguments. Build the
+example's model in a script and construct the solver inside `kernel_overrides`:
+
+```python
+from newton._src.solvers.steel._testing import kernel_overrides
+
+overrides = {"closure_direct_factor": "sparse", "closure_direct_contacts": "elim", "closure_direct_contact_sweeps": 8}
+with kernel_overrides(overrides):  # read once, at construction
+    solver = newton.solvers.SolverSteel(model, iterations=1, baumgarte=1.0)
+assert solver._closure_ds_active, "the direct solve is not on: check the override keys"
+```
+
+Build it at the world count you will run: the dense closure kernel is chosen by the world count, so a small run can
+take another kernel than the shipping one. A `NotImplementedError` naming `closure_direct_factor` or
+`closure_direct_contacts` lists the conflict: change the mode, remove the conflict from the scene, or take the sweep.
+`kernel_overrides` ignores unknown keys, so check every key against the guide's table; the assert above catches the
+commonest typo.
+
+**Outputs.** `cand.json` or the override dict, and one line: the path chosen, the rows of the table that decided it,
+and the facts that ruled the others out.
+
+**Missing tool.** `shelf advise` has no closure-solve rule, and shelf presets cannot select the direct solve: the
+table above is applied by hand. The advisor's loop-gap rule always doubles `iterations` (then substeps), which is
+right for the sweep and wrong for the direct solve, where `iterations` counts refinements and should stay 1.
