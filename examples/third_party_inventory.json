@@ -1534,6 +1534,33 @@
       "notice": "licenses/ToddlerBot-MIT.txt",
       "evidence": "Unmodified MuJoCo Menagerie toddlerbot_2xc/LICENSE.",
       "adaptation": "None."
+    },
+    {
+      "path": "shelf/05_looped_linkages/loop_reachy_mini/reachy_mini_a853d39.xml",
+      "sha256": "efd7e49d4288e5ef53945771a1f116584aa2c8b89721b725d5d77da9f0fcbf46",
+      "license": "Apache-2.0",
+      "source": "https://github.com/pollen-robotics/reachy_mini/blob/a853d39a088ef9b54c4baee23a21311049ebf379/src/reachy_mini/descriptions/reachy_mini/mjcf/reachy_mini.xml",
+      "notice": "licenses/ReachyMini-Apache-2.0.txt",
+      "evidence": "Unmodified Reachy Mini MJCF (Copyright 2025 Pollen Robotics, Apache-2.0), kept for provenance; the example loads mech.npz.",
+      "adaptation": "None."
+    },
+    {
+      "path": "shelf/05_looped_linkages/loop_reachy_mini/mech.npz",
+      "sha256": "ad896a6dc4e26c51b675395d8d584c489206e77e21d4281ace1e32d7ae3ef936",
+      "license": "Apache-2.0",
+      "source": "https://github.com/pollen-robotics/reachy_mini/blob/a853d39a088ef9b54c4baee23a21311049ebf379/src/reachy_mini/descriptions/reachy_mini/mjcf/reachy_mini.xml",
+      "notice": "licenses/ReachyMini-Apache-2.0.txt",
+      "evidence": "Derived from the Reachy Mini MJCF above (Copyright 2025 Pollen Robotics, Apache-2.0): body poses, masses, inertias and joints.",
+      "adaptation": "Geoms, meshes and actuators dropped; body yaw and antennas welded (antennas merged into the head); pose projected onto the closure manifold in float64 (the parallel-platform study's rm_extract.py; see reachy_mini_mech.py)."
+    },
+    {
+      "path": "shelf/05_looped_linkages/loop_reachy_mini/LICENSE.reachy_mini",
+      "sha256": "1cd66cd7ef50bb247f43d247f7c2a3259a600d951170e778d75c9278e5680f03",
+      "license": "Apache-2.0",
+      "source": "https://github.com/pollen-robotics/reachy_mini/blob/a853d39a088ef9b54c4baee23a21311049ebf379/LICENSE",
+      "notice": "licenses/ReachyMini-Apache-2.0.txt",
+      "evidence": "Unmodified Reachy Mini LICENSE.",
+      "adaptation": "None."
     }
   ],
   "bundled_component_notices": [],
