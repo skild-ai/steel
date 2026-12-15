@@ -331,6 +331,14 @@
    "preview_seconds": 5.0,
    "poster": 1.5
   },
+  "loop_cassie": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 2.3,
+   "preview_seconds": 5.0,
+   "poster": 4.8
+  },
   "loop_delta_robot": {
    "preset": "steel",
    "speed": 1.0,

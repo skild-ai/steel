@@ -97,3 +97,9 @@ Bundled Unitree H2 model data:
 loop_unitree_h2 (h2_sim.xml, h2_visual_meshes.npz, h2_setup.json; from unitree_ros de7f712).
 Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics").
 BSD-3-Clause; complete notice: licenses/Unitree-H2-BSD-3-Clause.txt.
+
+Bundled Agility Cassie model data:
+loop_cassie (cassie.xml, cassie.json), derived from MuJoCo Menagerie
+agility_cassie at bf756430.
+Copyright (c) 2022 Agility Robotics.
+MIT; complete notice: licenses/MuJoCo-Menagerie-agility_cassie-MIT.txt.

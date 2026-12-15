@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-102 examples, 1074 presets: 247 works, 6 unstable, 30 unsupported, 791 untested.
+103 examples, 1087 presets: 253 works, 6 unstable, 30 unsupported, 798 untested.
 
 
 ## 00_basics
@@ -106,7 +106,8 @@ scene) and `none` (examples that build no physics solver).
 | Example | xpbd | vbd | mujoco | featherstone | semi_implicit | feather_pgs | steel | kamino | implicit_mpm | style3d | other |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [anymal_d_many_worlds](shelf/06_looped_linkages_contacts/anymal_d_many_worlds/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · |  |
-| [loop_dr_legs](shelf/06_looped_linkages_contacts/loop_dr_legs/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · | kamino_dvi ✅ |
+| [loop_cassie](shelf/06_looped_linkages_contacts/loop_cassie/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_dr_legs](shelf/06_looped_linkages_contacts/loop_dr_legs/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · | kamino_dvi ✅, steel_terrain ✅, mujoco_terrain ✅, kamino_terrain ✅ |
 | [loop_excavator](shelf/06_looped_linkages_contacts/loop_excavator/presets.toml) | · | · | · | · | · | · | **⚠️** | ⚠️ | · | · |  |
 | [loop_hoberman_throw](shelf/06_looped_linkages_contacts/loop_hoberman_throw/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · | mujoco_drop ✅, steel_drop ✅, kamino_drop ⚠️ |
 | [loop_lerobot_legs](shelf/06_looped_linkages_contacts/loop_lerobot_legs/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
