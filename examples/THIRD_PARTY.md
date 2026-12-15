@@ -107,6 +107,16 @@ and the six `mjorg_*` scenes) and the shared `common/`, `scripts/` and `tests/`
 code were written by Skild AI and carry `Copyright (c) 2026 Skild AI and the Steel contributors` headers.
 The MuJoCo model files in the `mjorg_*` scenes keep their own notices.
 
+## Bundled robot models of the looped-linkage examples
+
+| Bundled files | Example | Upstream | Required notice |
+| --- | --- | --- | --- |
+| `tb_scene.xml` (derived), `tb_home.json` (derived), `LICENSE.toddlerbot` | loop_toddlerbot_neck | [MuJoCo Menagerie `toddlerbot_2xc` at `bf75643`](https://github.com/google-deepmind/mujoco_menagerie/tree/bf756430b615819654b640f321c71ba5c3ebeef8/toddlerbot_2xc) | [MIT, Copyright (c) 2023 Haochen Shi](licenses/ToddlerBot-MIT.txt) |
+
+`tb_scene.xml` is `toddlerbot_2xc.xml` with the geometry, meshes, actuators, tendons, keyframes and waist joints
+removed and the torso fixed (a comment at its top says so); `tb_home.json` is that file's home keyframe. No meshes are
+bundled. `additional_bundled_assets` in the inventory lists the files and their hashes.
+
 ## Models and policies downloaded at runtime
 
 These assets are not bundled in the repository, wheel or sdist. Copies of

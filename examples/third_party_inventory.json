@@ -1507,6 +1507,33 @@
       "source": "https://github.com/MMintLab/hydroshear/blob/f815b82fdf3451852acd918933020a82cede1f3b/rl/tacsl_sensors/tactile_utils/gs_mini_data/mmint_gs_mini_2D9C-N227_07072025_bg_R_no_dots.png",
       "notice": "licenses/hydroshear-LICENSE.txt",
       "evidence": "Unmodified HydroShear GelSight Mini background image (Copyright (c) 2026 MMintLab, MIT)."
+    },
+    {
+      "path": "shelf/05_looped_linkages/loop_toddlerbot_neck/tb_scene.xml",
+      "sha256": "7a2b5cbae4e9889eca5d04ddd8ddaebeebd0f245282cab10cdd449588babf068",
+      "license": "MIT",
+      "source": "https://github.com/google-deepmind/mujoco_menagerie/blob/bf756430b615819654b640f321c71ba5c3ebeef8/toddlerbot_2xc/toddlerbot_2xc.xml",
+      "notice": "licenses/ToddlerBot-MIT.txt",
+      "evidence": "Derived from MuJoCo Menagerie toddlerbot_2xc/toddlerbot_2xc.xml (Copyright (c) 2023 Haochen Shi, MIT); provenance comment at the top of the file.",
+      "adaptation": "Geoms, meshes, actuators, tendons, keyframes and the waist joints removed; torso fixed (the parallel-platform study's tb_make_xml.py). Servo gains in example.py come from toddlerbot_2xc_pos.xml."
+    },
+    {
+      "path": "shelf/05_looped_linkages/loop_toddlerbot_neck/tb_home.json",
+      "sha256": "a282c27a78dd5bdb62564de7075bfb604b76761ed78b8500a400a16f65e27c75",
+      "license": "MIT",
+      "source": "https://github.com/google-deepmind/mujoco_menagerie/blob/bf756430b615819654b640f321c71ba5c3ebeef8/toddlerbot_2xc/toddlerbot_2xc.xml",
+      "notice": "licenses/ToddlerBot-MIT.txt",
+      "evidence": "Home keyframe of MuJoCo Menagerie toddlerbot_2xc/toddlerbot_2xc.xml (Copyright (c) 2023 Haochen Shi, MIT).",
+      "adaptation": "The keyframe's joint values, as JSON."
+    },
+    {
+      "path": "shelf/05_looped_linkages/loop_toddlerbot_neck/LICENSE.toddlerbot",
+      "sha256": "ea8a3a2b13c83dc0274d2fcaa12812f12254ee4003c644b272e1341ea1ec25f4",
+      "license": "MIT",
+      "source": "https://github.com/google-deepmind/mujoco_menagerie/blob/bf756430b615819654b640f321c71ba5c3ebeef8/toddlerbot_2xc/LICENSE",
+      "notice": "licenses/ToddlerBot-MIT.txt",
+      "evidence": "Unmodified MuJoCo Menagerie toddlerbot_2xc/LICENSE.",
+      "adaptation": "None."
     }
   ],
   "bundled_component_notices": [],
