@@ -102,8 +102,8 @@ and both distributions against those hashes.
 
 Newton-derived examples keep their original copyright headers, and “Modified
 for Steel Shelf” marks the later adaptation. The ports, the shelf's own
-examples (`loop_delta_robot`, `loop_hoberman_sphere`, `loop_parallel_gripper`
-and the six `mjorg_*` scenes) and the shared `common/`, `scripts/` and `tests/`
+examples (`loop_delta_robot`, `loop_hoberman_sphere`, `loop_parallel_gripper`,
+`articulation_cable187`, `articulation_tree134` and the six `mjorg_*` scenes) and the shared `common/`, `scripts/` and `tests/`
 code were written by Skild AI and carry `Copyright (c) 2026 Skild AI and the Steel contributors` headers.
 The MuJoCo model files in the `mjorg_*` scenes keep their own notices.
 
