@@ -86,3 +86,14 @@ Luna (HU_L04) MJCF of https://github.com/limxdynamics/luna-description
 (commit e49a9a8); the changes are listed in its README.
 Copyright 2025 LimX Dynamics Technology Co., Ltd.
 Apache-2.0; complete notice: licenses/LimX-luna-description-Apache-2.0.txt.
+
+Bundled LeRobot humanoid model data:
+loop_lerobot_legs (lerobot_legs.xml), derived from huggingface/lerobot-humanoid-model
+(https://github.com/huggingface/lerobot-humanoid-model, commit 398fafc3), modified as
+described in the example's README.md.
+Apache-2.0; complete text: licenses/lerobot-humanoid-model-Apache-2.0.txt.
+
+Bundled Unitree H2 model data:
+loop_unitree_h2 (h2_sim.xml, h2_visual_meshes.npz, h2_setup.json; from unitree_ros de7f712).
+Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics").
+BSD-3-Clause; complete notice: licenses/Unitree-H2-BSD-3-Clause.txt.

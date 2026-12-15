@@ -113,6 +113,7 @@ The MuJoCo model files in the `mjorg_*` scenes keep their own notices.
 | --- | --- | --- | --- |
 | `reachy_mini_a853d39.xml` (unmodified), `mech.npz` (derived), `LICENSE.reachy_mini` | loop_reachy_mini | [pollen-robotics/reachy_mini at `a853d39`](https://github.com/pollen-robotics/reachy_mini/tree/a853d39a088ef9b54c4baee23a21311049ebf379) `src/reachy_mini/descriptions/reachy_mini/mjcf/reachy_mini.xml` | [Apache-2.0, Copyright 2025 Pollen Robotics](licenses/ReachyMini-Apache-2.0.txt) |
 | `tb_scene.xml` (derived), `tb_home.json` (derived), `LICENSE.toddlerbot` | loop_toddlerbot_neck | [MuJoCo Menagerie `toddlerbot_2xc` at `bf75643`](https://github.com/google-deepmind/mujoco_menagerie/tree/bf756430b615819654b640f321c71ba5c3ebeef8/toddlerbot_2xc) | [MIT, Copyright (c) 2023 Haochen Shi](licenses/ToddlerBot-MIT.txt) |
+| `h2_sim.xml` (derived), `h2_visual_meshes.npz` (decimated meshes), `h2_setup.json`, `LICENSE` | loop_unitree_h2 | [unitreerobotics/unitree_ros at `de7f712`](https://github.com/unitreerobotics/unitree_ros/tree/de7f712acbe0b9dde77ca4e1c35183396c2a9b82/robots/h2_description) `H2_loop.xml` | [BSD-3-Clause, Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics")](licenses/Unitree-H2-BSD-3-Clause.txt) |
 
 `tb_scene.xml` is `toddlerbot_2xc.xml` with the geometry, meshes, actuators, tendons, keyframes and waist joints
 removed and the torso fixed (a comment at its top says so); `tb_home.json` is that file's home keyframe.
@@ -127,6 +128,12 @@ bundled. `additional_bundled_assets` in the inventory lists the files and their 
 `NOTICE` next to the model). Its README lists every change from the vendor file; no vendor meshes are bundled. The
 example's stances, targets, terrain seeds and reference trajectories are project-generated Apache-2.0 data from the
 study harness described in its README.
+
+`loop_lerobot_legs` bundles `lerobot_legs.xml`, a looped-leg simulation model derived from
+[huggingface/lerobot-humanoid-model](https://github.com/huggingface/lerobot-humanoid-model) at `398fafc3`
+(`models/bipedal_plateform_no_arms/mjcf`), Apache-2.0 ([full notice](licenses/lerobot-humanoid-model-Apache-2.0.txt);
+the example folder's `LICENSE` is the same text). The per-example README lists every modification. Its
+`reference.npz` and `terrain_seeds.json` are project-generated Apache-2.0 data.
 
 ## Models and policies downloaded at runtime
 
