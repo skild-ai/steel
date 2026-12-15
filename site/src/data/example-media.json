@@ -387,6 +387,14 @@
    "preview_seconds": 5.0,
    "poster": 5.0
   },
+  "loop_hoberman_flower": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 4.9,
+   "preview_seconds": 5.0,
+   "poster": 0.9
+  },
   "loop_hoberman_sphere": {
    "preset": "steel",
    "speed": 1.0,
