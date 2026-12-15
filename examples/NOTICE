@@ -49,6 +49,16 @@ Menagerie toddlerbot_2xc at commit bf75643).
 Copyright (c) 2023 Haochen Shi.
 MIT; complete notice: licenses/ToddlerBot-MIT.txt.
 
+Bundled MuJoCo Menagerie Robotiq 2F-85 model (robotiq_2f85 @ da76818e):
+loop_robotiq_curl.
+Copyright (c) 2013, ROS-Industrial.
+BSD-2-Clause; complete notice: licenses/Robotiq-2F85-BSD-2-Clause.txt.
+
+Bundled MuJoCo Menagerie IIT SoftFoot model (iit_softfoot/softfoot.xml @ 78ff4530):
+loop_iit_softfoot.
+Copyright (c) 2024, Istituto Italiano di Tecnologia.
+BSD-3-Clause; complete notice: licenses/IIT-SoftFoot-BSD-3-Clause.txt.
+
 Bundled Universal Robots model data:
 UR10e: spinning_top, brick_pour, box_turn, toaster, toy_train.
 UR5e: air_hockey.

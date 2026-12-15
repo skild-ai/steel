@@ -419,6 +419,14 @@
    "preview_seconds": 5.0,
    "poster": 0.6
   },
+  "loop_iit_softfoot": {
+   "preset": "steel",
+   "speed": 2.0,
+   "clip_seconds": 5.25,
+   "preview_start": 0.2,
+   "preview_seconds": 5.0,
+   "poster": 2.7
+  },
   "loop_jansen_leg": {
    "preset": "steel",
    "speed": 1.0,
@@ -458,6 +466,14 @@
    "preview_start": 0.5,
    "preview_seconds": 5.0,
    "poster": 3.0
+  },
+  "loop_robotiq_curl": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 0.9,
+   "preview_seconds": 5.0,
+   "poster": 3.4
   },
   "loop_scissor_lift": {
    "preset": "steel",
