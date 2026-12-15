@@ -20,13 +20,11 @@ For the underlying formulation, see [Loop closures](/concepts/loop-closures/).
 
 | Solver | How to select it | Suited to |
 |---|---|---|
-| Iterative sweep (default) | No setting; accuracy follows `iterations` and substeps | Any mechanism, on CPU or GPU, including linkages that pass through flat or folded poses. All looped examples use it. |
+| Iterative sweep (default) | No setting; accuracy follows `iterations` and substeps | Any mechanism, on CPU or GPU, including linkages that pass through flat or folded poses. The [Four-bar](/examples/loop_fourbar/) and [Parallel gripper](/examples/loop_parallel_gripper/) presets use it. |
 | Bilateral pre-elimination | `enable_bilateral_preelimination=True` | Small loops that the direct solver does not support, when the iterative sweep needs many iterations. Requires at most eight bilateral rows per articulation, closure parents inside the articulation, the immediate contact response and `velocity_iterations=0`. |
-| Direct solver (experimental) | `closure_direct_factor="sparse"` through `kernel_overrides` | CUDA, with one identical looped mechanism per world: small loops in one pass, and medium to large mechanisms with many coupled loops. Contacts and other constraints through `closure_direct_contacts`. |
+| Direct solver (experimental) | `closure_direct_factor="sparse"` through `kernel_overrides`: under `solver.kernel_overrides` in a `[steel]` preset, or in a script | CUDA, with one identical looped mechanism per world: small loops in one pass, and medium to large mechanisms with many coupled loops. Contacts and other constraints through `closure_direct_contacts`. Most looped examples' presets use it. |
 
 [Choosing a closure solver](#choosing-a-closure-solver) gives starting settings for each kind of mechanism.
-
-{/* A future shelf example with the direct solver in its preset (a walker or a large Hoberman mechanism) would let the "By mechanism" table point at runnable settings; none on main uses it yet. */}
 
 ## Declaring a closure
 
@@ -93,7 +91,15 @@ The three solvers work as follows:
 
 ### Kernel overrides
 
-The direct solver and its settings are not `SolverSteel` arguments. They are keys of `kernel_overrides`, a private interface for testing and tuning in `newton._src.solvers.steel._testing`. The solver reads the overrides once, when it is constructed inside the `with` block, and keeps them:
+The direct solver and its settings are not `SolverSteel` arguments. They are keys of `kernel_overrides`, a private interface for testing and tuning in `newton._src.solvers.steel._testing`, which the solver reads once, at construction. In a `[steel]` preset, and in the settings `shelf trial --settings` takes, set them under `solver.kernel_overrides`:
+
+```toml
+[steel]
+sim = { fps = 60, substeps = 4 }
+solver = { iterations = 1, baumgarte = 1.0, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "sweep", closure_direct_eps = 1e-3 } }
+```
+
+In your own script, construct the solver inside the `with` block:
 
 ```python
 import newton
@@ -108,11 +114,7 @@ with kernel_overrides({
 assert solver._closure_ds_active, "the direct solver was not selected: check the override keys"
 ```
 
-The override interface is private and may change between Newton revisions. Unknown keys are ignored, which can leave settings at their default values.
-
-At the pinned Newton revision, `solver._closure_ds_active` indicates whether the direct closure solver was selected. This private attribute does not verify individual tuning settings.
-
-Shelf presets accept `SolverSteel` constructor arguments only. To experiment with the direct solver, construct it inside a `kernel_overrides` context in your own script.
+The override interface is private and may change between Newton revisions. The shelf refuses keys it does not know, so a typo fails at construction with a `PresetError`. A script that calls `kernel_overrides` directly gets no such check: Newton ignores unknown keys, which can leave a setting at its default. At the pinned Newton revision, `solver._closure_ds_active` indicates whether the direct closure solver was selected. This private attribute does not verify individual tuning settings.
 
 | Key | Default | What it does |
 |---|---|---|
@@ -126,6 +128,8 @@ Shelf presets accept `SolverSteel` constructor arguments only. To experiment wit
 | `closure_direct_dense_max_dofs` | automatic | pins the choice between the dense per-world kernel and the block kernel (0: block everywhere) |
 | `closure_compact_worlds_per_warp` | `"auto"` | worlds per warp in the `"elim"` sweeps: 1, 2, 4, 8, 16 or 32 |
 | `mass_solve` | `"cholesky"` | `"articulated_body"`: the O(n) articulated-body mass solve, for large mechanisms |
+
+The shelf accepts every key in this table except `closure_direct_pivot_floor` and `closure_direct_pivot_shift`, which work only in a script. It also accepts the kernel launch-shape keys `closure_dd_lanes`, `closure_dd_threads` and `closure_ds_threads`, which some presets set.
 
 The public options that matter most for loops are `closure_row_basis`, `parallel_tree`, `velocity_terms_theta`, `enable_bilateral_preelimination`, `baumgarte`, `iterations` and `nesterov_momentum`; they are in the [options reference](/reference/options/).
 
@@ -143,17 +147,17 @@ Nesterov momentum is off by default in the `"elim"` and `"sweep"` sweeps; pass `
 
 ### By mechanism
 
-The table gives the solver to start from and the reason. Settle the final values by measuring health ([below](#measuring-health)) at your target batch size.
+The table gives the solver to start from, the reason, and shelf presets that use it (`shelf run EXAMPLE --solver PRESET`, where the preset is not the example's `[steel]` table). Settle the final values by measuring health ([below](#measuring-health)) at your target batch size.
 
-| Mechanism | Start from | Why |
-|---|---|---|
-| Small loops: four-bars, grippers, pedal linkages, closed-chain legs (up to about 24 DOFs), without contacts | direct solver, `iterations=1`, `closure_direct_eps` `1e-3` to `1e-4`; the default Cholesky mass solve | The factor closes the loop in one pass, where the sweep needs several iterations per substep. The dense per-world kernel takes factors this small automatically. |
-| The same, touching the ground or static geometry | add `closure_direct_contacts="elim"` and 4 to 16 contact sweeps | Contact responses come through the factor, so every sweep already accounts for the closures. Impacts need more sweeps as the number of worlds grows. |
-| A looped gripper that holds a free object, or a mechanism that needs joint friction, drive rows, velocity limits or warm start | `closure_direct_contacts="sweep"` | `"elim"` does not support those rows; `"sweep"` keeps them on Steel's regular builders. |
-| Medium mechanisms: closure ladders, walkers (about 20 to 60 DOFs) | direct solver; `parallel_tree=True` on branched trees | The block kernel in small batches, the dense kernel from 4,096 worlds where the factor is small enough. |
-| Large mechanisms: Hoberman spheres, hundreds of DOFs and closures | direct solver with `mass_solve="articulated_body"`, `parallel_tree=True`, `iterations=1`, 1 to 3 substeps, `baumgarte` 1.0 to 1.3 | The per-articulation passes dominate the step. The Cholesky mass solve costs about 84× the articulated-body solve on a 360-DOF mechanism at one world. |
-| Linkages that pass through a flat or folded pose (long scissors, linkages through a dead center) | iterative sweep; `mass_solve="articulated_body"` for long chains, `velocity_terms_theta=0.5`, 16 to 32 substeps | Near such a pose the factorization encounters pivots float32 cannot resolve. The pivot shift keeps the world finite but misses the motion along that direction. |
-| Anything on CPU, or a scene the direct solver does not support | iterative sweep, with pre-elimination where it fits | Pre-elimination needs at most 8 bilateral rows per articulation (one REVOLUTE plus one BALL closure, or one weld), closure parents inside the articulation, the immediate response and `velocity_iterations=0`; otherwise the solver turns it off with a warning. Time it at your target batch size. |
+| Mechanism | Start from | Why | Presets |
+|---|---|---|---|
+| Small loops: four-bars, grippers, pedal linkages, closed-chain legs (up to about 24 DOFs), without contacts | direct solver, `iterations=1`, `closure_direct_eps` `1e-3` to `1e-4`; the default Cholesky mass solve | The factor closes the loop in one pass, where the sweep needs several iterations per substep. The dense per-world kernel takes factors this small automatically. | `loop_five_bar`, `loop_jansen_leg`, [Delta robot](/examples/loop_delta_robot/) `steel_pnp` |
+| The same, touching the ground or static geometry | add `closure_direct_contacts="elim"` and 4 to 16 contact sweeps | Contact responses come through the factor, so every sweep already accounts for the closures. Impacts need more sweeps as the number of worlds grows. | `loop_suspension`, `loop_strandbeest`, [Legs](/examples/loop_dr_legs/) `steel_terrain` |
+| A looped gripper that holds a free object, or a mechanism that needs joint friction, drive rows, velocity limits or warm start | `closure_direct_contacts="sweep"` | `"elim"` does not support those rows; `"sweep"` keeps them on Steel's regular builders. | `loop_iit_softfoot`, `loop_strandbeest_blocks` |
+| Medium mechanisms: closure ladders, walkers (about 20 to 60 DOFs) | direct solver; `parallel_tree=True` on branched trees | The block kernel in small batches, the dense kernel from 4,096 worlds where the factor is small enough. | `loop_cassie`, `loop_lerobot_legs`, `loop_limx_luna` |
+| Large mechanisms: Hoberman spheres, hundreds of DOFs and closures | direct solver with `mass_solve="articulated_body"`, `parallel_tree=True`, `iterations=1`, 1 to 3 substeps, `baumgarte` 1.0 to 1.3 | The per-articulation passes dominate the step. The Cholesky mass solve costs about 84× the articulated-body solve on a 360-DOF mechanism at one world. | `loop_hoberman_flower`, `loop_hoberman_throw`, [Hoberman sphere](/examples/loop_hoberman_sphere/) `steel_scale` |
+| Linkages that pass through a flat or folded pose (long scissors, linkages through a dead center) | iterative sweep; `mass_solve="articulated_body"` for long chains, `velocity_terms_theta=0.5`, 16 to 32 substeps | Near such a pose the factorization encounters pivots float32 cannot resolve. The pivot shift keeps the world finite but misses the motion along that direction. | |
+| Anything on CPU, or a scene the direct solver does not support | iterative sweep, with pre-elimination where it fits | Pre-elimination needs at most 8 bilateral rows per articulation (one REVOLUTE plus one BALL closure, or one weld), closure parents inside the articulation, the immediate response and `velocity_iterations=0`; otherwise the solver turns it off with a warning. Time it at your target batch size. | [Four-bar](/examples/loop_fourbar/), [Parallel gripper](/examples/loop_parallel_gripper/) |
 
 For mechanisms approaching 100 DOFs, with or without loops, benchmark both mass solvers. The crossover depends on topology, hardware and batch size.
 
@@ -323,7 +327,8 @@ Compare each world with its own value at the start. Steel's explicit velocity-pr
 | The mechanism experiences unexpected contact forces from the first frame | Shapes of the mechanism overlap at rest | Collision-filter the pairs. |
 | Slow with one world | One world leaves the GPU mostly idle; the serial tree walks and the mass solve dominate | `parallel_tree=True` on branched or large mechanisms; from about 100 DOFs, benchmark `mass_solve="articulated_body"` against the Cholesky solve; fewer substeps through `velocity_terms_theta` or `drive_stiffness_theta` where they apply. Batch independent cases as worlds. |
 | Slow in large batches | Constraint rows that rarely act, or capacity sized for an estimate | [Improving performance](#improving-performance). |
-| A `kernel_overrides` setting has no effect | An unknown (for example misspelled) key is ignored and the setting keeps its default; or the solver was built outside the `with` block | Check each key against the [table](#kernel-overrides) and construct the solver inside the block. `solver._closure_ds_active` shows only whether the direct solver was selected. |
+| A `kernel_overrides` setting has no effect in a script | Newton ignores an unknown (for example misspelled) key, and the setting keeps its default; or the solver was built outside the `with` block | Check each key against the [table](#kernel-overrides) and construct the solver inside the block. `solver._closure_ds_active` shows only whether the direct solver was selected. |
+| `PresetError: ... unknown kernel_overrides [...]` from the shelf | A misspelled key, or one the shelf does not accept (`closure_direct_pivot_floor`, `closure_direct_pivot_shift`) | Correct the spelling against the [table](#kernel-overrides); set the two pivot keys in a script. |
 | `ValueError: closure_direct_contacts requires closure_direct_factor='sparse'` at construction | `closure_direct_contacts` is `"elim"` or `"sweep"`, but `closure_direct_factor` is missing or misspelled | Set `closure_direct_factor="sparse"` under that exact key. |
 | `NotImplementedError: closure_direct_factor='sparse' builds joint-limit rows only with closure_direct_contacts='elim'` during stepping | Enforced joint limits on the direct solver without a contact mode | `closure_direct_contacts="elim"` or `"sweep"`. |
 | `NotImplementedError` naming `closure_direct_factor` or `closure_direct_contacts` | A feature the chosen mode does not build | Another contact mode or the iterative sweep; see [Direct solver requirements and limitations](#direct-solver-requirements-and-limitations). |

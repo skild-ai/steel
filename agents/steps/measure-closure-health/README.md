@@ -7,10 +7,11 @@
 **Inputs.** An example with loop closures; candidate settings; a reference setting that is the same with more
 substeps (twice, or the most the scene allows), so it is closer to the exact motion; the target batch size; the bounds the
 task needs (a gap in mm and a hinge-axis error in rad). **Tools.** `shelf trial` (its episode probe measures the
-closure gap every frame, in every world) for iterative-sweep and pre-elimination settings; the guide's `closure_residuals`
-helper in your own loop for the direct solver, and for the axis errors and joint travel with any solver.
+closure gap every frame, in every world) for every solver, the direct solver's keys under `solver.kernel_overrides`
+in the settings; the guide's `closure_residuals` helper in your own loop for the axis errors and joint travel with any
+solver, and for override keys the shelf does not accept.
 
-## Shelf settings (iterative sweep, pre-elimination)
+## Shelf settings (every solver)
 
 ```bash
 cd examples
@@ -28,7 +29,7 @@ for run in ('cand', 'ref'):
 Drop `--world-count` for examples that do not take it. `loop_gap_max_m` is the largest distance between a
 closure's two anchors over every closure, world and frame; `loop_gap_joint` names the closure.
 
-## Your own loop (direct solver, axis errors, travel)
+## Your own loop (axis errors, travel, script-only keys)
 
 Step the candidate and the reference from the same initial state, with the same drive targets, and record per frame,
 using `closure_residuals` from the [Looped linkages](../../../site/src/content/docs/guides/looped-linkages.mdx) guide:
