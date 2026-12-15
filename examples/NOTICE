@@ -37,6 +37,18 @@ unchanged. Used by tactile_gear_grasp.
 Copyright (c) 2026 MMintLab.
 MIT; complete notice: licenses/hydroshear-LICENSE.txt. See THIRD_PARTY.md.
 
+Bundled Reachy Mini model data:
+loop_reachy_mini (reachy_mini_a853d39.xml, unmodified, and mech.npz derived
+from it; https://github.com/pollen-robotics/reachy_mini, commit a853d39).
+Copyright 2025 Pollen Robotics.
+Apache-2.0; complete notice: licenses/ReachyMini-Apache-2.0.txt.
+
+Bundled ToddlerBot model data:
+loop_toddlerbot_neck (tb_scene.xml and tb_home.json, derived from MuJoCo
+Menagerie toddlerbot_2xc at commit bf75643).
+Copyright (c) 2023 Haochen Shi.
+MIT; complete notice: licenses/ToddlerBot-MIT.txt.
+
 Bundled Universal Robots model data:
 UR10e: spinning_top, brick_pour, box_turn, toaster, toy_train.
 UR5e: air_hockey.
