@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-104 examples, 1097 presets: 254 works, 6 unstable, 31 unsupported, 806 untested.
+104 examples, 1097 presets: 254 works, 7 unstable, 31 unsupported, 805 untested.
 
 
 ## 00_basics
@@ -107,7 +107,7 @@ scene) and `none` (examples that build no physics solver).
 | [anymal_d_many_worlds](shelf/06_looped_linkages_contacts/anymal_d_many_worlds/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_cassie](shelf/06_looped_linkages_contacts/loop_cassie/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_dr_legs](shelf/06_looped_linkages_contacts/loop_dr_legs/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · | kamino_dvi ✅, steel_terrain ✅, mujoco_terrain ✅, kamino_terrain ✅ |
-| [loop_excavator](shelf/06_looped_linkages_contacts/loop_excavator/presets.toml) | · | · | · | · | · | · | **·** | ⚠️ | · | · |  |
+| [loop_excavator](shelf/06_looped_linkages_contacts/loop_excavator/presets.toml) | · | · | · | · | · | · | **✅** | ⚠️ | · | · |  |
 | [loop_hoberman_throw](shelf/06_looped_linkages_contacts/loop_hoberman_throw/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · | mujoco_drop ✅, steel_drop ✅, kamino_drop ⚠️ |
 | [loop_iit_softfoot](shelf/06_looped_linkages_contacts/loop_iit_softfoot/presets.toml) | · | · | ✅ | · | · | · | **✅** | — | · | · |  |
 | [loop_lerobot_legs](shelf/06_looped_linkages_contacts/loop_lerobot_legs/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
@@ -115,7 +115,7 @@ scene) and `none` (examples that build no physics solver).
 | [loop_robotiq_curl](shelf/06_looped_linkages_contacts/loop_robotiq_curl/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · |  |
 | [loop_strandbeest](shelf/06_looped_linkages_contacts/loop_strandbeest/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_strandbeest_blocks](shelf/06_looped_linkages_contacts/loop_strandbeest_blocks/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
-| [loop_strandbeest_terrain](shelf/06_looped_linkages_contacts/loop_strandbeest_terrain/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_strandbeest_terrain](shelf/06_looped_linkages_contacts/loop_strandbeest_terrain/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · |  |
 | [loop_suspension](shelf/06_looped_linkages_contacts/loop_suspension/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_unitree_h2](shelf/06_looped_linkages_contacts/loop_unitree_h2/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · |  |
 
