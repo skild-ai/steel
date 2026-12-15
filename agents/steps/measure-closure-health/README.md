@@ -26,7 +26,8 @@ for run in ('cand', 'ref'):
           'nonfinite', ep['health'].get('nonfinite_frames'), 'check', t['facts'].get('check'))"
 ```
 
-Drop `--world-count` for examples that do not take it. `loop_gap_max_m` is the largest distance between a
+Drop `--world-count` for examples that do not take it. Each settings file replaces the example's whole `[steel]`
+table, so start both from that table ([choose-closure-solve](../choose-closure-solve/README.md), step 4). `loop_gap_max_m` is the largest distance between a
 closure's two anchors over every closure, world and frame; `loop_gap_joint` names the closure.
 
 ## Your own loop (axis errors, travel, script-only keys)

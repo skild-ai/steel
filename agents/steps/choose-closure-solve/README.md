@@ -73,9 +73,11 @@ For a floating mechanism you will compare with a reference or another solver, ze
 
 ## 4. Check that it builds
 
-Every solver goes through the shelf. `cand.json` is the settings dict (`{"sim": {...}, "solver": {...}}`), which
-replaces the example's `[steel]` table for the trial. Constructor arguments go in `solver`, and the direct solver's keys
-under `solver.kernel_overrides`:
+Every solver goes through the shelf. `cand.json` is the settings dict (`{"sim": {...}, "solver": {...}}`). It
+replaces the example's `[steel]` table for the trial, so start from that table, keep its `sim`, `collision` and `model`
+entries (some examples need keys such as `sim.collide_every`), and change the solver settings. Constructor arguments go
+in `solver`, and the direct solver's keys under `solver.kernel_overrides`. For an example whose table has only `sim`
+and `solver`:
 
 ```json
 {"sim": {"fps": 60, "substeps": 4},
