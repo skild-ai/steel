@@ -2,7 +2,7 @@
 
 > **Does:** measures whether a looped mechanism's closures hold (gap, hinge-axis and weld errors) and whether the mechanism still moves (joint travel against a reference run), over a whole episode at your target batch size.
 > **Use in:** build-a-looped-mechanism, debug-instability.
-> **Passes when:** every closure stays within the task's gap and axis bounds over every world and frame, the joint travel is within 5% of the reference run's, no frame is non-finite, and the example's check passes.
+> **Passes when:** every required measurement was made, every closure stays within the task's gap and axis bounds over every world and frame, the joint travel is within 5% of the reference run's, no frame is non-finite, and the example's check passes. A run with any required measurement missing is **incomplete**, never a pass.
 
 **Inputs.** An example with loop closures; candidate settings; a reference setting that is the same with more
 substeps (twice, or the most the scene allows), so it is closer to the exact motion; the target batch size; the bounds the
@@ -40,14 +40,30 @@ using `closure_residuals` from the [Looped linkages](../../../site/src/content/d
   A mechanism can hold its gap because it is stuck; a jam shows as travel far below the reference's;
 - non-finite frames (`np.isfinite(state.body_q.numpy()).all()` per frame).
 
-**Passes** when, in the candidate:
+**Required measurements.** Items 1-4 below always; item 5 for a floating mechanism (one with a free root) that
+is checked in zero gravity without contacts or drives; item 6 when the task sets a load bound (a grip force, a
+transmitted torque).
+
+**Result.** Exactly one of:
+
+- **pass**: every required measurement was made and meets its criterion;
+- **fail**: a measurement that was made misses its criterion (name it);
+- **incomplete**: no measurement failed, but a required one could not be made (a missing tool, a run that did not
+  record it, a reference that did not run). Name what is missing. Do not report incomplete as pass, and do not drop
+  a required measurement to reach pass.
+
+The criteria, in the candidate:
 
 1. no frame is non-finite and the run built and stepped without error;
 2. the worst gap and axis error are within the task's bounds (the advisor counts a loop as open above 1 mm; precise
    mechanisms such as walkers and grippers were gated at 0.1 mm);
 3. joint travel is within 5% of the reference run's, and the reference itself passes 1-2;
 4. the example's own check passed (`facts.check.ok`, or the same test in your loop): the driven coordinates follow
-   their targets.
+   their targets;
+5. linear and angular momentum per world (the guide's `momentum` helper) drift no more than the reference run's, and
+   the drift shrinks when the step is halved;
+6. the `body_parent_f` wrenches the task bounds stay within them (this observable reports each body's inbound-joint
+   wrench, not an individual closure's reaction).
 
 **Read with care.**
 
@@ -59,10 +75,11 @@ using `closure_residuals` from the [Looped linkages](../../../site/src/content/d
 - Joint travel compares like with like only when both runs start from the same state and drive the same targets.
 
 **Outputs.** One row per run: settings, worst and mean gap, worst axis and rotation errors, joint travel,
-non-finite frames, check result, and pass or fail with the failing criterion.
+non-finite frames, check result, momentum drift and wrenches where required, and the result (pass, fail with the
+failing criterion, or incomplete with the missing measurement).
 
-**Missing tools.** These would make the step complete; until they exist, measure them in your own loop as the guide
-shows, or skip them and say so:
+**Missing tools.** Until these exist, make the measurements in your own loop as the guide shows. If a required
+measurement cannot be made at all, the result is incomplete:
 
 - the mean gap, axis and weld errors and joint travel in `shelf trial` (today it reports only the worst gap);
 - momentum drift of a floating mechanism (linear and angular momentum over the episode, zero gravity, no contacts);
@@ -71,4 +88,5 @@ shows, or skip them and say so:
   `closure_direct_eps` below what float32 resolves;
 - the gap from float64 forward kinematics of `joint_q`, so worlds far from the origin measure as precisely as
   world 0;
-- closure reaction forces from `body_parent_f` per closure.
+- per-closure reaction forces: `body_parent_f` reports each body's inbound-joint wrench, with closure impulses
+  included but not separable per closure.

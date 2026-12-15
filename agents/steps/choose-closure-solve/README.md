@@ -35,8 +35,9 @@ print('contacts max', f['episode']['contact_count_max'], 'solver', {k: f['solver
 The direct solver needs CUDA and one loop-closed mechanism per world, identical in every world, with no closure
 touching more than 64 DOFs. Then the contact mode (`closure_direct_contacts`) decides what else it supports:
 
-- **`"off"`**: no contacts and no enforced joint limits (both raise at the first step), no swept mimic rows, no free bodies or other articulations, no
-  drive rows, `velocity_iterations=0`, no warm start.
+- **`"off"`**: no contacts and no enforced joint limits (both raise during stepping); mimic rows only with
+  `"closure_direct_mimic": "factor"` (swept mimic rows are rejected at construction); no free bodies or other
+  articulations, no drive rows, `velocity_iterations=0`, no warm start.
 - **`"elim"`**: adds contacts (`friction_mode="fixed_normal"`), joint limits and mimic rows; still no free bodies,
   other articulations, contact torsion, compliance, adhesion, joint friction, joint velocity limits, warm start or
   drive rows.
@@ -87,16 +88,17 @@ from newton._src.solvers.steel._testing import kernel_overrides
 overrides = {"closure_direct_factor": "sparse", "closure_direct_contacts": "elim", "closure_direct_contact_sweeps": 8}
 with kernel_overrides(overrides):  # read once, at construction
     solver = newton.solvers.SolverSteel(model, iterations=1, baumgarte=1.0)
-assert solver._closure_ds_active, "the direct solver is not on: check the override keys"
+assert solver._closure_ds_active, "the direct solver was not selected: check the override keys"
 ```
 
 Build it at your target batch size: the dense closure kernel is chosen by the number of worlds, so a small run can
-take another kernel than the final one. Run a few steps too: contacts and enforced joint limits under `"off"` raise at the
-first step, not at construction (joint limits need `"elim"` or `"sweep"`). A `NotImplementedError` naming
+take another kernel than the final one. Run a few steps too: contacts and enforced joint limits under `"off"` raise
+during stepping, not at construction (joint limits need `"elim"` or `"sweep"`). A `NotImplementedError` naming
 `closure_direct_factor` or `closure_direct_contacts` lists the conflict: change the mode, remove the conflict from the scene, or use the iterative sweep.
-`kernel_overrides` does not validate its keys, so check every key against the guide's table. No public attribute
-reports the active solver; the private `_closure_ds_active` in the assert above catches a misspelled
-`closure_direct_factor`.
+`kernel_overrides` ignores unknown keys, which leaves those settings at their defaults, so check every key against
+the guide's table. At the pinned Newton revision the private `_closure_ds_active` in the assert above shows whether
+the direct solver was selected; it does not verify individual tuning settings. A misspelled `closure_direct_factor`
+together with `"closure_direct_contacts": "elim"` or `"sweep"` raises a `ValueError` at construction instead.
 
 **Outputs.** `cand.json` or the override dict, and one line: the solver chosen, the rows of the table that decided it,
 and the facts that ruled the others out.
