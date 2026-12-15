@@ -13,6 +13,9 @@ the solver's status plus four groups of settings:
   ``Config`` for config-driven solvers (Kamino, implicit MPM). Nested tables set
   fields of nested configs. A ``collision_pipeline`` table builds a
   ``newton.CollisionPipeline`` from its keys for the solver to own and run in ``step()``.
+  A ``kernel_overrides`` table (Steel only) holds experimental choices that are not constructor
+  arguments yet, such as the direct loop-closure solve; the solver is built inside
+  ``newton._src.solvers.steel._testing.kernel_overrides`` with them and reads them once.
 * ``model``     -- per-solver model or builder tweaks that the example applies.
 
 Coupled examples put one sub-table per entry under the preset, e.g.
@@ -161,6 +164,16 @@ class Preset:
         if pipeline is not None and "collision_pipeline" not in kwargs:
             newton = importlib.import_module("newton")
             kwargs["collision_pipeline"] = newton.CollisionPipeline(model, **pipeline)
+        overrides = settings.pop("kernel_overrides", None)
+        if overrides:
+            if cls.__name__ != "SolverSteel":
+                raise PresetError(f"{self.path} [{self.name}.solver]: kernel_overrides apply to SolverSteel only")
+            testing = importlib.import_module("newton._src.solvers.steel._testing")
+            with testing.kernel_overrides(dict(overrides)):  # read once, at construction
+                return self._construct(cls, model, settings, kwargs)
+        return self._construct(cls, model, settings, kwargs)
+
+    def _construct(self, cls: type, model, settings: dict[str, Any], kwargs: dict[str, Any]):
         params = inspect.signature(cls.__init__).parameters
         if "config" in params and hasattr(cls, "Config") and "config" not in kwargs:
             return cls(model, config=self.make_config(model, cls), **kwargs)
@@ -180,7 +193,7 @@ class Preset:
         where = f"{self.path} [{self.name}.solver]"
         # Top-level fields go to the constructor (they decide how nested configs are derived);
         # nested tables are applied afterwards to the nested configs it created.
-        settings = {k: v for k, v in self.solver.items() if k != "collision_pipeline"}
+        settings = {k: v for k, v in self.solver.items() if k not in ("collision_pipeline", "kernel_overrides")}
         scalars = {k: v for k, v in settings.items() if not isinstance(v, dict)}
         nested = {k: v for k, v in settings.items() if isinstance(v, dict)}
         fields = {f.name for f in dataclasses.fields(config_cls)} if dataclasses.is_dataclass(config_cls) else None
