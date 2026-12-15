@@ -387,6 +387,14 @@
    "preview_seconds": 5.0,
    "poster": 1.5
   },
+  "loop_suspension": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 3.0,
+   "preview_seconds": 5.0,
+   "poster": 5.5
+  },
   "loop_vtwin_engine": {
    "preset": "steel",
    "speed": 1.0,
