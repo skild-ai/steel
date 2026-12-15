@@ -45,30 +45,26 @@ status = "untested"
 status = "untested"
 
 [steel]
-status = "unstable"
-# sw_s32_cs8_det_r64 from the driven-machines study (mdm_ excavator, Steel re-run mrg_ser on newton 95de5367f +
-# PRs #136-#139, all at the pin a43b52fbf). 32 substeps: the bucket tip error falls first-order with dt (s24 0.97,
-# s32 0.71-0.73 mm against the 1 mm tier); 28 substeps miss the ram force (1.41-1.46 %). The 4 machine closures go
-# through the sparse direct closure factor while the free pile and the bucket contacts stay on Steel's regular row
-# sweep ("sweep" mode), 8 sweeps: 4-7 sweeps miss the ram force (1.1-2.0 %); `iterations` is unused by this mode.
-# articulation_constraint_max 64 holds the 20 closure rows and the bucket contacts (48 drops rows: tip 11.8 mm) and
-# halves memory. Run-to-run determinism in the solver and the collision pipeline makes every world reproduce world 0:
-# without it identical worlds part through float rounding and the pushed pile turns that into a 0.6-1.3 % spread of
-# the ram force between worlds. 128 contacts per world (96 overflow).
-# Tier H at every ladder point 1-131,072 worlds: gap 0.0016 mm, tip 0.73 mm, ram force 0.84-0.89 %, penetration p99
-# 0.031-0.033 mm (mean 0.0016, peak 0.042 mm). RTX PRO 6000, 3 rounds: 37.0 / 61.9 / 528 ms per frame at 1 / 1,024 /
-# 16,384 worlds, peak 32,035 world-frames/s at 65,536, last fit 131,072 (76 GB), GPU OOM at 196,608. Below ~4,096
-# worlds the serial closure sweep (6 iterations, the published st_s32i6_det_r64) is ~5 % faster (34.6 / 59.4 ms).
-# At the shelf pin (newton a43b52fbf, warp 1.19.0) this preset misses the ram-force tier: 1.45 % in this example at
-# 1 world (0.93 % at 1,024 worlds), and the study's own probe gives 2.05 % at 1 world (tip 0.72 mm, gap 0.002 mm
-# hold), so the difference is the pin, not the port. The published st_s32i6_det_r64 (no kernel overrides) still holds
-# tier H there in that probe: gap 0.051 mm, tip 0.71 mm, ram 0.93 %, penetration p99 0.045 mm (grogu, 2026-12-15).
+status = "untested"
+# WARNING (2026-12-15): this is the earlier published preset, kept for now in place of the study's later, faster
+# pick. st_s32i6_det_r64 from the driven-machines study (mdm_ excavator, main ef410d6e9): the 4 machine closures and
+# the free pile go through Steel's serial row sweep, 6 iterations, 32 substeps (the bucket tip error falls first-order
+# with dt; 24 substeps leave it at 0.97 mm against the 1 mm tier). articulation_constraint_max 64 holds the 20 closure
+# rows and the bucket contacts; 128 contacts per world. Run-to-run determinism in the solver and the collision pipeline
+# makes every world reproduce world 0 (without it the pushed pile spreads the ram force by 0.6-1.3 % between worlds).
+# Study (RTX PRO 6000, warp 1.20): tier H at every ladder point 1-131,072 worlds; 34.1 / 59.4 / 529 ms per frame at
+# 1 / 1,024 / 16,384 worlds; GPU out of memory at 196,608. At the shelf pin (newton a43b52fbf, warp 1.19) the study's
+# probe gives gap 0.051 mm, tip 0.71 mm, ram force 0.93 % (limit 1 %), penetration p99 0.045 mm: inside tier H, but
+# the ram-force margin is thin.
+# The study's later pick, sw_s32_cs8_det_r64 (the closures through the sparse direct factor with the pile on the
+# regular row sweep, kernel_overrides closure_direct_factor = "sparse", closure_direct_contacts = "sweep",
+# closure_direct_contact_sweeps = 8; 37.0 / 61.9 / 528 ms, tier H to 131,072 worlds on the study's tree), misses the
+# ram-force tier at this pin (1.45 % in this example at 1 world, 2.05 % in the study's probe), so it is not shipped
+# until that is understood.
 sim = { fps = 60, substeps = 32 }
 collision = { rigid_contact_max_per_world = 128, deterministic = "run_to_run" }
 model = { rigid_gap = 0.005 }
-solver = { iterations = 6, articulation_constraint_max = 64, deterministic = "run_to_run", kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "sweep", closure_direct_contact_sweeps = 8 } }
-checked = "2026-12-15, newton a43b52fbf, Quadro RTX 6000"
-note = "check failed: AssertionError: misses tier H: ram_pct 1.45 > 1.0"
+solver = { iterations = 6, articulation_constraint_max = 64, deterministic = "run_to_run" }
 
 [kamino]
 status = "unstable"

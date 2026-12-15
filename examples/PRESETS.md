@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-105 examples, 1107 presets: 257 works, 7 unstable, 31 unsupported, 812 untested.
+104 examples, 1097 presets: 254 works, 6 unstable, 31 unsupported, 806 untested.
 
 
 ## 00_basics
@@ -96,7 +96,6 @@ scene) and `none` (examples that build no physics solver).
 | [loop_hoberman_sphere](shelf/05_looped_linkages/loop_hoberman_sphere/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · | mujoco_all ✅, mujoco_scale ✅, steel_all ✅, steel_scale ✅, kamino_all ✅, kamino_scale ✅, kamino_scale_ldl ✅ |
 | [loop_jansen_leg](shelf/05_looped_linkages/loop_jansen_leg/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_parallel_gripper](shelf/05_looped_linkages/loop_parallel_gripper/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
-| [loop_reachy_mini](shelf/05_looped_linkages/loop_reachy_mini/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_scissor_lift](shelf/05_looped_linkages/loop_scissor_lift/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_stewart_platform](shelf/05_looped_linkages/loop_stewart_platform/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_toddlerbot_neck](shelf/05_looped_linkages/loop_toddlerbot_neck/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
@@ -108,7 +107,7 @@ scene) and `none` (examples that build no physics solver).
 | [anymal_d_many_worlds](shelf/06_looped_linkages_contacts/anymal_d_many_worlds/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_cassie](shelf/06_looped_linkages_contacts/loop_cassie/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_dr_legs](shelf/06_looped_linkages_contacts/loop_dr_legs/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · | kamino_dvi ✅, steel_terrain ✅, mujoco_terrain ✅, kamino_terrain ✅ |
-| [loop_excavator](shelf/06_looped_linkages_contacts/loop_excavator/presets.toml) | · | · | · | · | · | · | **⚠️** | ⚠️ | · | · |  |
+| [loop_excavator](shelf/06_looped_linkages_contacts/loop_excavator/presets.toml) | · | · | · | · | · | · | **·** | ⚠️ | · | · |  |
 | [loop_hoberman_throw](shelf/06_looped_linkages_contacts/loop_hoberman_throw/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · | mujoco_drop ✅, steel_drop ✅, kamino_drop ⚠️ |
 | [loop_iit_softfoot](shelf/06_looped_linkages_contacts/loop_iit_softfoot/presets.toml) | · | · | ✅ | · | · | · | **✅** | — | · | · |  |
 | [loop_lerobot_legs](shelf/06_looped_linkages_contacts/loop_lerobot_legs/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
