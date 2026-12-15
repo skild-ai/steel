@@ -395,6 +395,14 @@
    "preview_seconds": 5.0,
    "poster": 1.5
   },
+  "loop_reachy_mini": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 0.5,
+   "preview_seconds": 5.0,
+   "poster": 3.0
+  },
   "loop_stewart_platform": {
    "preset": "steel",
    "speed": 1.0,
@@ -402,6 +410,14 @@
    "preview_start": 3.5,
    "preview_seconds": 5.0,
    "poster": 6.0
+  },
+  "loop_toddlerbot_neck": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 0.4,
+   "preview_seconds": 5.0,
+   "poster": 2.9
   },
   "mjorg_falling_chain": {
    "preset": "steel",
