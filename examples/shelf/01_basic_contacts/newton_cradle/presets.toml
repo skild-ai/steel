@@ -57,7 +57,7 @@ checked = "2026-12-09, newton 2d6900ee5, NVIDIA RTX PRO 6000 Blackwell Server Ed
 [kamino]
 status = "works"
 sim = { fps = 60, substeps = 5 }
-solver = { use_collision_detector = true }
+solver = { collision_pipeline = {} }
 model = { default_shape_cfg = { mu = 0.0 } }
 checked = "2026-12-09, newton 2d6900ee5, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
