@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """Scripted closed-loop platforms, heads and arms: the shared base of the examples ported from the parallel-platform
-throughput study (Stewart platform, delta pick-and-place, five-bar, dual arm, Reachy Mini head, ToddlerBot neck).
+throughput study (Stewart platform, delta pick-and-place, five-bar, dual arm, ToddlerBot neck).
 
 Each example builds ONE world of its mechanism (a tree articulation plus loop-closing joints outside it), and this
 base replicates it ``--world-count`` times, runs a fixed scripted motion through PD targets written inside the CUDA

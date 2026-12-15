@@ -459,14 +459,6 @@
    "preview_seconds": 5.0,
    "poster": 1.5
   },
-  "loop_reachy_mini": {
-   "preset": "steel",
-   "speed": 1.0,
-   "clip_seconds": 10.0,
-   "preview_start": 0.5,
-   "preview_seconds": 5.0,
-   "poster": 3.0
-  },
   "loop_robotiq_curl": {
    "preset": "steel",
    "speed": 1.0,
