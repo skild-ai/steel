@@ -70,6 +70,15 @@ changes at load time (pose, collision approximation, loop closures as loop joint
 SoftFoot's virtual rolling-joint bodies). The `reference.json` next to each example is project-generated
 Apache-2.0 data (a float64 reference of the scene, not model geometry); `make_reference.py` next to it writes it.
 
+## Bundled MuJoCo Menagerie Agility Cassie model
+
+| Bundled files | Example | Terms | Source |
+| --- | --- | --- | --- |
+| `cassie.xml` and `cassie.json` (derived from `agility_cassie/cassie.xml`), `LICENSE` | `loop_cassie` | [MIT, Copyright (c) 2022 Agility Robotics](licenses/MuJoCo-Menagerie-agility_cassie-MIT.txt) | [mujoco_menagerie `bf756430` agility_cassie](https://github.com/google-deepmind/mujoco_menagerie/tree/bf756430b615819654b640f321c71ba5c3ebeef8/agility_cassie) |
+
+The example's README.md lists what the derived files change from the Menagerie model; no meshes are bundled.
+Its `reference.npz`, `squat_targets.npz` and `terrain_seeds.json` are project-generated Apache-2.0 data.
+
 ## HydroShear tactile model and GelSight Mini background image (MIT)
 
 `common/tactile.py` ports the marker model of
@@ -177,7 +186,6 @@ are pinned below and in the inventory.
 | `universal_robots_ur10` | BSD-3-Clause | [Full notice](licenses/runtime-assets/universal_robots_ur10.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/universal_robots_ur10/LICENSE) |
 | `wonik_allegro` | BSD-2-Clause | [Full notice](licenses/runtime-assets/wonik_allegro.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/wonik_allegro/LICENSE) |
 | `MuJoCo Menagerie UR10e` | BSD-3-Clause | [Full notice](licenses/UR10e-BSD-3-Clause.txt) · [Pinned source](https://github.com/google-deepmind/mujoco_menagerie/blob/f054586a8e90465d49ee5be15335c4a0c7f57caf/universal_robots_ur10e/LICENSE) |
-| `MuJoCo Menagerie Agility Cassie` (bundled, derived: `loop_cassie/cassie.xml`, `cassie.json`) | MIT | [Full notice](licenses/MuJoCo-Menagerie-agility_cassie-MIT.txt) · [Pinned source](https://github.com/google-deepmind/mujoco_menagerie/blob/bf756430b615819654b640f321c71ba5c3ebeef8/agility_cassie/LICENSE) |
 | `IsaacGymEnvs factory nut/bolt` | BSD-3-Clause | [Full notice](licenses/runtime-assets/IsaacGymEnvs-BSD-3-Clause.txt) · [Pinned source](https://github.com/isaac-sim/IsaacGymEnvs/blob/aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3/LICENSE.txt) |
 | `Isaac Lab NIST assets and alphaNIST policy` | Isaac Lab content terms (Isaac Sim License for assets not listed in Isaac Lab's `docs/licenses`) | [Notice](licenses/runtime-assets/isaaclab-nist.txt) · [Source](https://github.com/isaac-sim/IsaacLab/pull/9177) |
 
@@ -316,7 +324,8 @@ The six `mjorg_*` examples retain MuJoCo XML/model assets under Apache-2.0,
 including the card mesh and textures for the house of cards. Their per-example
 README files describe the source and transformations, and their LICENSE files are
 included in both distributions. Original linkage reference JSON/NPZ trajectories
-are project-generated Apache-2.0 data; their generating scripts are retained next to the example, except for loop_limx_luna, whose README describes the study harness that produced them.
+are project-generated Apache-2.0 data. Their generating scripts are retained next to the example where
+present; the others are frozen study outputs or Steel self-references, described in each example's header or README.
 The GelSight Mini background image under `common/data/gs_mini/` is MIT data from HydroShear (above).
 The grip policy weights of `tactile_gear_grasp` (`grip_policy.npz`) are project-trained Apache-2.0 data;
 `grip_policy.md` next to them describes how they were trained.
