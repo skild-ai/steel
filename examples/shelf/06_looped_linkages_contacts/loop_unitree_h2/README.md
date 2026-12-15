@@ -4,8 +4,8 @@ The full-size Unitree H2 humanoid (75.8 kg, 61 tree DOF with the floating base) 
 rough-terrain patch. Its knee, ankle-pitch and waist motors act only through six crank-rod loops: knee motor -> rod
 (172 mm) -> knee; ankle A motor -> rod (371 mm) -> ankle pitch; two torso-constraint motors -> rods (65 mm) -> waist
 (roll in common mode, pitch in differential). Each rod is spherical-spherical, so the six closures are BALL loop joints
-(18 rows). The scene, the presets and the test are ported from the Steel legged-terrain study, row
-`unitree_h2_loops` (studies `mlg_`, `mrg_`, `mjt_`).
+(18 rows). The scene, the presets and the test are ported from the Unitree H2 row of the Steel legged-terrain study
+(with its Steel re-run and MuJoCo-Warp re-tune).
 
 ```
 python -m shelf run loop_unitree_h2                              # 1 world, squat, Steel
@@ -31,7 +31,7 @@ Files derived from it:
 
 ### Every modification of the vendor model
 
-All made by the study's `build_h2_model.py` and `h2_kin.py`; recorded in `h2_setup.json`:
+All made by the study's model tooling (not included); recorded in `h2_setup.json`:
 
 - Floating base: the vendor `<freejoint/>` is removed; `add_mjcf(floating=True)` adds Newton's FREE root.
 - Collision: the vendor model has **no collision geometry** (every geom `contype 0`). One 10 mm box per foot whose
@@ -83,7 +83,7 @@ one is a separate decision), so the example has no walking scene.
 the study's harness (`h2_scene.Probe`): closure gap per loop (anchor distance), sole penetration (13 x 5 points of each
 sole's bottom face against the heightfield triangulation, plus terrain vertices inside the footprint; peak, and p99 over
 foot-frames within 0.5 mm of contact), pelvis pose and 21 tracked joints (15 leg / waist motors and the six rod-driven
-passive joints). It asserts the study's tier H (`data/tiers.json`, fixed before any tuning run):
+passive joints). It asserts the study's tier H (fixed before any tuning run):
 
 | | limit |
 | --- | --- |
@@ -101,22 +101,23 @@ max(floor, 1.5 x the largest disagreement among the study's three references): S
 (variant 32), where the references disagree with each other by 20-50 mm. Falls of unsampled worlds are printed as
 information, as in the study (not part of the tier).
 
-`reference.npz` is the tier reference (Steel serial 128 iterations, 20 substeps, collide every substep, gap 5 mm) on
+`reference.npz` is the tier reference, a Steel self-reference (Steel serial 128 iterations, 20 substeps, collide every
+substep, gap 5 mm) and a frozen study output that this repo cannot regenerate, on
 variants 0, 8, ..., 56, 63 for all three scenes: pelvis pose and tracked joint angles at every frame including t = 0,
 stored as float32 (0.1 um / 1e-7 rad, far below the limits) to keep the folder small; the comparison runs in float64.
 `[check]` runs the squat on 64 worlds, whose sampled worlds stand on exactly those variants.
 
 ## Presets
 
-Tables in `presets.toml`, each with the study, tree, config name and tier-H result in its comments:
+Tables in `presets.toml`, each with the study, Newton commit and tier-H result in its comments:
 
-- `[steel]` `m2_swpm_ws_r0_t511` (study `mrg_`, data_mrg/presets.json): direct sparse closure solve in sweep mode with
+- `[steel]` (the Steel re-run): direct sparse closure solve in sweep mode with
   contact warm start (pipeline `contact_matching = "latest"`), 2 substeps. Flags: every world on terrain variant 47
   falls in the squat (not a sampled variant; the tier holds); sole penetration peak 0.96 mm vs the 1 mm limit; 32,768
   worlds is the largest count (24-bit contact ids of contact matching).
-- `[mujoco]` `m_ell_s16_gs3_c64_it4_ls4_e2_gap2` (study `mjt_`, mjt/RESULT.json `new`): MuJoCo-Warp with Newton
+- `[mujoco]` (the MuJoCo-Warp re-tune): MuJoCo-Warp with Newton
   contacts, 16 substeps, collide every 2nd substep, gap 2 mm.
-- `[kamino]` `k_a1_s80` (study `mlg_`, data/presets.json): the closest Kamino config to tier H; it misses it in the
+- `[kamino]` (the legged-terrain study): the closest Kamino config to tier H; it misses it in the
   study (squat falls in 8-10 % of the worlds, push tracking 44 mm vs 21.6).
 
 Settings the shelf cannot express as constructor arguments are example keys: `sim.collide_every` (collide on substeps

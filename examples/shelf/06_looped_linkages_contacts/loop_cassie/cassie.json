@@ -1,5 +1,5 @@
 {
- "doc": "Agility Cassie scene data for loop_cassie (from the agility_cassie study: model_info.json, init_pose.json). Angles in Newton's convention (MuJoCo qpos - ref) [rad]; lengths [m]; gains [N m/rad, N m s/rad]; efforts [N m].",
+ "doc": "Agility Cassie scene data for loop_cassie (from the agility_cassie legged-terrain study's model and initial-pose data). Angles in Newton's convention (MuJoCo qpos - ref) [rad]; lengths [m]; gains [N m/rad, N m s/rad]; efforts [N m].",
  "pelvis_body": "cassie-pelvis",
  "friction": 1.0,
  "motors": [

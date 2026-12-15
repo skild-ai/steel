@@ -27,7 +27,7 @@ status = "works"
 # stick point. A pyramidal cone with impratio 1 is what lets 3 substeps hold the pitch (elliptic needs impratio 100
 # and 4 substeps); ccd_tolerance 1e-4 is a speed-only setting (same metrics). nconmax 10 / njmax 32 per world (max
 # 9 contacts, 27 constraint rows seen).
-# MJWarp re-tune (study mjt_, jobs mjt_ga_rq_, newton a43b52fbf, mujoco-warp 4.1.0, RTX PRO 6000, 2026-12-15): tier H
+# MJWarp re-tune (newton a43b52fbf, mujoco-warp 4.1.0, RTX PRO 6000, 2026-12-15): tier H
 # at every ladder point 1 ... 786,432 worlds; peak 5.14 M world-frames/s at 32,768; 0.96 / 1.24 / 3.42 ms per frame at
 # 1 / 1,024 / 16,384 worlds; first fail 1,048,576 (GPU OOM). Worst tiers: pad penetration mean / p99 / peak 0.024 /
 # 0.090 / 0.469 mm (binding, 94 % of 0.5), loop gap mean / peak 0.027 / 0.068 mm, pad pitch 0.212 deg, ball 0.040
@@ -58,8 +58,8 @@ status = "untested"
 # the driver PD explicitly; joint-limit rows start 0.05 rad from a limit and contact rows within 1 mm (row gates);
 # articulation_constraint_max 24 fits the 22 rows a world uses (20 drops rows). The pipeline is built first and its
 # budget of 16 contacts per world sizes Steel's contact scratch (2-4 % faster).
-# Steel re-tune (study rt2g_rq_, newton a43b52fbf, RTX PRO 6000, 2026-12-15; lineage rbq_ Pr32g8, mgr_
-# sd_s1sw96_n_th0_e3e-5_det): tier H at every ladder point 1 ... 1,048,576 worlds; peak 5.21 M world-frames/s at
+# Steel re-tune (newton a43b52fbf, RTX PRO 6000, 2026-12-15; refined from the grippers scaling study's Steel pick):
+# tier H at every ladder point 1 ... 1,048,576 worlds; peak 5.21 M world-frames/s at
 # 65,536; 1.25 / 1.59 / 3.56 ms per frame at 1 / 1,024 / 16,384 worlds; first fail 1,572,864 (GPU OOM). Worst tiers:
 # pad penetration mean / p99 / peak -0.054 / 0.008 / 0.125 mm, loop gap mean / peak 0.022 / 0.115 mm (binding, 77 % of
 # 0.15), pad pitch 0.170 deg, ball 0.057 mm, settle 0.067 s, mimic 0.04 mrad, tilt 0.13 deg.
@@ -77,7 +77,7 @@ status = "unstable"
 # 1 N m s/rad penalty (mimic_penalty, with the equality dropped: no_mimic), and the driver PD applied explicitly
 # (drive_mode; SCC rejects a zero-gain position drive), all through control.joint_f. SCC at 64 substeps, Baumgarte
 # alpha 1, friction mixed by max (MuJoCo's priority pads); Newton's collision pipeline, 16 contacts per world.
-# Tuning study (mgr_, jobs mgr_rq_, newton ef410d6e9, RTX PRO 6000, 2026-12): misses H at every point (pad penetration
+# Grippers scaling study (newton ef410d6e9, RTX PRO 6000, 2026-12): misses H at every point (pad penetration
 # peak 1.05 mm, settle 0.78 s, grasp-window pitch 1.17 deg, all-world end state and tilt; worlds are not
 # deterministic and some eject the ball from 16 worlds); 94 / 213 / 2,354 ms per frame at 1 / 1,024 / 16,384 worlds,
 # peak 6,960 world-frames/s at 16,384; 32,768 fits, first fail 262,144 (GPU OOM). About 60x slower than MJWarp at 1 world.

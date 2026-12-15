@@ -1,5 +1,5 @@
 {
-"source": "ref_series_s51200.npz (f_k1e10_s51200.npz), float64 reference integrator of the robotiq_curl_tuned study (ref/reference_xport.py)",
+"source": "float64 series of the Robotiq curl tuning study's independent reference integrator (not shipped); written by make_reference.py",
 "params": {
 "h": 3.255208333333333e-07,
 "substeps_per_frame": 51200,

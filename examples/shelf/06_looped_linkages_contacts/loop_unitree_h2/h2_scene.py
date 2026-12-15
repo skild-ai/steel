@@ -3,7 +3,7 @@
 
 """Terrain, initial pose and float64 metrics of the Unitree H2 terrain scene (loop_unitree_h2).
 
-Numpy only (no Warp). The same code as the Steel legged-terrain study's harness (h2_terrain.py, h2_common.py), so a
+Numpy only (no Warp). The same code as the Steel legged-terrain study's tooling (not included), so a
 run here is measured exactly as the study measured its presets:
 
 * ``patch(v)``: the rough-terrain heightfield of variant ``v`` (seeded, generated in code; seeds in

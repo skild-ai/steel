@@ -5,8 +5,8 @@ seeded rough terrain under stiff motor PD drives, in many worlds. Per leg, a fou
 knee and two crank-rod pairs (a 2-RSS parallel mechanism) drive the two-axis ankle: six BALL loop closures in all
 (18 closure rows), on a free-floating 13.31 kg robot with 12 motors.
 
-This is the `lerobot_humanoid_legs` row of the looped-linkage showcase (study `mlg_` with the Steel re-run `mrg_` and
-the MuJoCo-Warp re-tune `mjt_`), whose scene and harness come from the LeRobot terrain study (stage 1).
+This is the LeRobot humanoid legs row of the looped-linkage showcase (the Steel legged-terrain study with its Steel
+re-run and MuJoCo-Warp re-tune), whose scene and harness come from the LeRobot terrain study (stage 1).
 
 ```
 python -m shelf run loop_lerobot_legs                               # one world, squat, Steel
@@ -21,14 +21,15 @@ python -m shelf bench loop_lerobot_legs --world-count 16384 --frames 390 --warmu
   `398fafc398043713732d08663f9473ccf17ffb72`, `models/bipedal_plateform_no_arms/mjcf/robot_fixed_base.xml`
   (onshape-to-robot export, serial legs), Apache-2.0. The full licence text is in `LICENSE` here and in
   `../../../licenses/lerobot-humanoid-model-Apache-2.0.txt`. The upstream repository has no NOTICE file.
-- `lerobot_legs.xml` is the LeRobot terrain study's simulation model `lrt_robot_sim.xml` (md5 `3374c4d3...`). It is
+- `lerobot_legs.xml` is the LeRobot terrain study's simulation model (md5 `3374c4d3...`). It is
   unchanged here. It was derived from the vendor MJCF in two steps, listed below.
-- `reference.npz`, `terrain_seeds.json` and `example.py` are project-generated (Apache-2.0).
+- `reference.npz`, `terrain_seeds.json` and `example.py` are project-generated (Apache-2.0). `reference.npz` is a
+  Steel self-reference and a frozen study output (see Reference below); `terrain_seeds.json` is an input.
 
 ### Modifications of the vendor model
 
-The modifications come from two scripts. The loop gallery's `build_lerobot_loops.py` made `lerobot_legs_loops.xml`,
-and the terrain study's `build_lrt_model.py` made `lrt_robot_sim.xml` from it.
+The modifications come from two model-building steps (tooling not included): the loop gallery's added the linkages,
+and the terrain study's then made the simulation model from that.
 
 1. **Linkages added.** The serial chain is unchanged: hip z / x / y, knee, ankle y / x per leg. Each leg gets:
    - a knee crank on the femur at the knee-motor axis, which is driven;
@@ -91,7 +92,7 @@ segments, orange for the cranks and rods. Headless runs (`check`, `bench`) build
 ### Terrain
 
 Each world has its own 1.6 m x 1.6 m heightfield patch: 65 x 65 samples, 2.5 cm apart. The patch is generated in code
-from `terrain_seeds.json`, the 64 seeds the study kept out of 192 (`lrt_terrain.py`):
+from `terrain_seeds.json`, the 64 seeds the study kept out of 192 (the study's generator):
 
 - uniform noise with a half range of 0.5, 1.0 or 1.5 cm on a 0.2 m lattice, interpolated bilinearly;
 - a slope of up to 0.05 rad in a random direction;
@@ -126,7 +127,7 @@ In test mode the example measures 9 sampled worlds every frame, in float64, from
 - **Tracking:** pelvis position, pelvis orientation and the 18 joint angles (12 motors plus the passive knee and ankle
   hinges), against the reference run on the same terrain variant.
 
-`test_final` asserts tier H of the row (the study's `data/tiers.json`, fixed 2026-12-09 before any tuning):
+`test_final` asserts tier H of the row (the study's, fixed 2026-12-09 before any tuning):
 
 | metric | limit |
 | --- | --- |
@@ -152,7 +153,8 @@ It prints the measured values as a `LEROBOT_METRICS {json}` line.
 ### Reference
 
 The study's stiff reference ran Steel serial PGS with 128 iterations and 20 substeps (1 ms), colliding every substep
-with a 5 mm gap. It ran on the 9 variants (CoreWeave `~/work/lrt/ref/ref_<scene>.npz`, Newton tree `2d6900ee5`).
+with a 5 mm gap. It ran on the 9 variants at Newton `2d6900ee5`. `reference.npz` is therefore a Steel self-reference
+and a frozen study output that this repo cannot regenerate; `terrain_seeds.json` is an input, not a reference.
 `reference.npz` keeps, per scene and variant, the pelvis pose and the 18 tracked joint angles at every second frame
 (0, 2, 4, ...), in float64. The tracking errors are therefore maxima over those frames.
 
@@ -161,11 +163,11 @@ with a 5 mm gap. It ran on the 9 variants (CoreWeave `~/work/lrt/ref/ref_<scene>
 Each preset is the page's tuned preset for this row. The comments in `presets.toml` give the settings, provenance and
 the study's tier-H ladder for each one.
 
-| preset | study config | ms per frame at 1 / 1,024 / 16,384 worlds (study) | tier H held | first fail |
-| --- | --- | --- | --- | --- |
-| `steel` | `o_s2_sm_sw12` (`data_mrg/presets.json`) | 1.905 / 4.539 / 26.653 | 1-393,216 worlds | 524,288 (int32 array size) |
-| `mujoco` | `m6c3_nj128g3` (`mjt/RESULT.json` `new`) | 2.46 / 5.76 / 31.90 | 1-393,216 worlds | 524,288 (int32 array size) |
-| `kamino` | `k4c2` (`data/presets.json`) | 2.96 / 10.80 / 95.93 | 1-98,304 worlds | 131,072 (SCC int32 index range) |
+| preset | ms per frame at 1 / 1,024 / 16,384 worlds (study) | tier H held | first fail |
+| --- | --- | --- | --- |
+| `steel` | 1.905 / 4.539 / 26.653 | 1-393,216 worlds | 524,288 (int32 array size) |
+| `mujoco` | 2.46 / 5.76 / 31.90 | 1-393,216 worlds | 524,288 (int32 array size) |
+| `kamino` | 2.96 / 10.80 / 95.93 | 1-98,304 worlds | 131,072 (SCC int32 index range) |
 
 The study timed 3 whole-squat passes as CUDA-graph replays on an RTX PRO 6000 Blackwell, with warp 1.20.0. The shelf
 locks warp 1.19.0.
@@ -176,7 +178,7 @@ Settings that are not solver constructor arguments live in the `sim`, `collision
 - `sim.collide_every`: collide on substeps k with `k % collide_every == 0`.
 - `collision.rigid_contact_max_per_world` and `collision.max_triangle_pairs_per_world`: the pipeline gets
   `rigid_contact_max = C * W` (MuJoCo: the solver's own `nconmax * W`) and
-  `max_triangle_pairs = max(1_000_000, T * W)`, as the study's `lr_run2.py` built them.
+  `max_triangle_pairs = max(1_000_000, T * W)`, as the study built them.
 - `model.rigid_gap`.
 - `model.rigid_body_angular_damping` (Steel).
 - `model.eq_solref`, `eq_solimp`, `geom_solref` and `geom_solimp` (MuJoCo-Warp). They are written into the MuJoCo-Warp

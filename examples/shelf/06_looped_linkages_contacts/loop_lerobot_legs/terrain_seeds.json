@@ -65,5 +65,5 @@
 137,
 138
 ],
-"note": "terrain variant v -> generator seed seeds[v]; the first 64 of the 90 seeds select_terrain.py accepted (LeRobot terrain study, model/terrain_seeds.json)"
+"note": "terrain variant v -> generator seed seeds[v]; the first 64 of the 90 seeds the LeRobot terrain study's seed screen accepted"
 }

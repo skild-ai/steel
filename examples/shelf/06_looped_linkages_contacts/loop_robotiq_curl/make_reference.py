@@ -4,9 +4,9 @@
 ###########################################################################
 # Reference for the Robotiq 2F-85 curl grasp (loop_robotiq_curl/example.py)
 #
-# Writes reference.json from the float64 reference series of the tuning study (row robotiq_curl_tuned, studies
-# mgr_ / rt2g_rq_ / mjt_): ref_series_s51200.npz, made by the study's rq_refseries.py from the run
-# f_k1e10_s51200 of its reference integrator (ref/reference_xport.py). That integrator is solver-independent: the
+# Writes reference.json from the float64 reference series of the Robotiq curl tuning study (the grippers scaling
+# study's row and its Steel and MJWarp re-tunes), made by the study's tooling (not included) from a run of its
+# reference integrator. That integrator is solver-independent: the
 # 2F-85's planar linkage with the loop closures eliminated in closed form, compliant contacts in the rigid limit
 # (k = 1e10 N/m, h = 0.33 us, 51,200 steps per 60 Hz frame), the real pad / palm friction (pads 0.6, palm 1.0), the
 # same drive, spring, damping and transport script as the example. Convergence (study README): the scored window
@@ -22,9 +22,9 @@
 #             20th sample of the 1,200 Hz series, so the frame times are exact samples); used for the transport
 #             errors the check prints, not for the pass/fail tiers
 #
-# Usage (the study's series is not shipped: it is the float64 reference series of the robotiq_curl_tuned study,
-# ref_series_s51200.npz, made from run f_k1e10_s51200 of its ref/reference_xport.py):
-#     python make_reference.py --series PATH/ref_series_s51200.npz
+# The study's series is not shipped, so reference.json is a frozen external study output that cannot be
+# regenerated from this repo; with the series at hand:
+#     python make_reference.py --series PATH/SERIES.npz
 #
 ###########################################################################
 
@@ -52,7 +52,7 @@ def window_means(t, pitch, ball_b):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--series", required=True, help="the study's float64 reference series ref_series_s51200.npz")
+    ap.add_argument("--series", required=True, help="the study's float64 reference series (not shipped)")
     ap.add_argument("--out", default=os.path.join(HERE, "reference.json"))
     args = ap.parse_args()
     d = np.load(args.series)
@@ -62,8 +62,8 @@ def main():
     sel = np.arange(0, len(t), step)
     assert np.allclose(t[sel], np.arange(len(sel)) / FPS, atol=1e-12)
     ref = {
-        "source": f"{os.path.basename(args.series)} ({d['source']!s}), float64 reference integrator of the "
-        "robotiq_curl_tuned study (ref/reference_xport.py)",
+        "source": "float64 series of the Robotiq curl tuning study's independent reference integrator (not shipped); "
+        "written by make_reference.py",
         "params": json.loads(str(d["meta"])),
         "windows": window_means(t, pitch, ball_b),
         "end": {"pitch": float(pitch[-1]), "ball_b": [float(x) for x in ball_b[-1]]},

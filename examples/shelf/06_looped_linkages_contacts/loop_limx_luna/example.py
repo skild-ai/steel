@@ -12,6 +12,10 @@
 # the torso for 0.1 s). World w stands on terrain variant floor(64 w / W);
 # all worlds share the origin and each collides only with its own patch.
 #
+# check scores the sampled worlds against reference.npz, a Steel self-reference (a stiff Steel run: 128 iterations,
+# 1 ms, gap 5 mm) and a frozen study output that this repo cannot regenerate. motion.npz and terrain_seeds.json are
+# inputs (stances, targets, terrain seeds), not references. See README.md.
+#
 # Command: python -m shelf run loop_limx_luna --world-count 64 --scene squat
 #
 ###########################################################################
@@ -79,7 +83,7 @@ MOTORS = {
     "right_elbow_joint": (*_ELBOW, 30.0),
     "right_wrist_yaw_joint": (*_SMALL, 15.8),
 }
-# Tier H of the study (data/tiers.json): limits on the sampled worlds over the whole scene
+# Tier H of the study: limits on the sampled worlds over the whole scene
 LIMITS = {
     "closure_peak_mm": 0.1,
     "pen_peak_mm": 1.0,
@@ -429,7 +433,7 @@ class Example:
             self.contacts_max = max(self.contacts_max, int(self.contacts.rigid_contact_count.numpy()[0]))
 
     def metrics(self) -> dict:
-        """Tier-H metrics of the sampled worlds (study `mlg_lu_` definitions)."""
+        """Tier-H metrics of the sampled worlds (the legged-terrain study's definitions)."""
         arr = self.probe.arrays()
         out = LS.summarize(arr)
         ref = LS.load_reference(self.scene)

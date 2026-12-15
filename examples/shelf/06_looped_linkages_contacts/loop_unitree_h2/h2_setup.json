@@ -1,5 +1,5 @@
 {
- "source": "unitree_ros@de7f712acbe0b9dde77ca4e1c35183396c2a9b82 robots/h2_description/H2_loop.xml; derived by the Steel legged-terrain study (build_h2_model.py, h2_kin.py)",
+ "source": "unitree_ros@de7f712acbe0b9dde77ca4e1c35183396c2a9b82 robots/h2_description/H2_loop.xml; derived by the Steel legged-terrain study's model tooling (not included)",
  "pelvis_body": "pelvis",
  "push_body": "torso_link",
  "sole_mu": 0.6,

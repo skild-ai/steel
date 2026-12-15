@@ -1,5 +1,5 @@
 {
-"source": "strandbeest heavy-block schedule 'light' (seed 11), the mjb_ strandbeest_blocks study's refs/sched_light.json, trimmed to the fields the example reads",
+"source": "strandbeest heavy-block schedule 'light' (seed 11), from the Strandbeest heavy-block study, trimmed to the fields the example reads",
 "launches": [
 {
 "t": 1.5,

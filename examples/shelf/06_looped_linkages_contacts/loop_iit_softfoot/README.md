@@ -57,7 +57,9 @@ against the bounds of the showcase row (tier H):
 
 plus finite poses in every world, no full contact buffer, no dropped Steel rows and no MJWarp capacity overflow.
 
-The reference (`reference.json`, written by `make_reference.py`) is a float64 MuJoCo C run of the same model at
+The reference (`reference.json`) is a frozen external study output: `make_reference.py` wrote it from the study's
+float64 series, which is not shipped, so it cannot be regenerated from this repo. It is a float64 MuJoCo C run of the
+same model at
 dt = 13 us with every constraint stiff (solref 2 dt, solimp 0.9999), converged five orders of magnitude below the
 angle bound. Its own metrics: penetration peak 1.3e-5 mm, closure gap peak 9.3e-7 mm, settle 0.167 s, tendon
 0.28532 m.

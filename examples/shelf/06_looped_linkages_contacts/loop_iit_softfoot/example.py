@@ -26,7 +26,9 @@
 # 0.6 s, released and lifted, then carried 0.5 m to the next: 10.5 s, 630 frames at 60 fps. The targets come from a
 # table indexed by a device step counter inside the CUDA graph, each the target at the end of its solver step.
 #
-# check scores the whole run against a float64 MuJoCo reference (reference.json, from make_reference.py):
+# check scores the whole run against a float64 MuJoCo C reference (reference.json): a frozen external study output.
+# make_reference.py next to this file reduces the study's float64 series to it, but that series is not shipped, so
+# reference.json cannot be regenerated from this repo. The tier H metrics:
 # penetration into the analytic obstacles, loop-closure gap, rolling-joint (mimic) error, the 45 phalanx angles in
 # the six load holds, the settle time after each load ramp and the vendor tendon lengths. See README.md.
 #

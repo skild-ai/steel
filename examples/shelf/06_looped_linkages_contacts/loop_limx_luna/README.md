@@ -4,8 +4,8 @@ The LimX Dynamics Luna humanoid (HU_L04: 56.83 kg, 27 motors) with its real para
 ankle (A and B motors on the shank, rods on ball joints closing on the foot; common mode = pitch, differential =
 roll) and a two-rod waist (roll and pitch). The six rods close as BALL loop joints (MJCF `<connect>`); ankle
 pitch / roll and waist roll / pitch are passive. A stiff joint-space PD holds a stance on rough and sloped terrain
-while the robot is dropped, squats or is pushed. Ported from the study `legged_scaling/limx_luna_loops` (`mlg_lu_`,
-Steel re-run `mrg_`).
+while the robot is dropped, squats or is pushed. Ported from the LimX Luna row of the Steel legged-terrain study and
+its Steel re-run.
 
 ```
 python -m shelf run loop_limx_luna --world-count 64 --scene squat
@@ -19,8 +19,8 @@ python -m shelf bench loop_limx_luna --world-count 16384 --warmup 30 --frames 36
   `e49a9a800409411a956cee4afbed82346061e7cf`, `HU_L04_description/xml/HU_L04_01.xml` (the vendor's looped MJCF),
   Apache-2.0, Copyright 2025 LimX Dynamics Technology Co., Ltd. The licence text is in `LICENSE`, the upstream
   notice in `NOTICE`.
-- `luna_looped_sim.xml` is the study's simulation model (looped-training branch `robots/limx_luna/model`, model
-  v2, built by its `model/make/build_luna_models.py` + `add_colliders.py`, commit 7a4f8cf6d), unchanged except
+- `luna_looped_sim.xml` is the study's simulation model (model v2, built by the study's model tooling, not
+  included, at commit 7a4f8cf6d), unchanged except
   for the modification notice at the top. Changes from the vendor file:
   - removed `<option>` (1 ms), `<size>`, `<visual>`, floor, light, camera, textures, `<contact>` excludes, the 27
     `<motor>` actuators and all sensors (gains and effort limits are set in `example.py`); removed the vendor
@@ -46,7 +46,7 @@ python -m shelf bench loop_limx_luna --world-count 16384 --warmup 30 --frames 36
 ## Terrain
 
 64 variants of 1.6 m heightfield patches on a 2.5 cm grid, generated in `limx_luna_scene.py` from the seeds in
-`terrain_seeds.json` (the study's `luna_terrain.py`; heights are bit-identical to the study's). World w stands on
+`terrain_seeds.json` (the study's generator; heights are bit-identical to the study's). World w stands on
 variant floor(64 w / W); all worlds share the origin and each collides only with its own patch (the viewer spreads
 them 2 m apart for display). Kinds by block v // 8: rough (v 0-7, 32-39; 0.6 / 1.2 / 1.8 cm lattice noise on a
 plane of grade <= 0.05 rad, a 1.2-2.4 cm step on every third seed), fore-aft slope (8-15 toes up, 40-47 toes down),
@@ -59,7 +59,7 @@ all three scenes (MuJoCo C at 1 and 0.5 ms; 67 candidates for 64 slots).
 Per variant an upright stance was solved on MuJoCo kinematics: torso level and lowered 3 cm, each sole flat on the
 least-squares plane of the terrain under it with its deepest point 3 mm above the terrain, the centre of mass over
 the sole midpoint, per-leg IK, ankle (pitch, roll) -> A / B motors by closed-form RSS IK, rods closed (initial
-closure gap <= 3e-16 m). `motion.npz` holds these stances and targets (the study's `luna_stance.py` output):
+closure gap <= 3e-16 m). `motion.npz` holds these stances and targets (an input made by the study's tooling):
 
 - `drop` (150 frames): the stance held, released with the lowest sole point 20 mm above the terrain;
 - `squat` (390 frames, default, the study's timing scene): settle 0.8 s, pelvis down 7 cm and back, centre of mass
@@ -77,22 +77,22 @@ sole penetration into the heightfield triangulation peak <= 1 mm and p99 <= 0.5 
 pelvis position <= 3 mm, pelvis orientation <= 0.5 deg and the 33 motor and passive joint angles <= 0.5 deg from the
 reference; the contact buffer never full; no MuJoCo-Warp capacity overflow (iteration caps allowed).
 
-`reference.npz` is the study's comparison reference (Steel, 128 iterations, 1 ms, gap 5 mm; `R_ref_<scene>_w9_r0`)
-on the nine sampled variants, float64, decimated to every 3rd frame (drop, push) and every 10th frame (squat). The
-study compared every frame, so the shipped check can read a little lower than the study's numbers. The limits are
-the study's floors: 1.5 x the spread of its three references (Steel 1 ms / 128 it, Steel 0.5 ms / 256 it, MuJoCo C
-0.25 ms) stays below them in every scene.
+`reference.npz` is the study's comparison reference, a Steel self-reference (Steel, 128 iterations, 1 ms, gap 5 mm)
+and a frozen study output that this repo cannot regenerate, on the nine sampled variants, float64, decimated to every
+3rd frame (drop, push) and every 10th frame (squat). The study compared every frame, so the shipped check can read a
+little lower than the study's numbers. The limits are the study's floors: 1.5 x the spread of its three references
+(Steel 1 ms / 128 it, Steel 0.5 ms / 256 it, MuJoCo C 0.25 ms) stays below them in every scene.
 
 ## Presets
 
 Settings and study results are in `presets.toml` (comments above each table). In short (study ms per frame at 1 /
 1,024 / 16,384 worlds, RTX PRO 6000, warp 1.20.0; Kamino timed on a43b52fbf):
 
-| solver | study config | setup | ms per frame | peak world-frames/s | ladder |
-|---|---|---|---|---|---|
-| Steel | `mr_rf0` | 2 substeps, sparse direct closure + eliminated contacts, gap 0.5 mm | 1.48 / 4.01 / 25.1 | 652k | H to 327,680, OOM 393,216 |
-| MuJoCo-Warp | `m_s5cs_g1i8b32` | 5 substeps, pyramidal, Euler, solref 1 ms, 8 / 8 iterations, gap 1 mm | 2.46 / 8.01 / 58.7 | 279k | H to 262,144, OOM 327,680 |
-| Kamino | `k_s3a24sw1_gm5` (Kamino re-tune `kmt_`, replaces the page's `k_s4a12_c48g1`) | SCC sparse, 3 substeps, 24 x 1 iterations, contact gamma 0.5, gap 1 mm | 3.16 / 14.0 / 140 | 120k | H to 49,152, size limit 65,536 |
+| solver | setup | ms per frame | peak world-frames/s | ladder |
+|---|---|---|---|---|
+| Steel | 2 substeps, sparse direct closure + eliminated contacts, gap 0.5 mm | 1.48 / 4.01 / 25.1 | 652k | H to 327,680, OOM 393,216 |
+| MuJoCo-Warp | 5 substeps, pyramidal, Euler, solref 1 ms, 8 / 8 iterations, gap 1 mm | 2.46 / 8.01 / 58.7 | 279k | H to 262,144, OOM 327,680 |
+| Kamino (Kamino re-tune) | SCC sparse, 3 substeps, 24 x 1 iterations, contact gamma 0.5, gap 1 mm | 3.16 / 14.0 / 140 | 120k | H to 49,152, size limit 65,536 |
 
 Every preset collides every substep with Newton's CollisionPipeline and the study's budgets (contacts per world,
 triangle pairs per world).
@@ -101,7 +101,7 @@ triangle pairs per world).
 
 - Walking: there is no usable Luna policy. The looped-training branch's smoke policy trains poorly (it does not
   walk), so the study scripted stance, squat and push scenes instead, and so does this example.
-- The stance IK and seed selection (`luna_stance.py`, `select_terrain.py`: MuJoCo C + SciPy, minutes per run):
-  their outputs ship (`motion.npz`, `terrain_seeds.json`), not the code.
+- The stance IK and seed selection (the study's tooling, not included: MuJoCo C + SciPy, minutes per run): their
+  outputs ship as inputs (`motion.npz`, `terrain_seeds.json`), not the code.
 - The study's other references (Steel 0.5 ms / 256 it, MuJoCo C 0.25 / 0.125 ms) set the tier limits only.
 - The vendor visual meshes and the serial (lumped-linkage) model.

@@ -10,7 +10,8 @@
 # wide tree under an 850:1 torso-to-link mass ratio.
 #
 # The scene comes from common/largeart_scenes.py (the large-articulation scaling study's tree134).
-# check scores the study's tier H: penetration and the trajectory against reference_<env>.npz.
+# check scores the study's tier H: penetration and the trajectory against reference_<env>.npz, float64 MuJoCo C
+# rollouts that make_reference.py next to this file regenerates.
 #
 # Command: python -m shelf run articulation_tree134 [--env air --solver steel_air]
 #

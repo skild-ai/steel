@@ -79,20 +79,21 @@ shin, tarsus, heel spring, crank, plantar rod per leg) error vs `reference.npz`:
 push 33.5 mm / 15.7 deg / 7.3 deg (1.5 x the largest disagreement among three stiff references). `shelf check` adds
 Steel's dropped-row check. `[check]` runs push at 64 worlds, whose measured worlds all stand on reference variants.
 
-`reference.npz` is the study's tracking reference (Steel serial PGS, 128 iterations at 1 ms, collide every
-substep, gap 5 mm; `refs_v4/ref1_<scene>.npz`): pelvis pose and the 20 tracked angles, every frame, float64, for the
-13 variants that the measured worlds use at 1, 64 and >= 1,024 worlds (0, 1, 8, 9, 16, 24, 32, 39, 47, 54, 55, 62,
-63). At other world counts only measured worlds on those variants are compared.
+`reference.npz` is the study's tracking reference, a Steel self-reference (Steel serial PGS, 128 iterations at 1 ms,
+collide every substep, gap 5 mm) and a frozen study output: this repo cannot regenerate it. It holds the pelvis pose and
+the 20 tracked angles, every frame, float64, for the 13 variants that the measured worlds use at 1, 64 and >= 1,024
+worlds (0, 1, 8, 9, 16, 24, 32, 39, 47, 54, 55, 62, 63). At other world counts only measured worlds on those variants
+are compared.
 
 ## Presets
 
 Tier-H presets of the study, one per solver; `presets.toml` has the settings and the study's results.
 
-| preset | study config | ms per frame at 1 / 1,024 / 16,384 worlds (study) | peak world-frames/s |
-| --- | --- | --- | --- |
-| steel | `m_swp_ss2_ref0_sw20` | 1.67 / 3.02 / 17.16 | 1,001,316 at 65,536 |
-| mujoco | `p16_g02` | 7.42 / 17.86 / 82.87 | 210,072 at 98,304 |
-| kamino | `k9_scc3_alt24_g5` | 2.42 / 6.82 / 65.57 | 255,350 at 65,536 |
+| preset | ms per frame at 1 / 1,024 / 16,384 worlds (study) | peak world-frames/s |
+| --- | --- | --- |
+| steel | 1.67 / 3.02 / 17.16 | 1,001,316 at 65,536 |
+| mujoco | 7.42 / 17.86 / 82.87 | 210,072 at 98,304 |
+| kamino | 2.42 / 6.82 / 65.57 | 255,350 at 65,536 |
 
 Steel flag: from 32,768 worlds 1-5 unmeasured robots per run fell in the study (outside the measured-world H rule).
 

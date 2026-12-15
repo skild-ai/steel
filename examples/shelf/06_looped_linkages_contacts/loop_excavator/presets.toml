@@ -18,15 +18,15 @@ status = "untested"
 [vbd]
 status = "untested"
 
-# MJWarp has no table here: no setting the driven-machines study (mdm_, newton ef410d6e9) tried holds tier H, and
-# check scores tier H. The closest, mj_im_s256_c2, misses the ram force at every world count: 7.7 % against 1 %
-# (tip 0.48-0.55 mm, gap 0.001 mm, penetration p99 0.004 mm hold from 128 substeps). The error is the first-order
-# drive/equality error: it halves per substep doubling (123 / 61 / 31 / 15 / 7.7 % at 16-256 substeps), so tier H
-# extrapolates to ~2,000 substeps per frame; euler and rk4 give the same errors, and MJWarp's own re-tune (mjt_,
-# 2026-12-15) found no better setting. Ladder (RTX PRO 6000): 120 / 509 / 2,821 ms per frame at 1 / 1,024 / 16,384
-# worlds, peak 6,169 world-frames/s at 98,304, GPU OOM at 196,608. Its settings, for a [mujoco] table (the example
-# reads them: the model keys are set on the MuJoCo model after SolverMuJoCo builds it, eq_* on the CONNECT
-# equalities it makes from the loop closures; solref 1.3e-4 s = 2 substeps):
+# MJWarp has no table here: no setting the driven-machines study (newton ef410d6e9) tried holds tier H, and
+# check scores tier H. The closest (implicitfast, 256 substeps) misses the ram force at every world count: 7.7 %
+# against 1 % (tip 0.48-0.55 mm, gap 0.001 mm, penetration p99 0.004 mm hold from 128 substeps). The error is the
+# first-order drive/equality error: it halves per substep doubling (123 / 61 / 31 / 15 / 7.7 % at 16-256 substeps), so
+# tier H extrapolates to ~2,000 substeps per frame; euler and rk4 give the same errors, and MJWarp's own re-tune
+# (2026-12-15) found no better setting. Ladder (RTX PRO 6000): 120 / 509 / 2,821 ms per frame at 1 / 1,024 / 16,384
+# worlds, peak 6,169 world-frames/s at 98,304, GPU OOM at 196,608. Its settings, for a [mujoco] table (the example reads
+# them: the model keys are set on the MuJoCo model after SolverMuJoCo builds it, eq_* on the CONNECT equalities it makes
+# from the loop closures; solref 1.3e-4 s = 2 substeps):
 #   sim = { fps = 60, substeps = 256 }
 #   collision = { rigid_contact_max_per_world = 128 }
 #   solver = { integrator = "implicitfast", use_mujoco_contacts = false, nconmax = 128, njmax = 512 }
@@ -47,7 +47,7 @@ status = "untested"
 [steel]
 status = "works"
 # WARNING (2026-12-15): this is the earlier published preset, kept for now in place of the study's later pick.
-# st_s32i6_det_r64 from the driven-machines study (mdm_ excavator, main ef410d6e9): the 4 machine closures and the free
+# From the driven-machines study's excavator row (newton main ef410d6e9): the 4 machine closures and the free
 # pile go through Steel's serial row sweep, 6 iterations, 32 substeps (the bucket tip error falls first-order with dt;
 # 24 substeps leave it at 0.97 mm against the 1 mm tier). articulation_constraint_max 64 holds the 20 closure rows and
 # the bucket contacts; 128 contacts per world. Run-to-run determinism in the solver and the collision pipeline makes
@@ -56,7 +56,7 @@ status = "works"
 # / 16,384 worlds; GPU out of memory at 196,608. At the shelf pin (newton a43b52fbf, warp 1.19) the study's probe gives
 # gap 0.051 mm, tip 0.71 mm, ram force 0.93 % (limit 1 %), penetration p99 0.045 mm: inside tier H, but the ram-force
 # margin is thin.
-# The study's later pick (faster only above ~4,096 worlds), sw_s32_cs8_det_r64 (the closures through the sparse direct
+# The study's later pick (faster only above ~4,096 worlds; the closures through the sparse direct
 # factor with the pile on the regular row sweep, kernel_overrides closure_direct_factor = "sparse",
 # closure_direct_contacts = "sweep", closure_direct_contact_sweeps = 8; 37.0 / 61.9 / 528 ms, tier H to 131,072 worlds
 # on the study's tree), misses the ram-force tier at this pin at 1 world (1.45-1.49 % here, 2.05 % in the study's probe)
@@ -70,7 +70,7 @@ checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Ed
 
 [kamino]
 status = "unstable"
-# km_ex_s16 from the driven-machines study (mdm_ excavator, newton ef410d6e9): the Kamino examples' SCC settings at
+# From the driven-machines study's excavator row (newton ef410d6e9): the Kamino examples' SCC settings at
 # 16 substeps, Newton's contacts from the example's pipeline (the study's use_collision_detector = false, which is no
 # Config field at the pin: Kamino steps on the contacts it is given). FLAGGED by the study: it misses tier H, tip 1.7-1.9 mm
 # (tier 1 mm) and ram force 9.0-10.1 % (tier 1 %); gap 0.04 mm and penetration p99 0.04 mm hold. Kamino's ram-force

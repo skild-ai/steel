@@ -1,5 +1,5 @@
 example = "loop_strandbeest_blocks"
-source = "Strandbeest heavy-block study mjb_sh_ (scripts/mjb_scene.py, mjb_bench.py; Steel: sbq_ sbq_bench.py) on skild-ai/newton main; the shelf's own scene"
+source = "Strandbeest heavy-block scene of the Jansen-walkers-under-impacts study and its Steel speed study on skild-ai/newton main; the shelf's own scene"
 default = "steel"
 
 [check]
@@ -17,7 +17,7 @@ status = "untested"
 [vbd]
 status = "untested"
 
-# Flagged: no MuJoCo Warp setting holds tier H on this scene (study mjb_sh_, tree main ef410d6e9, data/presets.json).
+# Flagged: no MuJoCo Warp setting holds tier H on this scene (heavy-block study, skild-ai/newton main ef410d6e9).
 # Every pyramidal-cone setting fails the jam test (a slab creeps 0.3-7.5 mm under 0.95 mu N and breaks away 2-16 %
 # early); passing it needs the elliptic cone with impratio 10, and with that the heavy slabs pop. This is the closest:
 # euler, elliptic, impratio 10, 50 Newton / 25 line-search iterations at tolerance 1e-10 / 1e-6, 16 substeps;
@@ -43,8 +43,8 @@ status = "untested"
 [feather_pgs]
 status = "untested"
 
-# The Steel speed study on this row (sbq_, tree main f7ba37a7f = a43b52fbf without #141, which adds nothing here;
-# beest_scaling/strandbeest_blocks/sbq/rows/RESULT.json, config swp_sw24_gN_sg3spec_s7_r640). The loops are solved
+# The Steel speed study on this row (skild-ai/newton main f7ba37a7f = a43b52fbf without skild-ai/newton#141, which
+# adds nothing here). The loops are solved
 # directly (closure_direct_factor = "sparse", eps 1e-5) and the contact rows are swept around that factor
 # (closure_direct_contacts = "sweep", 24 sweeps, with Nesterov momentum and contact warm start; the pipeline matches
 # each contact to the last step's, contact_matching "latest"), so every slab is a plain free body. Every shape's
@@ -67,14 +67,14 @@ sim = { fps = 60, substeps = 7 }
 collision = { broad_phase = "explicit", rigid_contact_max_per_world = 1024, shape_gap = 0.003, speculative_contact_gap_max = 0.04, contact_matching = "latest", contact_matching_sort = "keys" }
 model = { rigid_body_max_depenetration_velocity = 1.0, rigid_body_angular_damping = 0.0 }
 solver = { iterations = 1, update_mass_matrix_interval = 1, articulation_constraint_max = 640, baumgarte = 1.0, drive_stiffness_theta = 1.0, friction_anchor_beta = 0.0, parallel_tree = true, nesterov_momentum = true, contact_warmstart = true, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "sweep", closure_direct_contact_sweeps = 24, closure_direct_eps = 1e-5, mass_solve = "articulated_body" } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
-# The study's Kamino pick (mjb_sh_, tree main ef410d6e9, data/presets.json): LOX, Kamino's primal backend, 24
+# The study's Kamino pick (skild-ai/newton main ef410d6e9): LOX, Kamino's primal backend, 24
 # substeps, rotation_correction "continuous" (the crank turns past 2 pi), Newton's contacts (explicit broad phase,
 # 1,024 per world). SCC goes non-finite before the first slab lands and PADMM opens the loops; LOX at 16 substeps
 # misses the light closure gap (0.102 mm) and is unstable at 64-96. Passes the jam test (Coulomb-exact).
 # Tier H at every light ladder point 1-32,768 worlds and dense 1 / 1,024 / 16,384 (65,536: GPU out of memory):
 # 85.09 / 309.59 / 3,987.93 ms per frame at 1 / 1,024 / 16,384 worlds, peak 4,153 world-frames/s at 32,768.
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 [kamino]
 status = "works"
 sim = { fps = 60, substeps = 24 }

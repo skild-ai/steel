@@ -28,7 +28,8 @@
 # the spring link's spring, a penalty mimic and the driver PD as explicit joint forces (control.joint_f).
 #
 # check (360 frames, the whole script) scores the run from body poses, as the study did, against reference.json, a
-# float64 reference from an independent integrator: pad penetration, loop-closure gap, pad pitch and ball-in-palm in
+# float64 reference from an independent integrator (a frozen study output: make_reference.py needs the study's
+# float64 series, which is not shipped): pad penetration, loop-closure gap, pad pitch and ball-in-palm in
 # the grasp / lifted / after-shake windows, settle time, mimic, base tilt, ball held, finite, no overflow (tier H of
 # the study), on world 0, nine worlds spread over the rest and the last, plus an all-world pass.
 #
@@ -54,7 +55,7 @@ from common.steel_scenes import camera_from_eye
 HERE = os.path.dirname(os.path.abspath(__file__))
 MJCF = os.path.join(HERE, "2f85.xml")
 
-# scene (study rq_probe / rt2_prof defaults)
+# scene (the tuning study's defaults)
 HOVER_Z = 0.30  # [m] base height, fingers down
 BALL_RADIUS = 0.033  # [m]
 BALL_DENSITY = 1000.0  # [kg/m^3] (0.1505 kg)
@@ -66,7 +67,7 @@ CLOSE_RATE = 1.403509  # [rad/s]
 FOLLOWER_DAMPING = 0.01  # [N m s/rad]
 HOLD_DAMPING = 3.0  # [1/s] -c m v_com on every body until the transport
 
-# script (study rq_script.py): close from T_CLOSE, transport from T_TR (lift, then shake along world x)
+# script (the study's): close from T_CLOSE, transport from T_TR (lift, then shake along world x)
 FPS = 60
 FRAMES = 360
 T_CLOSE = wp.constant(1.0)
@@ -82,7 +83,7 @@ SHAKE_A = wp.constant(0.015)  # [m]
 GRAV = 9.81
 WINDOWS = {"grasp": (1.6, 2.0), "lifted": (2.9, 3.2), "after_shake": (5.5, 6.0)}
 
-# tier H of the study (data/tiers.json); slip is proposed there (reported, not gated)
+# tier H of the study; slip is proposed there (reported, not gated)
 TIERS_H = {
     "pad_pen_mean_mm": 0.1, "pad_pen_p99_mm": 0.35, "pad_pen_peak_mm": 0.5,
     "gap_mean_mm": 0.05, "gap_peak_mm": 0.15,
@@ -601,7 +602,7 @@ def geometry(model, info):
             "pad_bodies": info["pad_bodies"], "driver_bodies": info["driver_bodies"]}  # fmt: skip
 
 
-# ----------------------------------------------------------------------------- pose-based metrics (study rq_score.py)
+# ----------------------------------------------------------------------------- pose-based metrics (as the study scored)
 def qconj(q):
     return np.concatenate([-q[..., :3], q[..., 3:4]], axis=-1)
 

@@ -1,5 +1,5 @@
 example = "loop_strandbeest_terrain"
-source = "Strandbeest impact study mjb_sw_ (scripts/sw_scene.py, sw_probe.py) on skild-ai/newton main; the shelf's own scene"
+source = "Strandbeest bombard scene of the Jansen-walkers-under-impacts study and its re-tunes on skild-ai/newton main; the shelf's own scene"
 default = "steel"
 
 [check]
@@ -17,7 +17,7 @@ status = "untested"
 [vbd]
 status = "untested"
 
-# The Strandbeest re-tune (mjt_, tree main a43b52fbf, beest_scaling/strandbeest/mjt/RESULT.json "new"). The bombard
+# The MJWarp re-tune of the Strandbeest row (skild-ai/newton main a43b52fbf). The bombard
 # study's pick with 9 substeps instead of 10, and the Euler damping, frictionloss, sensor, spring and damper terms
 # switched off (none of them is in the scene). "euler" with speculative Newton contacts (use_speculative_contacts,
 # the pipeline's speculative_contact_gap_max = 0): implicitfast with speculative contacts tears the loops, and
@@ -46,7 +46,7 @@ status = "untested"
 [feather_pgs]
 status = "untested"
 
-# Steel re-tune round 2 (rt2m_, tree main a43b52fbf, retune2/machines/RESULT_sw.json, config fg1): the study's preset
+# Steel re-tune, round 2 (skild-ai/newton main a43b52fbf): the study's preset
 # with contact_friction_gap_max = 1 mm (friction rows only for contacts within 1 mm; the speculative ones keep their
 # normal row). The 24 closures are solved directly with the contacts: one sparse factor of K per world
 # (closure_direct_factor), the dense register kernel for the 55-DOF tree (closure_direct_dense_max_dofs = 80: 2.1x at
@@ -66,15 +66,15 @@ sim = { fps = 60, substeps = 9 }
 collision = { broad_phase = "sap", rigid_contact_max_per_world = 48, shape_pairs_max_per_world = 96 }
 model = { rigid_body_max_depenetration_velocity = 1.0, rigid_body_angular_damping = 0.0, rigid_body_linear_damping = 0.0 }
 solver = { iterations = 1, update_mass_matrix_interval = 1, articulation_constraint_max = 384, baumgarte = 1.0, drive_stiffness_theta = 1.0, friction_anchor_beta = 0.0, parallel_tree = true, contact_friction_gap_max = 0.001, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", closure_direct_contact_sweeps = 8, closure_direct_contact_refinements = 0, closure_direct_eps = 1e-5, closure_direct_dense_max_dofs = 80, mass_solve = "articulated_body" } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
-# The study's Kamino pick (mjb_sw_, tree main ef410d6e9, data/presets.json; flagged): PADMM with the contact
+# The study's Kamino pick (skild-ai/newton main ef410d6e9; flagged): PADMM with the contact
 # stabilization gamma = 1 and Baumgarte alpha = 1, 10 substeps, rotation_correction "continuous" (the crank turns
 # past 2 pi). The SCC settings that win the other looped rows go non-finite here once the crank's torque limit is on.
 # Budgets: 128 contacts and 256 broad-phase pairs per world.
 # Flagged: misses the closure-gap tier at 4, 64, 160, 256 and 1,024 worlds (0.10-1.6 mm; holds at 1 and 16).
 # 244.7 / 2,270 ms per frame at 1 / 1,024 worlds, peak 451 world-frames/s at 1,024; 16,384 worlds run out of GPU
 # memory (the dense Delassus matrix).
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 [kamino]
 status = "unstable"
 note = "closure gap 0.06-0.17 mm against 0.1 mm at 160 worlds, run to run (three runs at the pin: 0.172, 0.064, 0.085 mm)"

@@ -12,7 +12,8 @@
 #
 # Scene, metrics and tiers come from the LeRobot terrain study; see README.md. In test mode the example records
 # 9 sampled worlds and checks the tier-H limits: closure gap, sole penetration, falls, and pelvis / joint tracking
-# against reference.npz (a stiff Steel reference run, 1 ms steps, 128 iterations).
+# against reference.npz: a Steel self-reference (a stiff Steel run, 1 ms steps, 128 iterations), a frozen study
+# output that this repo cannot regenerate.
 #
 # Command: python -m shelf run loop_lerobot_legs --world-count 64 --scene squat
 #
@@ -56,7 +57,7 @@ SCENES = {
     "squat": dict(seconds=7.8, squat=True, push=None),
     "push": dict(seconds=3.0, squat=False, push=(1.0, 0.1, 30.0)),
 }
-# Sole boxes at q = 0 with the torso origin at (0, 0, 0.77): centre [m] and half extents [m] (the study's model_info.json)
+# Sole boxes at q = 0 with the torso origin at (0, 0, 0.77): centre [m] and half extents [m] (the study's model data)
 SOLES = {
     "R": dict(body="foot_subassembly", center=(0.013368234427095553, -0.10481127763225781, 0.054999941953153456),
               half=(0.07482185332764771, 0.03010586975167421, 0.005)),
@@ -65,7 +66,7 @@ SOLES = {
 }  # fmt: skip
 DROP_CLEARANCE = 0.003  # lowest sole point above the terrain at t = 0 [m]
 
-# Tier H of the row (data/tiers.json of the study, fixed 2026-12-09): a scene passes when every limit holds.
+# Tier H of the row (the study's, fixed 2026-12-09): a scene passes when every limit holds.
 TIER_H = {
     "closure_peak_mm": 0.1,
     "pen_peak_mm": 1.0,
@@ -79,7 +80,7 @@ FALL_DROP_M = 0.25
 
 
 # ------------------------------------------------------------------------------------------------ terrain
-# Seeded rough-terrain patches (the study's lrt_terrain.py): uniform noise of half range 0.5 / 1.0 / 1.5 cm on a 0.2 m
+# Seeded rough-terrain patches (the study's generator): uniform noise of half range 0.5 / 1.0 / 1.5 cm on a 0.2 m
 # lattice, bilinearly interpolated onto a 2.5 cm grid, a slope of up to 0.05 rad in a random direction and, on one
 # patch in three, a 1-2 cm step edge within 12 cm of the robot. 1.6 m x 1.6 m, 65 x 65 samples, robot at the centre.
 HX = HY = 0.8
@@ -570,7 +571,7 @@ class Example:
 
             self.solver.notify_model_changed = notify_and_reapply
 
-        # CollisionPipeline budgets (the study's lr_run2.py): max_triangle_pairs = max(1_000_000, T * W) with
+        # CollisionPipeline budgets (as the study set them): max_triangle_pairs = max(1_000_000, T * W) with
         # T = max_triangle_pairs_per_world (Newton's default per-pair budget overflows the contact reducer above
         # ~2,048 worlds); rigid_contact_max = C * W, or the MuJoCo solver's own contact count (nconmax per world).
         tri = int(self.preset.collision.need("max_triangle_pairs_per_world"))

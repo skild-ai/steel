@@ -1,5 +1,5 @@
 example = "loop_limx_luna"
-source = "legged_scaling/limx_luna_loops (study mlg_lu_, Steel re-run mrg_): lu_sim.py, lu_run.py, luna_terrain.py, luna_stance.py"
+source = "LimX Luna looped legs on seeded terrain; presets from the Steel legged-terrain study at skild-ai/newton a43b52fbf"
 default = "steel"
 
 [check]
@@ -18,15 +18,16 @@ status = "untested"
 [vbd]
 status = "untested"
 
-# MuJoCo-Warp (SolverMuJoCo, Newton contacts), study mlg_lu_ config m_s5cs_g1i8b32 (data/presets.json, trees
-# ef410d6e9 / + PR #114 setup-only from 131,072 worlds; re-timed on a43b52fb by mjt_: 2.46 / 8.02 / 58.8 ms, H held).
+# MuJoCo-Warp (SolverMuJoCo, Newton contacts), from the legged-terrain study (skild-ai/newton ef410d6e9, plus the
+# setup-only skild-ai/newton#114 from 131,072 worlds; re-timed on a43b52fb by the MJWarp re-tune: 2.46 / 8.02 /
+# 58.8 ms, H held).
 # 5 substeps (4 ms), collide every substep, gap 1 mm, pyramidal cone, discrete (Euler) integrator; contact and loop
 # (connect) solref 1 ms with refsafe on, solimp 0.995 (contacts) / 0.9999 (loops); 8 solver and 8 line-search
 # iterations; nconmax 32 / njmax 128 and 32 Newton contacts per world.
 # Tier H at every ladder point 1-262,144 worlds: 2.462 / 8.009 / 58.66 ms per frame at 1 / 1,024 / 16,384 worlds,
 # peak 279.3k world-frames/s at 16,384; GPU OOM at 327,680.
 # Flag: the iteration / line-search caps (8 / 8) are hit in ~90 % of worlds (ITERATIONS | LS_ITERATIONS overflow
-# bits; their warnings are muted in code), H still holds; the uncapped m_s5cs_g1b48 (48 contacts, njmax 160) is
+# bits; their warnings are muted in code), H still holds; the uncapped variant (48 contacts, njmax 160) is
 # within 2 % and also holds H to 262,144.
 [mujoco]
 status = "works"
@@ -48,9 +49,9 @@ status = "untested"
 [feather_pgs]
 status = "untested"
 
-# Steel, study mrg_ config mr_rf0 (data_mrg/presets.json; merge 238434e2 / main f7ba37a7, the pin's parent): the
-# mlg_lu_ pick s_y2cs_b48g05 with the direct closure solve's contact refinement off (#135 made it 1 by default:
-# 12-16 % slower here, no tier gain).
+# Steel, from the Steel re-run of the legged-terrain study (merge 238434e2 / main f7ba37a7, the pin's parent): the
+# study's Steel pick with the direct closure solve's contact refinement off (skild-ai/newton#135 made it 1 by
+# default: 12-16 % slower here, no tier gain).
 # 2 substeps (10 ms), collide every substep, gap 0.5 mm, 1 iteration, Baumgarte 1.0, drive_stiffness_theta 0
 # (explicit drives), parallel_tree, 128 rows per articulation; kernel overrides: the six BALL loops solved by a
 # sparse direct factor with the contacts eliminated against it (8 sweeps, dense blocks up to 64 DOFs, row
@@ -68,8 +69,8 @@ solver = { iterations = 1, parallel_tree = true, drive_stiffness_theta = 0.0, ba
 model = { rigid_gap = 0.0005 }
 checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
-# Kamino, Kamino re-tune kmt_lg_lu_ config k_s3a24sw1_gm5 (kmt/RESULT.json, tree a43b52fbf = the shelf pin),
-# replacing the page's k_s4a12_c48g1 (study mlg_lu_): SCC with sparse dynamics, 3 substeps (6.7 ms; was 4), collide
+# Kamino, from the Kamino re-tune of the legged-terrain study (skild-ai/newton a43b52fbf = the shelf pin),
+# replacing the study's earlier Kamino pick: SCC with sparse dynamics, 3 substeps (6.7 ms; was 4), collide
 # every substep (Newton contacts, Kamino's own detector off), gap 1 mm, 24 alternating iterations of 1 PGS sweep (was
 # 12 x 2), Baumgarte alpha 0.2 and contact gamma 0.5 (was 0.2: at 3 substeps the 20 mm drop landing penetrated
 # 1.0-1.2 mm; gamma 0.8-1.0 loses the squat pelvis tracking), 48 contacts per world.

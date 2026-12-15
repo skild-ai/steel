@@ -9,7 +9,8 @@
 # --env air lets it swing free. No loops: the work is the articulated-body mass solve of a long tree.
 #
 # The scene comes from common/largeart_scenes.py (the large-articulation scaling study's cable187).
-# check scores the study's tier H: penetration and the trajectory against reference_<env>.npz.
+# check scores the study's tier H: penetration and the trajectory against reference_<env>.npz, float64 MuJoCo C
+# rollouts that make_reference.py next to this file regenerates.
 #
 # Command: python -m shelf run articulation_cable187 [--env air --solver steel_air]
 #

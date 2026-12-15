@@ -21,8 +21,8 @@ status = "untested"
 
 [mujoco]
 status = "works"
-# MJWarp re-tune (study mjt_, 2026-12-15, skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000 Blackwell; config
-# eu_s7_x_i8_gap01_rs). Newton's collision pipeline makes the contacts (use_mujoco_contacts = false) and MJWarp
+# MJWarp re-tune of the grippers scaling study (2026-12-15, skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000
+# Blackwell). Newton's collision pipeline makes the contacts (use_mujoco_contacts = false) and MJWarp
 # solves them with explicit Euler, whose implicit joint damping holds the 0.8 N m/rad chains; 7 substeps is the
 # floor: at 6 (or with the discrete integrator, or without eulerdamp) the penetration peak passes 0.5 mm. Newton's
 # method converges in about one iteration here, so 8 iterations and 4 line-search steps cost nothing extra.
@@ -50,7 +50,8 @@ status = "untested"
 
 [steel]
 status = "works"
-# Steel tuning study (sfq_, 2026-12-15, skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000 Blackwell; config g5).
+# Steel tuning study of the IIT SoftFoot row (2026-12-15, skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000
+# Blackwell).
 # One iteration of the direct loop-closure solve: the 5 BALL closures (15 rows) and the 45 rolling-joint couplings
 # are factored (closure_direct_factor sparse, closure_direct_mimic factor) and the contacts swept 8 times against
 # that factor (closure_direct_contacts sweep, no refinements), on the articulated-body mass solve; nesterov_momentum
@@ -72,7 +73,7 @@ checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
 [kamino]
 status = "unsupported"
-reason = "SolverKamino ignores mimic joints and joint springs, so the 45 rolling-joint couplings and the 0.8 N m/rad chain springs would be lost"
+reason = "SolverKamino ignores mimic joints and joint springs, so the 45 rolling-joint couplings and the 0.8 N m/rad chain springs would be lost; a penalty model of the 45 couplings through control.joint_f (as loop_robotiq_curl does for its few) would be a different scene"
 
 [implicit_mpm]
 status = "untested"

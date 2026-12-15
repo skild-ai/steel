@@ -25,6 +25,8 @@
 # velocity error while airborne after the first bounce (frames 22-23) <= 0.05 m/s horizontally and vertically;
 # for the drop the COM error at 1 s <= 5 mm and the scissor angle within 1 degree, worst over the sampled worlds.
 # The drop runs at 200 fps, so it has its own preset tables (`<solver>_drop`, same settings as `<solver>`).
+# Both references are independent float64 solutions, not Steel runs; ground_truth.py next to this file is their
+# generator (reference_drop.npz regenerates with it; see its docstring for reference_throw.npz).
 #
 # Command: python -m shelf run loop_hoberman_throw --world-count 16
 #
@@ -68,7 +70,7 @@ SCENARIOS = {
     "drop": {"height": 0.3, "rotvec": None, "v0": (0.0, 0.0, 0.0), "w0": (0.0, 0.0, 0.0), "fps": 200, "duration": 1.2},
 }
 
-# tier H of the many-closure scaling study (p38_hoberman_throw data/tiers.json)
+# tier H of the many-closure scaling study's thrown-sphere row
 LIMITS = {"gap_mm": 0.1, "pen_mm": 1.0, "flight_vxy": 0.05, "flight_vz": 0.05, "com_err_1s_mm": 5.0, "phi_err_deg": 1.0}
 
 KIND_CONNECTOR, KIND_A, KIND_B = 0, 1, 2

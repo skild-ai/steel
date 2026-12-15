@@ -3,8 +3,8 @@
 
 """Terrain, initial pose and the float64 measurements of the loop_cassie example (no Warp, no Newton).
 
-Ported from the agility_cassie legged-terrain study (``ca_terrain.py``, ``ca_common.py``), unchanged in what they
-compute: the seeded rough-terrain patches, Newton's heightfield triangulation, the initial pelvis pose over a patch,
+Ported from the agility_cassie legged-terrain study's tooling (not included), unchanged in what it
+computes: the seeded rough-terrain patches, Newton's heightfield triangulation, the initial pelvis pose over a patch,
 and the measurement on recorded body poses that the study used for every solver (closure gap per loop from the
 MuJoCo ``<connect>`` anchors, foot-capsule penetration against the triangulation by exact point-triangle distances,
 pelvis pose, hinge angles from relative body rotations) and the tracking error against a reference.

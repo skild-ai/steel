@@ -11,8 +11,9 @@
 # drop (stand 3 s), squat (7.8 s scripted squat and sway), push (40 N sideways push for 0.1 s).
 #
 # World w stands on terrain variant floor(64 w / W); all worlds share the origin and each collides only
-# with its own patch. check compares the measured worlds with reference.npz, the study's stiff Steel
-# reference (1 ms, 128 iterations).
+# with its own patch. check compares the measured worlds with reference.npz, a Steel self-reference: the study's
+# stiff Steel run (serial PGS, 1 ms, 128 iterations), a frozen study output that this repo cannot regenerate
+# (squat_targets.npz and terrain_seeds.json are inputs, not references).
 #
 # Command: python -m shelf run loop_cassie --world-count 64 --scene push
 #
@@ -45,7 +46,7 @@ CLEARANCE = 0.0005  # initial clearance of the lowest foot-capsule point [m]
 # RKD * d(roll)/dt) (left +, right -); pitch = atan2(R02, R22), roll = atan2(R12, R22), rates = frame difference / 20 ms.
 BAL_KP, BAL_KD, BAL_RKP, BAL_RKD = -5.0, -0.5, 1.5, 0.3
 
-# Tier H of the study (data/tiers.json): closure and foot penetration in every scene; pelvis and joint tracking
+# Tier H of the study: closure and foot penetration in every scene; pelvis and joint tracking
 # against the stiff reference in drop and push (1.5 x the spread of three stiff references, max over 64 variants).
 CLOSURE_MM = 0.1
 PEN_PEAK_MM = 1.0

@@ -20,13 +20,17 @@
 # Every world runs at the same place (worlds never touch each other) with its own seeded jitter of the throws and the
 # wind (launch time, aim, speed, spin, gust times and strengths; world 0 runs the base schedule), so a batch of worlds
 # is an ensemble. All walker shapes collide with the terrain (a leg can catch a step edge); blocks hit everything.
-# This is the scene of the "Jansen walkers under impacts" Strandbeest study (job prefix mjb_sw_), ported unchanged.
+# This is the scene of the "Jansen walkers under impacts" Strandbeest study, ported unchanged.
 #
 # check runs 160 worlds for the 10 s and holds the study's tier H: in the sampled worlds (0, 9 spread, the last)
 # the worst closure gap below 0.1 mm, block-walker and block-terrain penetration p99 below 1 mm, foot-terrain
 # penetration p99 below 0.5 mm, settled-block speed p99 below 5 mm/s; over worlds 0-159 the mean walk within 5 % of
 # reference.json, tip-over and stalled-crank fractions within 0.2 of it, no block gaining more than 20 J in a frame;
 # every world finite, no contact buffer or MuJoCo capacity overflow.
+#
+# reference.json is a frozen study output that this repo cannot regenerate: the ensemble means of the study's stiff
+# solver runs (160 worlds each of Steel and MuJoCo-Warp at 96 and 128 substeps), so a Steel-and-MJWarp
+# self-reference rather than an independent one. schedule.json is an input (the throw schedule), not a reference.
 #
 # Command: python -m shelf run loop_strandbeest_terrain --world-count 16
 #

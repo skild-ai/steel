@@ -12,7 +12,8 @@ pad pitch 13.5 deg and the ball 4.0 mm toward the palm from its spawn point, thr
   collision meshes base_mount, base, driver, coupler, spring_link, follower, and the visual-only pad and silicone_pad).
   Upstream's `scene.xml`, `2f85.png`, `README.md` and `CHANGELOG.md` are not shipped.
 - The scene is the one of the tuning study behind the showcase row `robotiq_curl_tuned` (Steel, MJWarp and Kamino on
-  the same scene; studies mgr_, rt2g_rq_, mjt_). Its presets are the study's tuned settings.
+  the same scene; the grippers scaling study with its Steel and MJWarp re-tunes). Its presets are the study's tuned
+  settings.
 
 ## How the scene is built (adaptations, all in `example.py`)
 
@@ -42,7 +43,7 @@ pad pitch 13.5 deg and the ball 4.0 mm toward the palm from its spawn point, thr
 ## Check
 
 `python -m shelf check loop_robotiq_curl` runs the whole script (360 frames at 60 fps) and scores it from body poses,
-the study's way (`rq_score.py`), against `reference.json`: tier H of the study.
+the study's way, against `reference.json`: tier H of the study.
 
 | metric | limit |
 |---|---|
@@ -58,10 +59,11 @@ Scored on world 0, nine worlds spread over the rest and the last, plus an all-wo
 penetration peak, gap peak, tilt, mimic, and every world's end pitch and ball position against the reference's end
 state). Slip through the lift and shake is printed (proposed tier 0.1 mm) but not gated.
 
-`reference.json` is project-generated data (`make_reference.py` writes it from the study's float64 series
-`ref_series_s51200.npz`): an independent integrator of the 2F-85's planar linkage with the loops eliminated in
-closed form and compliant contacts in the rigid limit (k = 1e10 N/m, 51,200 steps per frame), with the real pad and
-palm friction. It keeps the window means and end state at full precision and the series at the example's 60 Hz.
+`reference.json` is project-generated data and a frozen external study output: `make_reference.py` writes it from
+the study's float64 series, which is not shipped, so it cannot be regenerated from this repo. It is an independent
+integrator of the 2F-85's planar linkage with the loops eliminated in closed form and compliant contacts in the rigid
+limit (k = 1e10 N/m, 51,200 steps per frame), with the real pad and palm friction. It keeps the window means and end
+state at full precision and the series at the example's 60 Hz.
 
 ## Known gaps
 

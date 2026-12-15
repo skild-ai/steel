@@ -60,8 +60,8 @@ solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = tr
 checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
 # ---------------------------------------------------------------------------------------------------------------
-# The terrain scenes (--scene drop|push|walk): the legs on seeded rough terrain, from the legged-scaling study (row
-# p34_dr_legs, CoreWeave ~/work/mlg/p34_dr_legs). Actuator for every solver: the clip's 12 driven hinges at ke 150,
+# The terrain scenes (--scene drop|push|walk): the legs on seeded rough terrain, from the Steel legged-scaling study
+# (its Disney Research legs row). Actuator for every solver: the clip's 12 driven hinges at ke 150,
 # kd 1, effort 100, plus a 0.011 kg m^2 servo armature on them; friction 0.55 and margin 1e-6 on every shape; collision
 # every substep. The check runs drop, push and walk back to back on 64 worlds (sampled worlds 0, 8, ..., 56, 63 = the
 # reference's terrain variants) and holds the row's tier H: closure gap 0.1 mm, sole penetration 1 mm peak / 0.5 mm
@@ -71,14 +71,15 @@ checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 # Tier-H results below: study ladders 1 to 36,864 worlds (3 rounds per point; RTX PRO 6000, warp 1.20.0); every solver
 # stops at 65,536 worlds on the same model-build size limit (heightfield elevations), not on memory.
 
-# Steel m4_g2 (study mrg_, Steel re-run on merge 238434e2 = newton main 95de5367f + #136-#139, all in this pin;
-# data_mrg/presets.json). The loop closures go through a sparse direct factor (closure_direct_factor "sparse"), with
-# the contact rows eliminated against it (closure_direct_contacts "elim", 8 contact sweeps, eps 1e-4) and an
-# articulated-body mass solve; one PGS iteration, parallel_tree, baumgarte 1, drive_stiffness_theta 0 (theta 1 falls
-# 4-6 % of walks against the references' 11 %), 4 substeps (5 ms), contact gap 2 mm. Holds tier H at every ladder
-# point in 30 of 30 runs; walking falls pooled 11.66 % against the reference's 11.32 % (limit +1 pt). Peak 174k
-# world-frames/s at 32,768 worlds (4.05 / 12.80 / 118.1 ms per frame at 1 / 1,024 / 16,384); last fit 36,864.
-# Every 3-substep variant shows rare single-frame touchdown penetration spikes above 1 mm (3 of 30 runs).
+# Steel, from the Steel re-run of the legged-scaling study on merge 238434e2 = newton main 95de5367f +
+# skild-ai/newton#136-139, all in this pin. The loop closures go through a sparse direct factor
+# (closure_direct_factor "sparse"), with the contact rows eliminated against it (closure_direct_contacts "elim",
+# 8 contact sweeps, eps 1e-4) and an articulated-body mass solve; one PGS iteration, parallel_tree, baumgarte 1,
+# drive_stiffness_theta 0 (theta 1 falls 4-6 % of walks against the references' 11 %), 4 substeps (5 ms), contact gap 2
+# mm. Holds tier H at every ladder point in 30 of 30 runs; walking falls pooled 11.66 % against the reference's 11.32 %
+# (limit +1 pt). Peak 174k world-frames/s at 32,768 worlds (4.05 / 12.80 / 118.1 ms per frame at 1 / 1,024 / 16,384);
+# last fit 36,864. Every 3-substep variant shows rare single-frame touchdown penetration spikes above 1 mm (3 of 30
+# runs).
 [steel_terrain]
 kind = "steel"
 check = { args = ["--scene", "drop,push,walk", "--world-count", "64", "--num-frames", "1420"] }
@@ -90,8 +91,8 @@ solver = { iterations = 1, parallel_tree = true, baumgarte = 1.0, drive_stiffnes
 status = "works"
 checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
-# MuJoCo-Warp mj_disc_pyr_s7_g1_d3 (study mjt_, MJWarp re-tune on newton main a43b52fbf = this pin, mujoco-warp
-# 4.1.0; mjt/RESULT.json "new"). Each REVOLUTE loop joint is two CONNECT equalities 5 cm either side along the hinge
+# MuJoCo-Warp, from the MJWarp re-tune of the legged-scaling study (newton main a43b52fbf = this pin, mujoco-warp
+# 4.1.0). Each REVOLUTE loop joint is two CONNECT equalities 5 cm either side along the hinge
 # (Newton's converter). Discrete integrator (holds the loops far better than implicitfast: closure 0.04-0.06 mm vs
 # 0.09-0.10), pyramidal cone, 7 substeps (2.86 ms), default iterations, contact gap 1 mm. Contact solref is DIRECT:
 # negative values are stiffness and damping, [-1.111e5, -667] (time constant 3 ms, below the 2 dt refsafe clamp a
@@ -110,7 +111,7 @@ solver = { use_mujoco_contacts = false, integrator = "discrete", cone = "pyramid
 status = "works"
 checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
-# Kamino k_scc_a1_s6 (study mlg_, newton main ef410d6e9; data/presets.json). Kamino's native maximal-coordinate scene
+# Kamino, from the legged-scaling study (newton main ef410d6e9). Kamino's native maximal-coordinate scene
 # (36 hinges as constraints, no articulation) with the example's sparse-DVI solver settings ("scc", the original's
 # --dynamics-solver dvi) except constraints.alpha 1.0 (0.1 in the example), 6 substeps (3.33 ms), Newton pipeline
 # contacts (use_collision_detector off), contact gap 10 mm. FLAG: misses tier H in 1 of 30 final runs: push pelvis

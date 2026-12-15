@@ -3,9 +3,10 @@
 
 """DR Legs on seeded rough terrain: terrain patches, start pose, scripted targets and pushes, and the scene metrics.
 
-The terrain scenes of ``loop_dr_legs`` (``--scene drop,push,walk``), ported from the legged-scaling study harness
-(``dl_terrain.py``, ``dl_model.py``, ``dlc.py``, ``dlrun.py``; row p34_dr_legs). See README.md for the scene and the
-tiers this module measures.
+The terrain scenes of ``loop_dr_legs`` (``--scene drop,push,walk``), ported from the Steel legged-scaling study's
+DR Legs row (the study's tooling is not included). See README.md for the scene and the tiers this module measures.
+``reference_terrain.npz`` is a Steel self-reference (serial PGS, 128 iterations, 1 ms) and a frozen study output that
+this repo cannot regenerate; ``terrain_seeds.json`` is an input, not a reference.
 """
 
 from __future__ import annotations
@@ -43,7 +44,7 @@ FEET = {"L": "foot_l", "R": "foot_r"}
 PELVIS = "pelvis"
 SAMPLE_FRACS = [i / 8 for i in range(8)]  # sampled worlds: 0, W/8, ..., 7W/8 and the last
 
-# tier H of the row (legged-scaling study, data/tiers.json, fixed before any tuning run)
+# tier H of the row (legged-scaling study, fixed before any tuning run)
 TIERS = {
     "closure_peak_mm": 0.1,
     "pen_peak_mm": 1.0,

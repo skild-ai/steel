@@ -17,8 +17,9 @@
 #   links do not. Every block is a free body (mass m, with its inertia), the same for every solver.
 #
 # Every world runs at the same place with its own seeded jitter of the throws and the wind (world 0 runs the base
-# schedule). This is the scene of the "Jansen walkers under impacts" heavy-block study (job prefix mjb_sh_), ported
-# unchanged.
+# schedule). This is the scene of the "Jansen walkers under impacts" heavy-block study, ported unchanged.
+# schedule_light.json and schedule_dense.json are inputs (the throw schedules), not references: there is no reference
+# trajectory, and test_final gates physical invariants only.
 #
 # check runs 16 worlds of the light variant for the 30 s and holds the study's tier H in every world: worst closure
 # gap below 0.1 mm, block-walker and block-ground penetration p99 below 1 mm, settled-block speed p99 below 5 mm/s,

@@ -19,8 +19,8 @@
 # Geometry from the loop gallery's suspension card, built with common/machines_mechlib.py; scene, drives and
 # metrics from the driven-machines study (scene `suspension`). Every body carries the mass, centre of mass and
 # inertia of its gallery shapes; the gallery shapes are drawn but do not collide. check compares the 4 s drive with
-# a float64 MuJoCo C reference (reference.npz, made by reference.py): closure gap, wheel centres, camber, toe and
-# tyre penetration.
+# a float64 MuJoCo C reference (reference.npz; reference.py next to this file regenerates it): closure gap, wheel
+# centres, camber, toe and tyre penetration.
 #
 # Command: python -m shelf run loop_suspension --world-count 16
 #
@@ -40,7 +40,7 @@ from common.machines_mechlib import Mech, X, Y, Z
 
 HERE = Path(__file__).resolve().parent
 
-# drive schedule and loads (the study's su_scene.py)
+# drive schedule and loads (the study's)
 FPS = 120  # [frame/s] the reference's frame rate
 DURATION = 4.0  # [s] one drive over the bump strip; the scene starts again after it
 SPEED = 1.5  # [m/s] chassis cruise speed
@@ -65,7 +65,7 @@ BUMPS = [
     (4.40, 0.015, 0.15, 0.45, 1.20),  # left, short
     (4.65, 0.015, 0.15, -1.20, -0.45),  # right, short (staggered)
 ]
-# tier H of the study (data/tiers.json; camber, toe and penetration limits are proposed values)
+# tier H of the study (camber, toe and penetration limits are proposed values)
 LIMITS = {"gap_mm": 0.1, "wheel_mm": 1.0, "camber_deg": 0.05, "toe_deg": 0.05, "pen_p99_mm": 1.0}
 # MuJoCo Warp overflow bits that only report an iteration cap (ITERATIONS, LS_ITERATIONS), not a lost constraint
 _MJW_ITER_BITS = (1 << 9) | (1 << 10)

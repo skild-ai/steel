@@ -10,8 +10,10 @@
 # push (3.5 s, two 120 N shoves on the torso). World w stands on terrain variant floor(64 w / W); every world sits at
 # the origin and collides only with its own patch.
 #
-# The scene is the Steel legged-terrain study's (row unitree_h2_loops); check scores the study's tier H on the
-# sampled worlds against reference.npz, the study's stiff Steel reference (README.md).
+# The scene is the Steel legged-terrain study's (its Unitree H2 row); check scores the study's tier H on the
+# sampled worlds against reference.npz, the study's stiff Steel reference (serial PGS, 128 iterations, 1 ms): a Steel
+# self-reference and a frozen study output that this repo cannot regenerate (README.md). squat_targets.npz,
+# h2_setup.json and terrain_seeds.json are inputs, not references.
 #
 # Command: python -m shelf run loop_unitree_h2 --world-count 64 --scene squat
 #
@@ -36,7 +38,7 @@ SCENES = {
     "squat": {"seconds": 7.8, "squat": True, "push": []},
     "push": {"seconds": 3.5, "squat": False, "push": [(1.0, 0.1, (0.0, 120.0, 0.0)), (2.0, 0.1, (120.0, 0.0, 0.0))]},
 }
-# Tier H of the study (data/tiers.json, fixed before any tuning run): closure gap and sole penetration from the plan,
+# Tier H of the study (fixed before any tuning run): closure gap and sole penetration from the plan,
 # tracking = max(floor, 1.5 x the largest disagreement among its three references)
 LIMIT_CLOSURE_PEAK_MM = 0.1
 LIMIT_PEN_PEAK_MM = 1.0

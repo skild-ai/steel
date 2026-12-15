@@ -26,10 +26,10 @@ status = "untested"
 # contact rows also converge in 2 Newton iterations (1 iteration fails, 0.103 mm). Softer still walks further from the
 # 6.27 m reference (0.9: 6.43 m); 0.95 walks 6.31 m. CG and the elliptic cone fail; nconmax 8 drops foot contacts.
 # warn_overflow = 0 stops a device print each time the line search hits its cap.
-# Tuned 2026-12-08 (docs040 tuning study, 3 processes per count, gate over every world); re-timed 2026-12-15 on newton
-# f7ba37a7f (RTX PRO 6000 Blackwell, warp 1.20), all gates pass: 1.06 / 1.77 / 13.97 / 56.29 ms per frame at 1 /
-# 1,024 / 16,384 / 65,536 worlds; worst closure gap 0.074 / 0.078 / 0.081 / 0.083 mm; foot penetration p99 1.6-1.7
-# mm, peak 3.6-5.5 mm; mean walk 6.31-6.32 m; 19.4 GB at 65,536 worlds.
+# Tuned 2026-12-08 (the Steel 0.4.0 docs tuning study, 3 processes per count, gate over every world); re-timed
+# 2026-12-15 on newton f7ba37a7f (RTX PRO 6000 Blackwell, warp 1.20), all gates pass: 1.06 / 1.77 / 13.97 / 56.29 ms per
+# frame at 1 / 1,024 / 16,384 / 65,536 worlds; worst closure gap 0.074 / 0.078 / 0.081 / 0.083 mm; foot penetration p99
+# 1.6-1.7 mm, peak 3.6-5.5 mm; mean walk 6.31-6.32 m; 19.4 GB at 65,536 worlds.
 [mujoco]
 status = "works"
 sim = { fps = 60, substeps = 3 }
@@ -64,15 +64,16 @@ status = "untested"
 #   friction_anchor_beta = 0 is point friction at the feet (default anchors: +7% at 1 world, +15% at 1,024).
 # - rigid_body_angular_damping = 0 removes Steel's default 0.05 1/s damping of the free frame.
 # - articulation_constraint_max = 120 closure rows + 64.
-# Tuned 2026-12-08 (docs040 tuning study, 3 processes per count, gate over every world); re-timed 2026-12-15 on newton
-# f7ba37a7f (RTX PRO 6000 Blackwell, warp 1.20), all gates pass: 1.46 / 2.00 / 10.67 / 42.04 ms per frame at 1 /
-# 1,024 / 16,384 / 65,536 worlds; worst closure gap 0.056 / 0.064 / 0.064 / 0.068 mm; foot penetration p99 0.45-0.48
-# mm, peak 2.4-3.7 mm; mean walk 6.33-6.38 m; 1.7 / 1.9 / 5.4 / 16.6 GB.
+# Tuned 2026-12-08 (the Steel 0.4.0 docs tuning study, 3 processes per count, gate over every world); re-timed
+# 2026-12-15 on newton f7ba37a7f (RTX PRO 6000 Blackwell, warp 1.20), all gates pass: 1.46 / 2.00 / 10.67 / 42.04 ms per
+# frame at 1 / 1,024 / 16,384 / 65,536 worlds; worst closure gap 0.056 / 0.064 / 0.064 / 0.068 mm; foot penetration p99
+# 0.45-0.48 mm, peak 2.4-3.7 mm; mean walk 6.33-6.38 m; 1.7 / 1.9 / 5.4 / 16.6 GB.
 [steel]
 status = "works"
 sim = { fps = 60, substeps = 3 }
 model = { rigid_body_angular_damping = 0.0 }
 solver = { iterations = 1, baumgarte = 1.6, parallel_tree = true, friction_anchor_beta = 0.0, articulation_constraint_max = 184, update_mass_matrix_interval = 6, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_contacts = "elim", closure_direct_eps = 1e-5, closure_direct_dense_max_dofs = 64, closure_direct_contact_sweeps = 2, closure_direct_contact_refinements = 0, closure_dd_threads = 32, mass_solve = "articulated_body" } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # LOX, Kamino's primal backend: each substep factors the bodies' 300 x 300 system once and splits it against
 # augmented-Lagrangian rows for every joint (the 24 closures included) and the contacts, so a few fixed iterations
@@ -85,10 +86,9 @@ solver = { iterations = 1, baumgarte = 1.6, parallel_tree = true, friction_ancho
 # iterations at 1,024 worlds; SCC explodes or opens the loops.
 # 16 contacts per world (rigid_contact_max_per_world): Newton's estimate (180 per world) runs 65,536 worlds out of
 # memory; the eight feet need far fewer, and the gate is unchanged with it.
-# Tuned 2026-12-08 (docs040 tuning study, ~600 jobs); re-timed 2026-12-15 on newton f7ba37a7f (RTX PRO 6000 Blackwell,
-# warp 1.20), all gates pass: 1.96 / 7.61 / 101.0 / 389.6 ms per frame at 1 / 1,024 / 16,384 / 65,536 worlds; worst
-# closure gap 0.078 / 0.082 / 0.083 / 0.083 mm; foot penetration p99 3.8 mm, peak 3.9-4.0 mm; walk 6.38 m.
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
+# Tuned 2026-12-08 (the Steel 0.4.0 docs tuning study, ~600 jobs); re-timed 2026-12-15 on newton f7ba37a7f (RTX PRO 6000
+# Blackwell, warp 1.20), all gates pass: 1.96 / 7.61 / 101.0 / 389.6 ms per frame at 1 / 1,024 / 16,384 / 65,536 worlds;
+# worst closure gap 0.078 / 0.082 / 0.083 / 0.083 mm; foot penetration p99 3.8 mm, peak 3.9-4.0 mm; walk 6.38 m.
 [kamino]
 status = "works"
 sim = { fps = 60, substeps = 2 }

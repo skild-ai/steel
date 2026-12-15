@@ -346,7 +346,7 @@ class Example:
 
     # ------------------------------------------------------------------------------------------ terrain scenes
     def _init_terrain(self, viewer, args):
-        """The legs on seeded rough terrain (legged-scaling study row p34_dr_legs; dr_legs_terrain.py, README.md).
+        """The legs on seeded rough terrain (the legged-scaling study's DR Legs row; dr_legs_terrain.py, README.md).
 
         Steel and MuJoCo-Warp take the articulated stage (FREE pelvis, 30 tree hinges, 6 REVOLUTE loop closures),
         Kamino its native maximal-coordinate scene, from the same USD. Actuator for every solver: the clip's 12 driven
@@ -480,7 +480,7 @@ class Example:
         self.capture()
 
     def _build_terrain_solver(self):
-        """The terrain scenes' solver and collision pipeline (study harness dlrun.py / dlc.py make_solver)."""
+        """The terrain scenes' solver and collision pipeline, as the study's tooling (not included) built them."""
         W = self.world_count
         if self.kamino:
             self.config = self.preset.make_config(self.model)
@@ -491,7 +491,7 @@ class Example:
         if self.mujoco:
             self._apply_mujoco_model_edits()
         # contact budget: model.rigid_contact_max = per world x W (MuJoCo: the solver's contact capacity, derived from
-        # it); triangle pairs: max(100_000, per world x W), the study's formula (dlrun.py)
+        # it); triangle pairs: max(100_000, per world x W), the study's formula
         kwargs = {"max_triangle_pairs": max(100_000, int(self.preset.collision.need("max_triangle_pairs_per_world")) * W)}
         if self.mujoco:
             kwargs["rigid_contact_max"] = self.solver.get_max_contact_count()
@@ -587,7 +587,7 @@ class Example:
         self.results[self.scene] = res
 
     def _test_final_terrain(self):
-        """Tier H of the study row on the sampled worlds (0, W/8, ..., 7W/8, last), as dl_collect.py scores a run."""
+        """Tier H of the study row on the sampled worlds (0, W/8, ..., 7W/8, last), as the study scored a run."""
         import json  # noqa: PLC0415
 
         T = self.T

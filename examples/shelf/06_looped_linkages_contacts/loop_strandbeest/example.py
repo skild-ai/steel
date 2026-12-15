@@ -21,7 +21,9 @@
 # check runs one 10 s walk and bounds the worst closure gap (0.1 mm), the crank's lag behind its target (0.1 rad:
 # a jammed loop cannot follow the drive), the mean distance walked (within 5% of 6.27 m), the foot penetration and
 # that the state stays finite; it prints the gap, penetration (mean / p99 / peak over feet within 0.5 mm of the
-# ground) and walk of every world.
+# ground) and walk of every world. There is no reference file: the check gates physical invariants (closed loops,
+# a crank that follows its drive, bounded foot penetration, finite state) plus the walked distance against the
+# study's 6.27 m.
 #
 # Command: python -m shelf run loop_strandbeest --world-count 16
 #

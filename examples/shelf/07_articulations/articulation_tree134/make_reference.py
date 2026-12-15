@@ -4,8 +4,9 @@
 """Write reference_ground.npz and reference_air.npz next to this file: the scene's first 0.25 s as a float64
 MuJoCo C rollout (128 substeps per 1/240 s frame, stiff converged contact), body origins [m] per frame.
 
-These are the large-articulation scaling study's references (its f6_ref_mjc.py), cut to the trajectory horizon
-example.py scores. Run from examples/: python shelf/07_articulations/articulation_tree134/make_reference.py
+These are the large-articulation scaling study's references (made by the study's tooling, not included, with the
+same MuJoCo C settings), cut to the trajectory horizon example.py scores; this script regenerates them.
+Run from examples/: python shelf/07_articulations/articulation_tree134/make_reference.py
 """
 
 import json

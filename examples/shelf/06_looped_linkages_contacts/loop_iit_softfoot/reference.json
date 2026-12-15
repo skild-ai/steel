@@ -1,6 +1,6 @@
 {
  "description": "IIT SoftFoot rig: float64 MuJoCo reference (dt 13 us), phalanx angles in the 6 load holds",
- "source": "grippers scaling study, row iit_softfoot (mgr_), ref_s1280.npz; written by make_reference.py",
+ "source": "IIT SoftFoot row of the grippers scaling study: float64 series (not shipped) via make_reference.py",
  "fps": 60,
  "frames": 630,
  "holds": [

@@ -1,5 +1,5 @@
 example = "loop_unitree_h2"
-source = "Steel legged-terrain study, row unitree_h2_loops (scripts h2_common.py / h2_run.py); model unitree_ros@de7f712 H2_loop.xml"
+source = "Unitree H2 looped legs on seeded terrain; presets from the Steel legged-terrain study at skild-ai/newton a43b52fbf; model unitree_ros@de7f712 H2_loop.xml"
 default = "steel"
 
 [check]
@@ -26,11 +26,11 @@ status = "untested"
 # iterations 4 / ls_iterations 4 cut the solve loop (it exits only when the slowest world converges); every world
 # hits the iteration cap, so those warning bits are masked (the example re-applies the edits after a model change).
 # njmax 192 and 64 contact slots per world from the measured counts (nefc <= 75, <= ~17 contacts per world).
-# Study mjt_ (prefix mjt_ga_h2_), tree main_a43b52fb (= this pin), config m_ell_s16_gs3_c64_it4_ls4_e2_gap2 (mjt/RESULT.json
-# "new"): tier H at all 14 ladder points 1 ... 262,144 worlds (3 rounds each) and at 8 replicate counts; peak 124.6k
-# world-frames/s at 65,536 worlds (8.84 / 18.13 / 138.06 ms per frame at 1 / 1,024 / 16,384 worlds, RTX PRO 6000);
-# 393,216 worlds hit the scene's int32 size limit (81 x 81 heightfield copied per world) at model build.
-# Unsampled worlds that fall (information, not the tier): 0 up to 65,536 worlds, 1-3 from 98,304 up.
+# MuJoCo-Warp re-tune of the legged-terrain study, skild-ai/newton a43b52fbf (= this pin): tier H at all 14 ladder
+# points 1 ... 262,144 worlds (3 rounds each) and at 8 replicate counts; peak 124.6k world-frames/s at 65,536 worlds
+# (8.84 / 18.13 / 138.06 ms per frame at 1 / 1,024 / 16,384 worlds, RTX PRO 6000); 393,216 worlds hit the scene's int32
+# size limit (81 x 81 heightfield copied per world) at model build. Unsampled worlds that fall (information, not the
+# tier): 0 up to 65,536 worlds, 1-3 from 98,304 up.
 sim = { fps = 50, substeps = 16, collide_every = 2 }
 collision = { rigid_contact_max_per_world = 64, max_triangle_pairs_per_world = 512 }
 model = { rigid_gap = 0.002, geom_solref = [0.003, 1.0], geom_solimp = [0.995, 0.995, 0.001, 0.5, 2.0], eq_solref = [0.001, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], norefsafe = true }
@@ -54,8 +54,8 @@ status = "untested"
 # which also makes the runs deterministic). Articulated-body mass solve, parallel_tree, 1 iteration,
 # drive_stiffness_theta 0 (explicit drives; 1 failed the push), baumgarte 1. 2 substeps (10 ms), collide every
 # substep, contact gap 5 mm, 64 contact slots per world, max_triangle_pairs 511 x W.
-# Study mrg_ (prefix mrg_lga_h2_), tree main_f7ba37a7 (this pin = f7ba37a7 + one velocity-limit commit), config
-# m2_swpm_ws_r0_t511 (data_mrg/presets.json): tier H at every ladder point 1 ... 32,768 worlds (3 rounds each);
+# Steel re-run of the legged-terrain study, skild-ai/newton f7ba37a7 (this pin = f7ba37a7 + one velocity-limit
+# commit): tier H at every ladder point 1 ... 32,768 worlds (3 rounds each);
 # peak 516.6k world-frames/s at 32,768 worlds (2.33 / 5.54 / 33.08 ms per frame at 1 / 1,024 / 16,384 worlds).
 # 65,536 worlds is a hard limit: contact matching packs contact ids into 24 bits, so max_triangle_pairs cannot exceed
 # 2^24 - 1 (512 x 32,768 already fails; 255 x W drops contacts).
@@ -71,13 +71,12 @@ checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Ed
 
 [kamino]
 # SCC with sparse dynamics, Baumgarte alpha = gamma = 1 (the cap), 8 alternating iterations, 80 substeps (0.25 ms),
-# Newton's collision pipeline every substep, contact gap 2 mm, 48 contact slots per world.
-# Study mlg_ (prefix mlg_h2_), tree main_ef410d6e (ef410d6e9), config k_a1_s80 (data/presets.json; no Kamino re-tune
-# result for this row): the closest Kamino config to tier H. It holds the closure gap (0.08-0.09 mm) and the drop
-# tracking, but misses H: 8-10 % of the worlds fall in the squat (also at 120 substeps and with 4 sweeps) and the push
-# tracking is 44 mm against 21.6. Timing-only ladder 1 ... 32,768 worlds: peak 4.5k world-frames/s at 32,768
-# (75.1 / 330 / 3,689 ms per frame at 1 / 1,024 / 16,384 worlds); 65,536 worlds hit Kamino's int32 limit (sparse
-# SCC projection). The LeRobot preset (alpha 0.2, 4 substeps) collapses here.
+# Newton's collision pipeline every substep, contact gap 2 mm, 48 contact slots per world. Legged-terrain study,
+# skild-ai/newton ef410d6e9 (no Kamino re-tune result for this row): the closest Kamino config to tier H. It holds the
+# closure gap (0.08-0.09 mm) and the drop tracking, but misses H: 8-10 % of the worlds fall in the squat (also at 120
+# substeps and with 4 sweeps) and the push tracking is 44 mm against 21.6. Timing-only ladder 1 ... 32,768 worlds: peak
+# 4.5k world-frames/s at 32,768 (75.1 / 330 / 3,689 ms per frame at 1 / 1,024 / 16,384 worlds); 65,536 worlds hit
+# Kamino's int32 limit (sparse SCC projection). The LeRobot preset (alpha 0.2, 4 substeps) collapses here.
 sim = { fps = 50, substeps = 80 }
 collision = { rigid_contact_max_per_world = 48, max_triangle_pairs_per_world = 512 }
 model = { rigid_gap = 0.002 }

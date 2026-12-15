@@ -1,5 +1,5 @@
 example = "loop_hoberman_throw"
-source = "loop_hoberman_throw/example.py (P38 Hoberman sphere thrown / dropped on the ground)"
+source = "loop_hoberman_throw/example.py (the many-closure scaling study's Hoberman sphere thrown / dropped on the ground)"
 default = "steel"
 
 [check]
@@ -18,23 +18,24 @@ status = "untested"
 [vbd]
 status = "untested"
 
-# The tuned presets below come from the many-closure scaling study (many_closure_scaling/p38_hoberman_throw, job
-# prefix mcz_thr_, family-presets sub-family F4c), RTX PRO 6000 Blackwell, every world at the same pose, timed as the
+# The tuned presets below come from the many-closure scaling study's thrown-Hoberman-sphere row (skild-ai/newton
+# main ef410d6e9), RTX PRO 6000 Blackwell, every world at the same pose, timed as the
 # mean ms per frame over full-horizon CUDA-graph replays of the throw from its initial state (3 rounds). Tier H: throw
 # loop gap <= 0.1 mm, penetration <= 1 mm, first-bounce COM velocity error <= 0.05 m/s (horizontal and vertical);
 # drop loop gap, penetration, COM error at 1 s <= 5 mm and scissor angle within 1 deg; a preset holds H only if the
 # throw passes at every ladder point and the drop at 1 / 1,024 / 16,384 worlds with the same settings and substeps.
 [mujoco]
 status = "works"
-# mj_s20e16cA (mcz_thr_, skild-ai/newton main ef410d6e, mujoco-warp 4.1.0). Loop closures as CONNECT pairs (SolverMuJoCo
-# makes them from the REVOLUTE closures) at solref 16 ms / solimp 0.9999 on every equality; contacts from Newton's
-# collision pipeline (use_mujoco_contacts = false, 48 per world, 10 mm gap) with a direct contact law on every geom:
-# stiffness -2e6, damping -3000, solimp 0.97; discrete integrator, Newton solve, pyramidal cone. 20 substeps: the
-# first-bounce rebound error (flight vz) sits at 0.042-0.060 m/s for 8-16 substeps and every contact solref / solimp /
-# cone variant, so identical worlds land on either side of the limit; 20 is the first count with margin everywhere.
-# Tier H at every ladder point (throw ratio 0.61-0.65, drop 0.71-0.74): 22.2 / 124.8 / 1,488 ms per frame at 1 / 1,024 /
-# 16,384 worlds, peak 11,009 world-frames/s at 16,384; ladder 1-65,536 worlds, first fail 98,304 (GPU OOM). The MJWarp
-# re-tune (mjt_, main a43b52fb = this pin) found no better setting: retimed 124.5 / 1,486.6 ms at 1,024 / 16,384.
+# From the many-closure scaling study (skild-ai/newton main ef410d6e, mujoco-warp 4.1.0). Loop closures as CONNECT
+# pairs (SolverMuJoCo makes them from the REVOLUTE closures) at solref 16 ms / solimp 0.9999 on every equality; contacts
+# from Newton's collision pipeline (use_mujoco_contacts = false, 48 per world, 10 mm gap) with a direct contact law on
+# every geom: stiffness -2e6, damping -3000, solimp 0.97; discrete integrator, Newton solve, pyramidal cone. 20
+# substeps: the first-bounce rebound error (flight vz) sits at 0.042-0.060 m/s for 8-16 substeps and every contact
+# solref / solimp / cone variant, so identical worlds land on either side of the limit; 20 is the first count with
+# margin everywhere. Tier H at every ladder point (throw ratio 0.61-0.65, drop 0.71-0.74): 22.2 / 124.8 / 1,488 ms per
+# frame at 1 / 1,024 / 16,384 worlds, peak 11,009 world-frames/s at 16,384; ladder 1-65,536 worlds, first fail 98,304
+# (GPU OOM). The MJWarp re-tune (main a43b52fb = this pin) found no better setting: retimed 124.5 / 1,486.6 ms at 1,024
+# / 16,384.
 sim = { fps = 50, substeps = 20 }
 collision = { rigid_contact_max_per_world = 48 }
 solver = { use_mujoco_contacts = false, nconmax = 48, njmax = 738, integrator = "discrete", solver = "newton", cone = "pyramidal", iterations = 100, ls_iterations = 50 }
@@ -64,8 +65,8 @@ status = "untested"
 
 [steel]
 status = "works"
-# st_s6_r0 (mcz_thr_ pick st_s6b0.5sw16pp_g3, re-run on the merge as mrg_ms_p38: main 95de5367f + #136-#139, merge
-# 238434e2). The 91 closures and the ~14 ground contacts per world go through the experimental sparse direct closure
+# The many-closure scaling study's Steel pick, re-run on merge 238434e2 (main 95de5367f + skild-ai/newton#136-139).
+# The 91 closures and the ~14 ground contacts per world go through the experimental sparse direct closure
 # solve (kernel_overrides): one sparse factor of the 455 closure rows per world (eps 1e-3), contact rows eliminated
 # through it and swept 16 times, articulated-body mass solve, one outer iteration. 6 substeps and 16 sweeps are floors
 # (5 substeps or 12 sweeps miss the first-bounce horizontal velocity at scale; a 2 mm gap misses too). Contact
@@ -95,13 +96,14 @@ checked = "2026-12-15, newton a43b52fbf, NVIDIA H200 NVL"
 
 [kamino]
 status = "unstable"
-# km_sccdef_s16_a1_g1 (mcz_thr_, main ef410d6e): SCC (ex-DVI) at its default iteration settings, joint Baumgarte alpha
-# 1, contact Baumgarte gamma 1, 16 substeps; every joint is a constraint (no tree), contacts from Newton's pipeline,
-# 256 per world (it overflowed 48 while sinking in the smoke runs), 10 mm gap. The only Kamino setting the study found
-# with penetration < 1 mm (the P39 flower's SCC form sinks 44 mm at 4 substeps). It MISSES tier H everywhere: throw
-# ratio 4.89 (tier M; first-bounce horizontal velocity error 0.244 m/s against 0.05, vertical 0.055), drop ratio 3.33
-# (scissor angle 3.3 deg off against 1). 385 / 2,645 ms per frame at 1 / 1,024 worlds, peak 387 world-frames/s at
-# 1,024; ladder 1-1,024 worlds, first fail 4,096 (GPU OOM). No Kamino re-tune (kmt_) result for this row: page preset.
+# From the many-closure scaling study (main ef410d6e): SCC (ex-DVI) at its default iteration settings, joint Baumgarte
+# alpha 1, contact Baumgarte gamma 1, 16 substeps; every joint is a constraint (no tree), contacts from Newton's
+# pipeline, 256 per world (it overflowed 48 while sinking in the smoke runs), 10 mm gap. The only Kamino setting the
+# study found with penetration < 1 mm (the Hoberman flower's SCC form sinks 44 mm at 4 substeps). It MISSES tier H
+# everywhere: throw ratio 4.89 (tier M; first-bounce horizontal velocity error 0.244 m/s against 0.05, vertical 0.055),
+# drop ratio 3.33 (scissor angle 3.3 deg off against 1). 385 / 2,645 ms per frame at 1 / 1,024 worlds, peak 387
+# world-frames/s at 1,024; ladder 1-1,024 worlds, first fail 4,096 (GPU OOM). The Kamino re-tune has no result for this
+# row.
 sim = { fps = 50, substeps = 16 }
 collision = { rigid_contact_max_per_world = 256 }
 solver = { dynamics_solver = "scc", constraints = { alpha = 1.0, gamma = 1.0 } }

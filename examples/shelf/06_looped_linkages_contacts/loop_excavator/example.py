@@ -26,7 +26,9 @@
 # shared 0.5 mm-gap checker on the recorded poses), every body finite. The reference (reference.npz) is a converged
 # Steel run at 256 substeps per frame, not an independent solver: no exact contact reference is practical for a
 # pushed pile, and without contact that Steel run differs from the exact float64 machine DAE by 1.5 % in the
-# bucket-ram force during the dump transient, so the ram-force metric favours Steel.
+# bucket-ram force during the dump transient, so the ram-force metric favours Steel. reference.npz is therefore a
+# Steel self-reference (SolverSteel, 256 substeps per frame at 60 fps, dt 65 us; its info field has the rest), a
+# frozen study output that this repo cannot regenerate. cycle.json is an input (the scripted cycle), not a reference.
 #
 # Command: python -m shelf run loop_excavator --world-count 16
 #
