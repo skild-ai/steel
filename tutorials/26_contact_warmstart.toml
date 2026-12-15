@@ -13,7 +13,7 @@ look = [
   "All runs use plain sweeps (nesterov_momentum=False), so warm start is compared with cold iterations alone.",
   "Cold start at 4 iterations: about 7.8 mm sag.",
   "Warm start at 4 iterations: about 0.3 mm on average, better than 12 cold iterations (2.1 mm), but the top box chatters (standard deviation 1.2 mm).",
-  "With contact_warmstart_decay=0.9 the standard deviation is 0.51 mm at about 0.8 mm mean sag, still below 12 cold iterations and cheaper per step (see Cost).",
+  "With contact_warmstart_decay=0.9 the standard deviation is 0.53 mm at about 0.8 mm mean sag, still below 12 cold iterations and cheaper per step (see Cost).",
 ]
 try = [
   "Use contact_matching=\"sticky\".",
@@ -41,14 +41,14 @@ ratio and clamped to the current friction cone."""
 here = """\
 With plain sweeps at 4 iterations the sag drops from 7.8 mm to 0.3 mm on average, better than \
 12 cold iterations (2.1 mm), but the top box chatters (standard deviation 1.2 mm). With a decay \
-of 0.9 the standard deviation is 0.51 mm at 0.8 mm mean sag. With Nesterov momentum, the CUDA \
-default, 12 cold iterations hold this stack to 0.65 mm without chatter, so compare against them before \
+of 0.9 the standard deviation is 0.53 mm at 0.8 mm mean sag. With Nesterov momentum, the CUDA \
+default, 12 cold iterations hold this stack to 0.67 mm without chatter, so compare against them before \
 turning warm start on."""
 
 [[concept.consider]]
 term = "Cost"
 text = """\
-+25% per step in one world and +52% in 1024 worlds (0.92 → 1.40 ms), plus 15 MB of solver \
++27% per step in one world and +49% in 1024 worlds (0.93 → 1.38 ms), plus 16 MB of solver \
 memory for 1024 worlds; the pipeline's contact matching adds its own memory and about 3% time \
 (separate run)."""
 
