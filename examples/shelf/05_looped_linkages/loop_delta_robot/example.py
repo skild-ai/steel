@@ -31,6 +31,7 @@ import newton
 import newton.examples
 
 from common import loop_mechanisms as LM
+from common import presets
 from common.loop_linkage import LoopLinkageExample
 from common.platforms_loop import PlatformLoopExample
 
@@ -221,4 +222,6 @@ if __name__ == "__main__":
     viewer, args = newton.examples.init(parser)
     if args.scenario == "sine" and args.world_count != 1:
         parser.error("--world-count needs --scenario pnp")
+    if args.scenario != "pnp" and (presets.selected() or "").endswith("_pnp"):
+        parser.error(f"preset {presets.selected()} is the pick-and-place cell's: add --scenario pnp")
     newton.examples.run((PickAndPlace if args.scenario == "pnp" else Example)(viewer, args), args)
