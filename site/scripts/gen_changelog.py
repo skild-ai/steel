@@ -14,7 +14,7 @@ Needs a Newton clone with the upstream remote fetched and the integration head a
 GitHub CLI (``gh api``) for PR metadata. Responses are cached in ``.changelog_cache.json`` next to
 this script; pass ``--refresh`` to refetch.
 
-    python gen_changelog.py --repo path/to/newton --upstream upstream/main --release v1.8.0 \
+    python gen_changelog.py --repo path/to/newton --upstream upstream/main --release v1.9.0 \
         --branch skild/main --out CHANGELOG.md
 """
 
@@ -211,7 +211,7 @@ def main() -> None:
     ap.add_argument("--repo", required=True, help="Newton clone with the upstream remote and the branch head")
     ap.add_argument("--scrub-patterns", help="file of regexes, one per line, that must not appear in branch titles")
     ap.add_argument("--upstream", default="upstream/main")
-    ap.add_argument("--release", default="v1.8.0")
+    ap.add_argument("--release", default="v1.9.0")
     ap.add_argument("--branch", default="4a09e805b7")
     ap.add_argument("--out", default=str(HERE.parent.parent / "CHANGELOG.md"))
     ap.add_argument("--refresh", action="store_true")

@@ -13,7 +13,7 @@ Writes ``site/src/data/reference.json``, which the reference pages render at bui
 
     git -C path/to/newton fetch upstream --tags
     python scripts/gen_reference.py --source path/to/newton \
-        --refs "Newton 1.8.0=v1.8.0" "Newton main=upstream/main"
+        --refs "Newton 1.9.0=v1.9.0" "Newton main=upstream/main"
 
 ``--source`` is a clone of the Newton build the docs describe (skild-ai/newton ``main``) with the upstream
 remote fetched, so the availability refs resolve.
@@ -194,7 +194,7 @@ MODEL_ROLE = r":(?:attr|class|meth|func):`~?newton\.((?:Model|State|Control|Cont
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--source", required=True, help="Newton checkout to document")
-    ap.add_argument("--refs", nargs="*", default=["Newton 1.8.0=v1.8.0", "Newton main=upstream/main"],
+    ap.add_argument("--refs", nargs="*", default=["Newton 1.9.0=v1.9.0", "Newton main=upstream/main"],
                     help="label=git-ref pairs checked for option availability in the same clone")
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
