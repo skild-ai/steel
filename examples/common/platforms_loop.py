@@ -36,10 +36,11 @@ import math
 import os
 from typing import Any, ClassVar
 
-import newton
-import newton.examples
 import numpy as np
 import warp as wp
+
+import newton
+import newton.examples
 
 from common import presets
 from common.steel_scenes import camera_from_eye

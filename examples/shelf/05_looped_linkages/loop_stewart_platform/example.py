@@ -19,10 +19,11 @@
 import math
 from typing import ClassVar
 
-import newton
-import newton.examples
 import numpy as np
 import warp as wp
+
+import newton
+import newton.examples
 
 from common import loop_mechanisms as LM
 from common.platforms_loop import PlatformLoopExample
@@ -36,7 +37,7 @@ PAYLOAD_POS = np.array([0.03, 0.02, 0.015 + 0.03])  # [m] block centre from the 
 
 
 def bump(t: float, t0: float, period: float) -> float:
-    """C2 out-and-back over [t0, t0 + period]: peak +1 at 1/3, -1 at 2/3; zero position, rate, acceleration at the ends."""
+    """C2 out-and-back over [t0, t0 + period]: +1 at 1/3, -1 at 2/3; zero position, rate, acceleration at the ends."""
     u = (t - t0) / period
     if u <= 0.0 or u >= 1.0:
         return 0.0
@@ -61,7 +62,7 @@ def shift_inertia(inertia: np.ndarray, mass: float, d: np.ndarray) -> np.ndarray
 class Example(PlatformLoopExample):
     file = __file__
     horizon = 9.0  # [s] the scripted path; it then repeats
-    camera: ClassVar = {"eye": (0.95, -0.95, 0.75), "target": (0.0, 0.0, 0.28)}
+    camera: ClassVar = {"eye": (0.62, -0.62, 0.52), "target": (0.0, 0.0, 0.25)}
     world_offset = (1.0, 1.0, 0.0)
     # tier H (study mpl_sp_): loop gap, platform origin and orientation against the reference, every frame of the path
     limits: ClassVar = {"gap_mm": 0.1, "pos_mm": 1.0, "ori_deg": 0.1}

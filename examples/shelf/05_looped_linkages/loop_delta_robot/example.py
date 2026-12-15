@@ -24,10 +24,11 @@
 import math
 from typing import ClassVar
 
-import newton
-import newton.examples
 import numpy as np
 import warp as wp
+
+import newton
+import newton.examples
 
 from common import loop_mechanisms as LM
 from common.loop_linkage import LoopLinkageExample
@@ -74,7 +75,7 @@ def minjerk(s: float) -> float:
 
 
 def ik(c: np.ndarray) -> np.ndarray:
-    """Shoulder coordinates [rad] (0 at the reference pose, + lowers the arm) that put the level platform centre at c."""
+    """Shoulder coordinates [rad] (0 at the reference pose, + lowers the arm) that put the level platform at c."""
     q = np.zeros(3)
     for i, phi in enumerate(PHIS):
         r = np.array([math.cos(phi), math.sin(phi), 0.0])
@@ -129,7 +130,7 @@ class PickAndPlace(PlatformLoopExample):
     tracked: ClassVar = [("plat_pos_mm", "plat_ang_deg", "platform", (0.0, 0.0, 0.0))]
 
     def build_world(self, builder: newton.ModelBuilder) -> list[int]:
-        """The delta mechanism with the payload merged into the platform and the stiff servos; tree joints depth first."""
+        """The delta mechanism with the payload merged into the platform and the stiff servos; tree depth first."""
         mech = LM.delta_robot()
         ip = [b.name for b in mech.bodies].index("platform")
         plat = mech.bodies[ip]
@@ -167,8 +168,8 @@ class PickAndPlace(PlatformLoopExample):
                     builder.add_shape_sphere(bid, xform=xf, radius=s.size[0], cfg=cfg, color=s.color)
             if i == ip:
                 h = 0.5 * PAYLOAD_SIDE
-                builder.add_shape_box(bid, xform=wp.transform(wp.vec3(*d), wp.quat_identity()), hx=h, hy=h, hz=h, cfg=cfg,
-                                      color=LM.PALETTE["gold"])  # fmt: skip
+                xf = wp.transform(wp.vec3(*d), wp.quat_identity())
+                builder.add_shape_box(bid, xform=xf, hx=h, hy=h, hz=h, cfg=cfg, color=LM.PALETTE["gold"])
         tree = [i for i, j in enumerate(mech.joints) if not j.cut]
         order = []
 
