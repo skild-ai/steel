@@ -395,14 +395,6 @@
    "preview_seconds": 5.0,
    "poster": 5.5
   },
-  "loop_vtwin_engine": {
-   "preset": "steel",
-   "speed": 1.0,
-   "clip_seconds": 10.0,
-   "preview_start": 0.0,
-   "preview_seconds": 5.0,
-   "poster": 2.5
-  },
   "mjorg_falling_chain": {
    "preset": "steel",
    "speed": 1.0,
