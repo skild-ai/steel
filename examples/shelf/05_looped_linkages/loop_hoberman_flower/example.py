@@ -388,8 +388,14 @@ class Example:
         )
         assert w["gap_mm"] < 0.1, f"worst joint gap {w['gap_mm']:.4f} mm"
         assert w["axis_deg"] < 0.05, f"worst hinge-axis misalignment {w['axis_deg']:.4f} deg"
-        if self._scored:
-            assert w["traj_mm"] < 0.5, f"a body is {w['traj_mm']:.3f} mm from the exact trajectory"
+        import ground_truth  # next to this file, which the runner puts on sys.path
+
+        assert self.fps == ground_truth.FPS and self.resolution == ground_truth.RESOLUTION, (
+            f"ground_truth.py is {ground_truth.FPS} fps, resolution {ground_truth.RESOLUTION}; "
+            f"this run is {self.fps} fps, resolution {self.resolution}"
+        )
+        assert self._scored, "no frames scored against ground_truth.py"
+        assert w["traj_mm"] < 0.5, f"a body is {w['traj_mm']:.3f} mm from the exact trajectory"
 
     def exact_positions(self):
         """Body positions [frame, body, 3] of the exact trajectory (ground_truth.py); None where it has no reference."""

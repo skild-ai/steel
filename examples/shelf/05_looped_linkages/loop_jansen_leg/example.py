@@ -419,7 +419,8 @@ class Example:
         for name in ("body_q", "body_qd", "joint_q", "joint_qd"):
             assert np.isfinite(getattr(self.state_0, name).numpy()).all(), f"{name} has non-finite entries"
         s = self.score
-        assert s is not None and s.n > 1, "no frames scored"
+        assert s is not None, "no frames scored"
+        assert s.n == s.frames, f"scored {s.n} of the reference's {s.frames} frames"
         print(
             f"jansen_leg vs reference over {s.n - 1} frames, {self.world_count} worlds: closure gap "
             f"{s.gap_mm:.4f} mm, link angle {s.angle_deg:.4f} deg, crank speed {s.speed_pct:.4f} %"

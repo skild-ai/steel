@@ -544,6 +544,9 @@ class Example:
         for name in ("body_q", "body_qd", "joint_q", "joint_qd"):
             assert np.isfinite(getattr(self.state_0, name).numpy()).all(), f"{name} has non-finite entries"
         assert self._finite, "a body pose went non-finite during the run"
+        ref_fps = int(self.ref["fps"])
+        assert self.fps == ref_fps, f"reference.npz is sampled at {ref_fps} fps; the preset runs at {self.fps}"
+        assert len(self._rec) == len(self.ref["t"]), f"{len(self._rec)} of the reference's {len(self.ref['t'])} frames"
         s = self.score()
         print("scissor lift vs reference: " + ", ".join(f"{k} {v:.4g}" for k, v in s.items()))
         assert s["gap_mm"] <= self.max_gap_mm, f"worst loop gap {s['gap_mm']:.4f} mm > {self.max_gap_mm} mm"

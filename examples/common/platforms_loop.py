@@ -326,6 +326,8 @@ class PlatformLoopExample:
             assert np.isfinite(values).all(), f"{name} has non-finite entries"
         assert self._nonfinite_frame is None, f"non-finite body poses at frame {self._nonfinite_frame}"
         assert self._frames, "no frames recorded"
+        horizon = len(self.reference["track_pos"]) - 1
+        assert len(self._frames) >= horizon, f"{len(self._frames)} frames recorded, the reference has {horizon}"
         m = self.metrics()
         print("METRICS " + json.dumps({k: round(v, 6) for k, v in m.items()}), flush=True)
         for key, bound in self.limits.items():
