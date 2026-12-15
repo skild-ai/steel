@@ -67,19 +67,20 @@ checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 [kamino]
 status = "works"
 # The earworm example's SCC settings (sparse dynamics and Jacobian, CR with 9 iterations, tolerance 1e-5,
-# regularization 1e-8, 4 alternations, 3 sweeps) with the Baumgarte alpha raised from 0.1 to 1.0, the accuracy lever
-# (P39: 1 substep, alpha 0.1 / 0.5 / 1.0 gives 3.2 / 0.70 / 0.36 mm), and the bilateral block solved by the
-# block-sparse LDL factorization instead of the default LLTBRCM, which keeps a dense matrix per world and runs out of
-# GPU memory at 2,048 worlds. 2 substeps: 1 substep opens the joints by 0.11-0.15 mm, past tier H. These are the
-# many-closure scaling study's settings (km_ex_s2_a1_ldl, job prefix mcz_flw_, newton main ef410d6e, warp 1.20.0,
-# RTX PRO 6000, 6 s breath at every count, 3 rounds): tier H at every point of the ladder 1 to 8,192 worlds
-# (trajectory 0.18 mm, worst joint gap 0.037-0.052 mm, hinge axes 0.005 deg), peak 18.7k world-frames/s at 8,192
-# worlds (437.7 ms per frame; 1 world 48.7 ms, 1,024 worlds 102.2 ms); 16,384 worlds overflow an int32 size in
-# Kamino's setup (and need more than 96 GB of host memory to get there). The LLTBRCM alternative is 6.6x faster at
-# 1 world but stops at 1,024 worlds.
+# regularization 1e-8, 3 sweeps) with the Baumgarte alpha raised from 0.1 to 1.0, the accuracy lever (P39: 1 substep,
+# alpha 0.1 / 0.5 / 1.0 gives 3.2 / 0.70 / 0.36 mm), the bilateral block solved by the block-sparse LDL factorization
+# instead of the default LLTBRCM, which keeps a dense matrix per world and runs out of GPU memory at 2,048 worlds, and
+# one alternation instead of the example's 4 (same accuracy, a few % faster). 2 substeps: 1 substep opens the joints
+# by 0.11-0.15 mm, past tier H. These are the Kamino re-tune's settings (kmt_, many_closure_scaling/
+# p39_hoberman_flower/kmt/RESULT.json `new`, km_ex_s2_a1_ldl_alt1, newton main a43b52fbf, warp 1.20.0, RTX PRO 6000,
+# 6 s breath at every count, 3 rounds): tier H at every point of the ladder 1 to 8,192 worlds (trajectory 0.18 mm,
+# worst joint gap 0.059 mm, hinge axes 0.005 deg), peak 19.5k world-frames/s at 8,192 worlds (420.1 ms per frame;
+# 1 world 48.4 ms, 1,024 worlds 99.9 ms); 16,384 worlds overflow an int32 size in Kamino's setup. It replaces the
+# many-closure study's km_ex_s2_a1_ldl (4 alternations, 18.7k world-frames/s peak at 8,192 worlds). The LLTBRCM
+# alternative is 6.6x faster at 1 world but stops at 1,024 worlds.
 sim = { fps = 60, substeps = 2 }
-solver = { dynamics_solver = "scc", sparse_jacobian = true, sparse_dynamics = true, use_fk_solver = false, constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LDL", bilateral_solver_kwargs = {}, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 4, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1 } }
-checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
+solver = { dynamics_solver = "scc", sparse_jacobian = true, sparse_dynamics = true, use_fk_solver = false, constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LDL", bilateral_solver_kwargs = {}, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 1, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
 
 [implicit_mpm]
 status = "untested"
