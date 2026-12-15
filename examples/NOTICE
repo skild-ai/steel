@@ -79,3 +79,10 @@ Complete notices, including the restricted Disney Research terms, are in
 licenses/runtime-assets/. Model files and policies are not bundled here.
 THIRD_PARTY.md and third_party_inventory.json record the component terms,
 pinned sources, file hashes and distribution boundaries.
+
+LimX Luna model data:
+loop_limx_luna bundles a simulation model derived from the LimX Dynamics
+Luna (HU_L04) MJCF of https://github.com/limxdynamics/luna-description
+(commit e49a9a8); the changes are listed in its README.
+Copyright 2025 LimX Dynamics Technology Co., Ltd.
+Apache-2.0; complete notice: licenses/LimX-luna-description-Apache-2.0.txt.

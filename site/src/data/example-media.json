@@ -403,6 +403,14 @@
    "preview_seconds": 5.0,
    "poster": 7.0
   },
+  "loop_limx_luna": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 2.3,
+   "preview_seconds": 5.0,
+   "poster": 4.8
+  },
   "loop_parallel_gripper": {
    "preset": "steel",
    "speed": 1.0,

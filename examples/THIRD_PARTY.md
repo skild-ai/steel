@@ -120,6 +120,14 @@ removed and the torso fixed (a comment at its top says so); `tb_home.json` is th
 the pose projected onto the closure manifold; the MJCF itself ships unmodified for provenance. No meshes are
 bundled. `additional_bundled_assets` in the inventory lists the files and their hashes.
 
+`loop_limx_luna` bundles a simulation model derived from the LimX Dynamics Luna (HU_L04) looped MJCF of
+[limxdynamics/luna-description](https://github.com/limxdynamics/luna-description/tree/e49a9a800409411a956cee4afbed82346061e7cf)
+(Apache-2.0, Copyright 2025 LimX Dynamics Technology Co., Ltd.; complete notice and licence:
+[licenses/LimX-luna-description-Apache-2.0.txt](licenses/LimX-luna-description-Apache-2.0.txt), also `LICENSE` and
+`NOTICE` next to the model). Its README lists every change from the vendor file; no vendor meshes are bundled. The
+example's stances, targets, terrain seeds and reference trajectories are project-generated Apache-2.0 data from the
+study harness described in its README.
+
 ## Models and policies downloaded at runtime
 
 These assets are not bundled in the repository, wheel or sdist. Copies of
@@ -290,7 +298,7 @@ The six `mjorg_*` examples retain MuJoCo XML/model assets under Apache-2.0,
 including the card mesh and textures for the house of cards. Their per-example
 README files describe the source and transformations, and their LICENSE files are
 included in both distributions. Original linkage reference JSON/NPZ trajectories
-are project-generated Apache-2.0 data; their generating scripts are retained.
+are project-generated Apache-2.0 data; their generating scripts are retained next to the example, except for loop_limx_luna, whose README describes the study harness that produced them.
 The GelSight Mini background image under `common/data/gs_mini/` is MIT data from HydroShear (above).
 The grip policy weights of `tactile_gear_grasp` (`grip_policy.npz`) are project-trained Apache-2.0 data;
 `grip_policy.md` next to them describes how they were trained.
