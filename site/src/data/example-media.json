@@ -1,6 +1,6 @@
 {
- "steel": "ca4295d",
- "newton": "f6fc82a8b06d036e1e6d02a61d77a2d300476e8d",
+ "steel": "64ce5a0",
+ "newton": "7ab1594b9f7f3f5e1a0c6e87c5faefd021d3c9a5",
  "gpu": "NVIDIA RTX PRO 6000 Blackwell",
  "examples": {
   "air_hockey": {
@@ -393,7 +393,7 @@
    "clip_seconds": 10.0,
    "preview_start": 0.0,
    "preview_seconds": 5.0,
-   "poster": 1.0
+   "poster": 2.5
   },
   "mjorg_house_of_cards": {
    "preset": "steel",
@@ -435,6 +435,14 @@
    "preview_seconds": 5.0,
    "poster": 1.05
   },
+  "nist_assembly": {
+   "preset": "steel",
+   "speed": 2.0,
+   "clip_seconds": 10.0,
+   "preview_start": 10.6,
+   "preview_seconds": 5.0,
+   "poster": 13.1
+  },
   "nut_bolt_hydro": {
    "preset": "steel",
    "speed": 1.0,
@@ -449,7 +457,7 @@
    "clip_seconds": 10.0,
    "preview_start": 0.0,
    "preview_seconds": 5.0,
-   "poster": 5.0
+   "poster": 2.5
   },
   "overlap": {
    "preset": "steel",
@@ -471,9 +479,9 @@
    "preset": "steel_vbd",
    "speed": 1.0,
    "clip_seconds": 10.0,
-   "preview_start": 4.0,
+   "preview_start": 3.3,
    "preview_seconds": 5.0,
-   "poster": 5.0
+   "poster": 5.8
   },
   "ragdoll": {
    "preset": "steel",
@@ -543,9 +551,9 @@
    "preset": "steel",
    "speed": 1.0,
    "clip_seconds": 10.0,
-   "preview_start": 3.4,
+   "preview_start": 4.5,
    "preview_seconds": 5.0,
-   "poster": 5.0
+   "poster": 7.0
   },
   "robot_ur10": {
    "preset": "steel",
@@ -602,6 +610,14 @@
    "preview_start": 0.7,
    "preview_seconds": 5.0,
    "poster": 4.0
+  },
+  "tactile_gear_grasp": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 9.0,
+   "preview_start": 3.0,
+   "preview_seconds": 5.0,
+   "poster": 7.3
   },
   "toaster": {
    "preset": "steel",

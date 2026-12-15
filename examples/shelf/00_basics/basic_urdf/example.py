@@ -42,6 +42,7 @@ class Example:
         quadruped = newton.ModelBuilder()
         if self.solver_type == "kamino":
             newton.solvers.SolverKamino.register_custom_attributes(quadruped)
+        self.preset.apply_rigid_gap(quadruped)
 
         # set default parameters for the quadruped
         quadruped.default_joint_cfg.armature = 0.01
@@ -73,6 +74,7 @@ class Example:
 
         # use "scene" for the entire set of worlds
         scene = newton.ModelBuilder()
+        self.preset.apply_rigid_gap(scene)
 
         # use the builder.replicate() function to create N copies of the world
         scene.replicate(quadruped, self.world_count)
@@ -103,8 +105,13 @@ class Example:
     def build_solver(self):
         """Build the solver and everything bound to its instance; the tuner calls this again to swap it."""
         self.solver = self.preset.make_solver(self.model)
-        self.collision_pipeline = newton.CollisionPipeline(self.model)
-        self.contacts = self.collision_pipeline.contacts()
+        # The example runs Newton's collision pipeline unless the solver owns one
+        if self.solver.collision_pipeline is not None:
+            self.collision_pipeline = None
+            self.contacts = self.solver.contacts
+        else:
+            self.collision_pipeline = newton.CollisionPipeline(self.model)
+            self.contacts = self.collision_pipeline.contacts()
         self.solver_observables = None
         if self.solver_type == "kamino":
             self.solver_observables = self.solver.observables(
@@ -128,7 +135,7 @@ class Example:
 
             # Collision detection and contact refresh cadence.
             refresh_contacts = (substep % self.update_step_interval) == 0
-            if refresh_contacts and self.solver_type != "kamino":
+            if refresh_contacts and self.collision_pipeline is not None:
                 self.collision_pipeline.collide(self.state_0, self.contacts)
 
             if self.solver_type == "vbd":
@@ -142,7 +149,7 @@ class Example:
                 self.state_0,
                 self.state_1,
                 self.control,
-                self.contacts,
+                None if self.collision_pipeline is None else self.contacts,
                 self.sim_dt,
                 observables=self.solver_observables if last_substep else None,
             )

@@ -170,10 +170,6 @@ def test_construction_errors_map_to_fixes():
         },
         "NotImplementedError: contact torsion with articulated_contact_response='propagation' requires "
         "contact_torsion_device=True": {"solver.contact_torsion_device": True},
-        "ValueError: nesterov_momentum requires solve_mode='serial', articulated_contact_response='immediate'": {
-            "solver.solve_mode": "serial",
-            "solver.articulated_contact_response": "immediate",
-        },
         "PresetError: x [steel.solver]: SolverSteel has no argument(s) ['enable_torsional_rolling_friction']; valid": {
             "solver.enable_torsional_rolling_friction": None
         },
@@ -181,6 +177,33 @@ def test_construction_errors_map_to_fixes():
     for err, settings in cases.items():
         advice = recommend_stability({"build_error": err, "settings": {}})
         assert advice["actions"][0]["settings"] == settings, err
+
+
+def test_warm_start_with_bisection_turns_warm_start_off():
+    err = "ValueError: contact_warmstart=True does not support friction_mode='bisection'"
+    advice = recommend_stability({"build_error": err, "settings": {}})
+    assert advice["actions"][0]["settings"] == {"solver.contact_warmstart": False}
+
+
+def test_scene_construction_errors_are_flagged_with_the_change():
+    cases = {
+        "ValueError: steel:min_torsional_patch_radius needs ShapeFrictionMode.SLIDING_TORSIONAL or "
+        "SLIDING_TORSIONAL_ROLLING on shapes [3]; set ShapeConfig.friction_mode": "friction mode",
+        "ValueError: SolverSteel: the dense rows would hold 3,000,000,000 elements at 8,192 worlds, past the "
+        "2**31 - 1 limit of their 32-bit indices (366,211 per world, so at most 5,864 worlds fit).": "split the worlds",
+        "ValueError: SolverSteel: the Cholesky mass solve of a 200-DOF articulation needs 131072 bytes of shared "
+        "memory for its tiled triangular solve, but cuda:0 exposes 101376 bytes per block; use "
+        "mass_solve='articulated_body' (kernel_overrides) for articulations this large.": "articulated-body mass solve",
+    }
+    for err, hint in cases.items():
+        advice = recommend_stability({"build_error": err, "settings": {}})
+        assert advice["actions"] == [], err
+        assert any(hint in m for m in _flags(advice, "critical")), err
+def test_legacy_momentum_error_preserves_the_requested_sweep():
+    err = "ValueError: nesterov_momentum requires solve_mode='serial', articulated_contact_response='immediate'"
+    advice = recommend_stability({"build_error": err, "settings": {}})
+    assert advice["actions"] == []
+    assert "pinned Newton" in str(advice["flags"])
 
 
 def test_unknown_construction_error_is_reported_not_guessed():
@@ -267,11 +290,7 @@ def test_resting_stack_that_fails_its_check_gets_momentum_then_sweeps():
     check = {"ok": False, "note": "cube 1 fell"}
     advice = recommend_stability(_facts(ep, check=check))
     a = next(a for a in advice["actions"] if a["id"] == "mass_ratio_stack")
-    assert a["settings"] == {
-        "solver.nesterov_momentum": True,
-        "solver.solve_mode": "serial",
-        "solver.articulated_contact_response": "immediate",
-    }
+    assert a["settings"] == {"solver.nesterov_momentum": True}
     advice = recommend_stability(_facts(ep, kw={"nesterov_momentum": True}, check=check))
     assert next(a for a in advice["actions"] if a["id"] == "mass_ratio_stack")["settings"] == {"solver.iterations": 24}
     advice = recommend_stability(_facts(ep, kw={"nesterov_momentum": True, "iterations": 48}, check=check))

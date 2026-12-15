@@ -13,7 +13,7 @@ done worlds, write their start pose and a random toss, and run eval_fk and solve
 just those worlds. The whole frame is one captured CUDA graph, so nothing returns to the host."""
 look = [
   "The replay shows 16 of the worlds; boxes that leave the pad snap back with a new random toss.",
-  "45 episodes ended in 6 s across the 16 worlds.",
+  "46 episodes ended in 6 s across the 16 worlds.",
 ]
 try = [
   "Add a reward kernel next to find_done.",
@@ -44,8 +44,8 @@ Every reset happens inside the captured graph; a world that drops rows is treate
 [[concept.consider]]
 term = "Cost"
 text = """\
-Per world-step: 23.7 µs at 16 worlds, 1.9 at 256, 0.54 at 1024, 0.16 at 4096 and 0.10 at 16384 \
-worlds (1.6 ms per step for all 16384); solver memory 1.5 GB at 16384 worlds."""
+Per world-step: 23.1 µs at 16 worlds, 1.8 at 256, 0.50 at 1024, 0.16 at 4096 and 0.09 at 16384 \
+worlds (1.5 ms per step for all 16384); solver memory 1.6 GB at 16384 worlds."""
 
 [[concept.consider]]
 term = "Accuracy"
@@ -66,4 +66,4 @@ group = "rl"
 scene = "Scene: the tossed-box task; one row per world count (time per step of all worlds)."
 
 [timing.notes]
-"frame graph: 8 steps, done and reset" = "per world-step: 23.7 µs (16 worlds) → 0.10 µs (16384 worlds)"
+"frame graph: 8 steps, done and reset" = "per world-step: 23.1 µs (16 worlds) → 0.09 µs (16384 worlds)"

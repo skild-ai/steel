@@ -8,8 +8,9 @@ The exact files, source revisions, notices and content hashes are recorded in
 ## What the package contains
 
 Project source code and original project documentation artwork are Apache-2.0.
-The package also contains exported robot model data under BSD-3-Clause, so the
-wheel and sdist declare **`Apache-2.0 AND BSD-3-Clause`**. These are the terms of
+The package also contains exported robot model data under BSD-3-Clause and a
+tactile sensor port with its background image under MIT (HydroShear, below), so the
+wheel and sdist declare **`Apache-2.0 AND BSD-3-Clause AND MIT`**. These are the terms of
 distinct components, not a choice of license for every file.
 
 Both distributions include all 11 tracked `scene.json` / `scene.bin` pairs and
@@ -42,7 +43,7 @@ original mesh or URDF is absent.
 
 Newton-derived examples retain their original copyright and Apache-2.0 SPDX
 headers. The pinned Newton dependency is
-[f6fc82a8](https://github.com/skild-ai/newton/blob/f6fc82a8b06d036e1e6d02a61d77a2d300476e8d/LICENSE.md).
+[a43b52fbf](https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/LICENSE.md).
 
 The 27 Steel WebGPU ports (16 builder scenes and 11 exported scenes) identify
 **steel-webgpu as their direct source** in the source header and `presets.toml`.
@@ -55,6 +56,28 @@ it is retained in full in
 NOTICE. It provides Apache-2.0 code terms and, under *Bundled models*, the
 UR10e, UR5e and Kinova Gen3 notices used above. It lists the Franka model under Apache-2.0; the
 appended BSD/Willow Garage terms are supplemented above.
+
+## HydroShear tactile model and GelSight Mini background image (MIT)
+
+`common/tactile.py` ports the marker model of
+[HydroShear](https://github.com/MMintLab/hydroshear) (Dang et al., RSS 2026, arXiv 2603.00446) at
+[`f815b82`](https://github.com/MMintLab/hydroshear/tree/f815b82fdf3451852acd918933020a82cede1f3b) to Warp:
+`HydroFotsSensor.step_hydrosoft_forces`, `get_marker_shear` and `get_marker_dilation` in
+`rl/hydroshear_sensors/hydroshear_sensors.py`, the marker grid of `generate_tactile_points`, and the parameters and
+randomization ranges of `configs/sensor/hydroshear.yaml`. `tests/test_tactile_hydroshear.py` re-states the same
+dense formulas in numpy to check the port. `common/data/gs_mini/bg.png` is HydroShear's GelSight Mini background
+image (`rl/tacsl_sensors/tactile_utils/gs_mini_data/mmint_gs_mini_2D9C-N227_07072025_bg_R_no_dots.png`), unchanged.
+HydroShear is
+`Copyright (c) 2026 MMintLab` under the MIT License, retained in full in
+[licenses/hydroshear-LICENSE.txt](licenses/hydroshear-LICENSE.txt).
+
+The RGB image follows the example-based method of Taxim (Si and Yuan, arXiv 2109.04027), written from the method
+description; no Taxim code is included. TacSL (Akinola et al., NVIDIA) uses the same method; its renderer
+(`rl/tacsl_sensors/tactile_utils/gelsight_render.py` in the HydroShear tree) carries an NVIDIA proprietary notice
+and none of it is used here. No measured calibration table is included: the GelSight Mini `polycalib.npz` in the
+HydroShear tree comes from TacSL's `gs_mini_data` folder, whose license is not stated, so it is not redistributed.
+By default `common/tactile.py` computes the table from three coloured lights (`light_table`); a user can pass the
+path of their own calibration (`calib=`).
 
 The 11 `scene.json` / `scene.bin` pairs can be checked against public
 [steel-webgpu](https://github.com/skild-ai/steel-webgpu) `assets/scenes/`:
@@ -92,31 +115,32 @@ assembling an asset cache. Keep the applicable notices with redistributed
 models or policies; the root code license does not replace them.
 
 The default newton-assets revision is
-`f8fb7abcbeba2318814a74f3eeb02780ad7925d6`. The DR Legs example overrides it with
+`ac1f172b6f53915f9b81aa9ccd765ae792cc264c`. The tabletop Panda helper pins the Franka model to `f8fb7abcbeba2318814a74f3eeb02780ad7925d6`, which carries the same model license. The DR Legs example overrides the default with
 `261cd1f429619d8ef4f546bd788ab9dea906b5e1`. Menagerie and IsaacGymEnvs references
 are pinned below and in the inventory.
 
 | Asset | Terms | Evidence |
 | --- | --- | --- |
-| `anybotics_anymal_c/rl_policies` | Apache-2.0 | [Full notice](licenses/runtime-assets/anybotics_anymal_c--rl_policies.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/anybotics_anymal_c/rl_policies/LICENSE) |
-| `anybotics_anymal_c` | BSD-3-Clause | [Full notice](licenses/runtime-assets/anybotics_anymal_c.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/anybotics_anymal_c/LICENSE) |
-| `anybotics_anymal_d` | BSD-3-Clause | [Full notice](licenses/runtime-assets/anybotics_anymal_d.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/anybotics_anymal_d/LICENSE) |
-| `asroballet/rl_policies` | Apache-2.0 | [Full notice](licenses/runtime-assets/asroballet--rl_policies.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/asroballet/rl_policies/LICENSE) |
-| `asroballet` | MIT | [Full notice](licenses/runtime-assets/asroballet.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/asroballet/LICENSE) |
+| `anybotics_anymal_c/rl_policies` | Apache-2.0 | [Full notice](licenses/runtime-assets/anybotics_anymal_c--rl_policies.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/anybotics_anymal_c/rl_policies/LICENSE) |
+| `anybotics_anymal_c` | BSD-3-Clause | [Full notice](licenses/runtime-assets/anybotics_anymal_c.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/anybotics_anymal_c/LICENSE) |
+| `anybotics_anymal_d` | BSD-3-Clause | [Full notice](licenses/runtime-assets/anybotics_anymal_d.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/anybotics_anymal_d/LICENSE) |
+| `asroballet/rl_policies` | Apache-2.0 | [Full notice](licenses/runtime-assets/asroballet--rl_policies.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/asroballet/rl_policies/LICENSE) |
+| `asroballet` | MIT | [Full notice](licenses/runtime-assets/asroballet.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/asroballet/LICENSE) |
 | `disneyresearch/dr_legs` | LicenseRef-Disney-Research | [Full notice](licenses/runtime-assets/disneyresearch--dr_legs.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/261cd1f429619d8ef4f546bd788ab9dea906b5e1/disneyresearch/dr_legs/LICENSE) |
-| `disneyresearch/dr_testmech` | LicenseRef-Disney-Research | [Full notice](licenses/runtime-assets/disneyresearch--dr_testmech.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/disneyresearch/dr_testmech/LICENSE) |
-| `franka_emika_panda` | Apache-2.0 AND BSD-3-Clause | [Full notice](licenses/runtime-assets/franka_emika_panda.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/franka_emika_panda/LICENSE) |
-| `manipulation_objects/cup` | Apache-2.0 | [Full notice](licenses/runtime-assets/manipulation_objects--cup.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/manipulation_objects/cup/LICENSE) |
-| `manipulation_objects/pad` | Apache-2.0 | [Full notice](licenses/runtime-assets/manipulation_objects--pad.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/manipulation_objects/pad/LICENSE) |
-| `style3d` | BSD-3-Clause | [Full notice](licenses/runtime-assets/style3d.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/style3d/LICENSE) |
-| `unitree_g1/rl_policies` | Apache-2.0 | [Full notice](licenses/runtime-assets/unitree_g1--rl_policies.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/unitree_g1/rl_policies/LICENSE) |
-| `unitree_g1` | BSD-3-Clause | [Full notice](licenses/runtime-assets/unitree_g1.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/unitree_g1/LICENSE) |
-| `unitree_go2/rl_policies` | Apache-2.0 | [Full notice](licenses/runtime-assets/unitree_go2--rl_policies.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/unitree_go2/rl_policies/LICENSE) |
-| `unitree_go2` | BSD-3-Clause | [Full notice](licenses/runtime-assets/unitree_go2.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/unitree_go2/LICENSE) |
-| `universal_robots_ur10` | BSD-3-Clause | [Full notice](licenses/runtime-assets/universal_robots_ur10.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/universal_robots_ur10/LICENSE) |
-| `wonik_allegro` | BSD-2-Clause | [Full notice](licenses/runtime-assets/wonik_allegro.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/f8fb7abcbeba2318814a74f3eeb02780ad7925d6/wonik_allegro/LICENSE) |
+| `disneyresearch/dr_testmech` | LicenseRef-Disney-Research | [Full notice](licenses/runtime-assets/disneyresearch--dr_testmech.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/disneyresearch/dr_testmech/LICENSE) |
+| `franka_emika_panda` | Apache-2.0 AND BSD-3-Clause | [Full notice](licenses/runtime-assets/franka_emika_panda.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/franka_emika_panda/LICENSE) |
+| `manipulation_objects/cup` | Apache-2.0 | [Full notice](licenses/runtime-assets/manipulation_objects--cup.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/manipulation_objects/cup/LICENSE) |
+| `manipulation_objects/pad` | Apache-2.0 | [Full notice](licenses/runtime-assets/manipulation_objects--pad.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/manipulation_objects/pad/LICENSE) |
+| `style3d` | BSD-3-Clause | [Full notice](licenses/runtime-assets/style3d.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/style3d/LICENSE) |
+| `unitree_g1/rl_policies` | Apache-2.0 | [Full notice](licenses/runtime-assets/unitree_g1--rl_policies.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/unitree_g1/rl_policies/LICENSE) |
+| `unitree_g1` | BSD-3-Clause | [Full notice](licenses/runtime-assets/unitree_g1.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/unitree_g1/LICENSE) |
+| `unitree_go2/rl_policies` | Apache-2.0 | [Full notice](licenses/runtime-assets/unitree_go2--rl_policies.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/unitree_go2/rl_policies/LICENSE) |
+| `unitree_go2` | BSD-3-Clause | [Full notice](licenses/runtime-assets/unitree_go2.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/unitree_go2/LICENSE) |
+| `universal_robots_ur10` | BSD-3-Clause | [Full notice](licenses/runtime-assets/universal_robots_ur10.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/universal_robots_ur10/LICENSE) |
+| `wonik_allegro` | BSD-2-Clause | [Full notice](licenses/runtime-assets/wonik_allegro.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/wonik_allegro/LICENSE) |
 | `MuJoCo Menagerie UR10e` | BSD-3-Clause | [Full notice](licenses/UR10e-BSD-3-Clause.txt) · [Pinned source](https://github.com/google-deepmind/mujoco_menagerie/blob/f054586a8e90465d49ee5be15335c4a0c7f57caf/universal_robots_ur10e/LICENSE) |
 | `IsaacGymEnvs factory nut/bolt` | BSD-3-Clause | [Full notice](licenses/runtime-assets/IsaacGymEnvs-BSD-3-Clause.txt) · [Pinned source](https://github.com/isaac-sim/IsaacGymEnvs/blob/aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3/LICENSE.txt) |
+| `Isaac Lab NIST assets and alphaNIST policy` | Isaac Lab content terms (Isaac Sim License for assets not listed in Isaac Lab's `docs/licenses`) | [Notice](licenses/runtime-assets/isaaclab-nist.txt) · [Source](https://github.com/isaac-sim/IsaacLab/pull/9177) |
 
 ### Disney Research terms
 
@@ -137,25 +161,33 @@ identify the nut and bolt as custom-designed assets distributed under the
 project's BSD-3-Clause terms. This declaration covers the nut/bolt folder used
 by these examples, not unrelated IsaacGymEnvs assets.
 
+### Isaac Lab NIST demo
+
+`nist_assembly/example.py` is a port of `examples/demos/nist.py` from
+[isaac-sim/IsaacLab#9177](https://github.com/isaac-sim/IsaacLab/pull/9177) (head `2a28cad06`) and keeps its
+BSD-3-Clause header ([full notice](licenses/IsaacLab-BSD-3-Clause.txt)). The example downloads the Franka, the
+NIST board, fixtures and parts and the alphaNIST policy (by ooctipus) from Isaac Lab's public content with
+`urllib`, caches them outside the repository and never bundles them. The documentation site's NIST replays
+(`site/public/examples/nist_assembly/replay-*.bin`) carry decimated display meshes of the robot, board, fixtures and
+parts from the same Isaac Lab assets, credited to the Isaac Lab project; they keep the assets' terms.
+
 ## Newton dependency assets
 
 `newton.examples.get_asset()` resolves files inside the pinned Newton
-installation, not inside this project's packages. The dependency distributes
-its built-in example assets under its
-[Apache-2.0 repository license](https://github.com/skild-ai/newton/blob/f6fc82a8b06d036e1e6d02a61d77a2d300476e8d/LICENSE.md).
-All 31 files in that asset directory are enumerated by path and Git blob ID
-in the inventory, and the Shelf call sites are listed separately. This includes
-bunny, bear, Crazyflie, RJ45, cloth, cartpole, quadruped, ant/humanoid and the
-procedural tabletop assets. These dependency files are not copied into the
-Steel Shelf wheel or sdist.
+installation. The inventory lists all 35 built-in assets by path and Git blob
+ID and lists the Shelf call sites separately. Newton supplies these files at
+runtime. The Steel Shelf wheel and sdist exclude them.
 
-The tabletop assets (crane, mug, bolt, nut, washer, plate rack and plate) were
+Three files in `fanuc_palletizer/` (LICENSE, README and trajectory CSV) carry
+[CC BY 4.0](https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/newton/examples/assets/fanuc_palletizer/LICENSE).
+FANUC authored the trajectory and Newton adapted it. The remaining files,
+including the root-level `palletizer_scene.usda`, use Newton's
+[Apache-2.0 repository license](https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/LICENSE.md).
+
+The tabletop assets (crane, bolt, nut, washer, plate rack and plate) were
 created by the Skild AI team; the crane's base is procedural, and its 138
 visual-only detail meshes come from the detailed crane built for the Steel
-launch video scene. The
-[Pelican bicycle note](https://github.com/skild-ai/newton/blob/f6fc82a8b06d036e1e6d02a61d77a2d300476e8d/newton/examples/assets/steel_tabletop/pelican_bicycle.md)
-credits original CAD by liinbor (LuckyIYI) of the Skild AI team under
-Apache-2.0 and links its permanent source tag. The Newton helpers separately load Franka and Menagerie robot models;
+launch video scene. The Newton helpers separately load Franka and Menagerie robot models;
 those model notices are preserved above rather than inferred from Newton's code license.
 
 ### Newton test and Warp example assets
@@ -169,8 +201,8 @@ from the custom-licensed Disney robot downloads described above.
 
 The `cloth_twist` and `cloth_stiff_material_hanging` examples use
 `warp/examples/assets/square_cloth.usd` from the separately installed Warp
-package. The locked Warp 1.18.0 source distributes this asset under its
-[Apache-2.0 repository license](https://github.com/NVIDIA/warp/blob/f2eaed82d8d03b37bf1014cc975954067fefcf16/LICENSE.md);
+package. The locked Warp 1.19.0 source distributes this asset under its
+[Apache-2.0 repository license](https://github.com/NVIDIA/warp/blob/dca5011a3fd9857756ccd9824c637ca6f8b436d6/LICENSE.md);
 its separate-license directory lists no square-cloth exception. The pinned
 source blob and license hash are recorded in the inventory. Other installed
 Warp versions retain their supplied notices. None of these dependency assets
@@ -238,4 +270,7 @@ including the card mesh and textures for the house of cards. Their per-example
 README files describe the source and transformations, and their LICENSE files are
 included in both distributions. Original linkage reference JSON/NPZ trajectories
 are project-generated Apache-2.0 data; their generating scripts are retained.
+The GelSight Mini background image under `common/data/gs_mini/` is MIT data from HydroShear (above).
+The grip policy weights of `tactile_gear_grasp` (`grip_policy.npz`) are project-trained Apache-2.0 data;
+`grip_policy.md` next to them describes how they were trained.
 `additional_bundled_assets` lists the exact files, hashes, notices and provenance.

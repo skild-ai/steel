@@ -10,16 +10,21 @@ args = ["--num-frames", "100"]
 short = "A baggage-claim conveyor: one rotating belt mesh on a kinematic root carries bags around."
 frame = 300
 
+# model.rigid_gap [m] is the contact gap for a shape that does not set ShapeConfig.gap.
+# 0.01 m: a bag can land on the belt inside one substep.
+
 [xpbd]
 status = "works"
 sim = { fps = 100, substeps = 10 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+model = { rigid_gap = 0.01 }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [vbd]
 status = "works"
 sim = { fps = 100, substeps = 10 }
+model = { rigid_gap = 0.01 }
 solver = { iterations = 1, rigid_body_contact_buffer_size = 512 }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [mujoco]
 status = "untested"
@@ -40,16 +45,18 @@ status = "works"
 # odd substep counts lose a substep per frame in this example's captured graph. The immediate response
 # overflows its rows and is 3x slower. The example gives Steel's belt a kinematic free root (see example.py).
 sim = { fps = 100, substeps = 2 }
+model = { rigid_gap = 0.01 }
 # propagation_constraint_max: the bags' belt and rail contacts need up to ~830 rows
 solver = { solve_mode = "matrix_free", iterations = 3, baumgarte = 1.0, articulated_contact_response = "propagation_colored", propagation_constraint_max = 4096 }
-checked = "2026-11-04, newton 7565a26b1, NVIDIA GeForce RTX 3090"
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
 status = "works"
 sim = { fps = 100, substeps = 4 }
-# collision_detector: the full bag set can briefly exceed 256 contacts at segment seams.
-solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, use_collision_detector = true, integrator = "moreau", collision_detector = { max_contacts_per_world = 384, max_contacts_per_pair = 4, max_triangle_pairs = 16384 }, dvi = { max_alternating_iterations = 1, bilateral_solve_interval = 1 } }
-checked = "2026-10-28, newton 7565a26b1, NVIDIA RTX A6000"
+model = { rigid_gap = 0.01 }
+# collision_pipeline: the solver runs Newton's pipeline itself, which the moreau integrator requires.
+solver = { dynamics_solver = "dvi", sparse_dynamics = true, sparse_jacobian = true, integrator = "moreau", collision_pipeline = { max_triangle_pairs = 16384 }, dvi = { max_alternating_iterations = 1, bilateral_solve_interval = 1 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"

@@ -25,6 +25,7 @@ import newton
 import newton.examples
 from newton.solvers import SolverMuJoCo, SolverVBD
 from common import presets
+from common.flat_shading import FlatTriangles
 
 
 @wp.kernel
@@ -64,6 +65,7 @@ class Example:
         self.viewer.set_camera(pos=wp.vec3(0.32, -0.42, 0.34), pitch=-24.0, yaw=136.0)
 
         builder = newton.ModelBuilder(gravity=(0.0, 0.0, 0.0))
+        self.preset.apply_rigid_gap(builder)
         SolverMuJoCo.register_custom_attributes(builder)
         SolverVBD.register_custom_attributes(builder)
         builder.default_particle_radius = 0.01
@@ -348,7 +350,12 @@ class Example:
 
     def render(self) -> None:
         self.viewer.begin_frame(self.sim_time)
+        if getattr(self, "_flat", None) is None:
+            # the soft grid's surface with hard edges; the viewer's smooth normals round the squeezed block.
+            # Created before the first log_state so the smooth surface is never drawn.
+            self._flat = FlatTriangles(self.viewer, self.model)
         newton.examples.log_coupled_view(self, self.contacts)
+        self._flat.log(self.state_0)
         self.viewer.end_frame()
 
     @staticmethod

@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-81 examples, 849 presets: 178 works, 3 unstable, 28 unsupported, 640 untested.
+83 examples, 870 presets: 184 works, 1 unstable, 30 unsupported, 655 untested.
 
 
 ## 00_basics
@@ -17,7 +17,7 @@ scene) and `none` (examples that build no physics solver).
 | [basic_multi_solver_overlay](shelf/00_basics/basic_multi_solver_overlay/presets.toml) | · | · | · | · | · | · | · | · | · | · | **xpbd_featherstone_mujoco_kamino ✅**, xpbd_featherstone_mujoco_kamino_steel ✅ |
 | [basic_pendulum](shelf/00_basics/basic_pendulum/presets.toml) | ✅ | · | · | · | · | · | **✅** | ✅ | · | · |  |
 | [basic_shapes](shelf/00_basics/basic_shapes/presets.toml) | ✅ | ✅ | · | · | · | · | **✅** | ✅ | · | · |  |
-| [basic_urdf](shelf/00_basics/basic_urdf/presets.toml) | ⚠️ | ⚠️ | · | · | · | · | **✅** | ✅ | · | · |  |
+| [basic_urdf](shelf/00_basics/basic_urdf/presets.toml) | ✅ | ✅ | · | · | · | · | **✅** | ✅ | · | · |  |
 | [body_limits](shelf/00_basics/body_limits/presets.toml) | — | — | — | — | — | — | **✅** | — | — | — |  |
 | [d6](shelf/00_basics/d6/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
 | [drives](shelf/00_basics/drives/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · | steel_off ✅ |
@@ -31,7 +31,7 @@ scene) and `none` (examples that build no physics solver).
 | Example | xpbd | vbd | mujoco | featherstone | semi_implicit | feather_pgs | steel | kamino | implicit_mpm | style3d | other |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [air_hockey](shelf/01_basic_contacts/air_hockey/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
-| [balance_bird](shelf/01_basic_contacts/balance_bird/presets.toml) | ✅ | ✅ | ✅ | ⚠️ | · | · | **✅** | ✅ | · | · |  |
+| [balance_bird](shelf/01_basic_contacts/balance_bird/presets.toml) | ✅ | ✅ | ✅ | ✅ | · | · | **✅** | ✅ | · | · |  |
 | [basic_conveyor](shelf/01_basic_contacts/basic_conveyor/presets.toml) | ✅ | ✅ | · | · | · | · | **✅** | ✅ | · | · |  |
 | [basic_conveyor_forces](shelf/01_basic_contacts/basic_conveyor_forces/presets.toml) | ✅ | ✅ | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [beer_pong](shelf/01_basic_contacts/beer_pong/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
@@ -70,6 +70,7 @@ scene) and `none` (examples that build no physics solver).
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [contacts_rj45_plug](shelf/03_mesh_sdf_contacts/contacts_rj45_plug/presets.toml) | · | **✅** | · | · | · | · | — | · | · | · | steel_vbd ✅ |
 | [franka_plate_rack](shelf/03_mesh_sdf_contacts/franka_plate_rack/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
+| [nist_assembly](shelf/03_mesh_sdf_contacts/nist_assembly/presets.toml) | · | · | · | · | · | · | ✅ | · | · | · | **steel_rolling ✅** |
 | [nut_bolt_hydro](shelf/03_mesh_sdf_contacts/nut_bolt_hydro/presets.toml) | ✅ | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [nut_bolt_sdf](shelf/03_mesh_sdf_contacts/nut_bolt_sdf/presets.toml) | ✅ | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [robot_panda_hydro](shelf/03_mesh_sdf_contacts/robot_panda_hydro/presets.toml) | · | · | ✅ | · | · | · | **✅** | · | · | · |  |
@@ -138,3 +139,9 @@ scene) and `none` (examples that build no physics solver).
 | [particle_pad_drawer](shelf/09_coupling/particle_pad_drawer/presets.toml) | · | · | · | · | · | · | · | · | · | · | semi_implicit_xpbd ✅, mujoco_xpbd ✅, **steel_xpbd ✅** |
 | [proxy_joint_gripper](shelf/09_coupling/proxy_joint_gripper/presets.toml) | · | · | · | · | · | · | · | · | · | · | mujoco_vbd ✅, **steel_vbd ✅** |
 | [shapes_onto_sand](shelf/09_coupling/shapes_onto_sand/presets.toml) | · | · | · | · | · | · | · | · | · | · | mujoco_implicit_mpm ✅, **steel_implicit_mpm ✅** |
+
+## 10_sensors
+
+| Example | xpbd | vbd | mujoco | featherstone | semi_implicit | feather_pgs | steel | kamino | implicit_mpm | style3d | other |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [tactile_gear_grasp](shelf/10_sensors/tactile_gear_grasp/presets.toml) | · | · | ⚠️ | · | · | · | **✅** | · | — | — |  |

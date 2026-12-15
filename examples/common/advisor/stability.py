@@ -78,11 +78,6 @@ CONSTRUCTION_FIXES = (
         "Contact torsion with the propagation response needs velocity_iterations=0.",
     ),
     (
-        r"nesterov_momentum requires solve_mode='serial'",
-        {"solver.solve_mode": "serial", "solver.articulated_contact_response": "immediate"},
-        "Nesterov momentum runs only in the serial immediate sweep.",
-    ),
-    (
         r"solve_mode='colored' requires articulated_contact_response='propagation'|colored.*requires.*propagation",
         {"solver.articulated_contact_response": "propagation"},
         "The colored sweep colors propagation rows; it needs the propagation response.",
@@ -91,6 +86,38 @@ CONSTRUCTION_FIXES = (
         r"propagation_constraint_max requires articulated_contact_response|propagation_constraint_max.*immediate",
         {"solver.propagation_constraint_max": None},
         "propagation_constraint_max applies only with the propagation response.",
+    ),
+    (
+        r"contact_warmstart=True does not support friction_mode=",
+        {"solver.contact_warmstart": False},
+        "Warm start would keep the largest load a jammed contact carried in the bisection friction search.",
+    ),
+)
+
+# Construction errors that only a scene change resolves: reported as critical flags, with what to change.
+CONSTRUCTION_FLAGS = (
+    (
+        r"steel:min_torsional_patch_radius needs ShapeFrictionMode\.SLIDING_TORSIONAL",
+        (
+            "Shapes with a positive steel:min_torsional_patch_radius need a friction mode with torsional friction: set "
+            "ShapeConfig.friction_mode=SLIDING_TORSIONAL (or SLIDING_TORSIONAL_ROLLING) on them, or import the "
+            "radius from USD physxCollision:minTorsionalPatchRadius, which sets the mode."
+        ),
+    ),
+    (
+        r"past the 2\*\*31 - 1 limit of their 32-bit indices",
+        (
+            "A per-world row or DOF buffer would pass 2**31 - 1 elements: split the worlds across several solvers or "
+            "reduce the capacity the error names; the message gives how many worlds fit."
+        ),
+    ),
+    (
+        r"Cholesky mass solve of a \d+-DOF articulation needs \d+ bytes of shared memory",
+        (
+            "An articulation is too large for the Cholesky mass solve's tiled triangular solve on this GPU: build the "
+            'solver with the articulated-body mass solve, kernel_overrides={"mass_solve": "articulated_body"}, as the '
+            "error says."
+        ),
     ),
 )
 
@@ -116,8 +143,18 @@ def recommend_stability(facts: dict) -> dict:
         return _out(actions, flags)
     if err and _missing_setting_fix(err, facts.get("solver_defaults") or {}, actions):
         return _out(actions, flags)
+    if err and "nesterov_momentum requires solve_mode='serial'" in err:
+        flags.append(
+            ("critical", "This Newton build restricts momentum to the serial sweep. "
+             "Use the shelf's pinned Newton to enable it on the requested solver path.")
+        )
+        return _out(actions, flags)
     if err and _construction_fix(err, actions):
         return _out(actions, flags)  # nothing else ran
+    for pattern, message in CONSTRUCTION_FLAGS if err else ():
+        if re.search(pattern, err):
+            flags.append(("critical", f"{message} ({err[:200]})"))
+            return _out(actions, flags)
     ep = facts.get("episode") or {}
     kw = facts.get("solver_kwargs") or {}
     settings = facts.get("settings") or {}
@@ -297,7 +334,6 @@ def cost_candidates(facts: dict, settings: dict) -> list[dict]:
     if (
         (model.get("free_bodies_world0") or 0) >= c["pile_free_bodies"]
         and not loops
-        and not kw.get("nesterov_momentum")
         and kw.get("articulated_contact_response") in (None, "immediate")
     ):
         colored = {"solver.solve_mode": "colored", "solver.articulated_contact_response": "propagation"}
@@ -665,7 +701,7 @@ def _rule_joint_limits(facts: dict, ep: dict, kw: dict, actions: list[Action], f
             Action(
                 "enable_joint_limits",
                 {"solver.enable_joint_limits": True},
-                f"{limited} DOFs have finite limits but SolverSteel's default is enable_joint_limits=False: the limits are "
+                f"{limited} DOFs have finite limits but SolverSteel ignores them unless enable_joint_limits=True: they are "
                 f"not simulated (largest excess this episode {excess:.3f}).",
                 ["Other solvers enforce authored limits; with them off, joints travel freely past them."],
                 "a few rows per limited DOF near its limit",
@@ -883,17 +919,11 @@ def _rule_mass_ratio(facts: dict, ep: dict, kw: dict, settings: dict, actions: l
             )
         )
         return
-    # A resting heavy-on-light stack: momentum on the serial immediate sweep, unless the scene is a pile that the
-    # colored sweep serves better, where the fix is more sweeps.
+    # Changing momentum leaves the sweep owner and its row schedule in place.
     has_momentum = "nesterov_momentum" in (facts.get("solver_params") or ["nesterov_momentum"])
     pile = ((facts.get("model") or {}).get("free_bodies_world0") or 0) >= c["pile_free_bodies"]
-    colored = kw.get("articulated_contact_response") == "propagation"
-    new = {
-        "solver.nesterov_momentum": True,
-        "solver.solve_mode": "serial",
-        "solver.articulated_contact_response": "immediate",
-    }
-    if kw.get("nesterov_momentum") or not has_momentum or pile or colored:
+    new = {"solver.nesterov_momentum": True}
+    if kw.get("nesterov_momentum") or not has_momentum or pile:
         # Momentum on (or not in this Newton): spend more sweeps, as iterations while they last.
         new = (
             {"solver.iterations": min(2 * its, c["iterations_max"])}
@@ -908,9 +938,9 @@ def _rule_mass_ratio(facts: dict, ep: dict, kw: dict, settings: dict, actions: l
             "extrapolates the impulses between sweeps and carries the load down the stack in fewer iterations.",
             [
                 "Six cubes, each 3x the one below (~270:1): 8 substeps x 16 iterations stands with momentum (10/12 one-minute "
-                "repeats) and topples without (top cube ends 0.35 m vs 0.85 m). On an impact scene momentum cost 5-29x."
+                "repeats) and topples without (top cube ends 0.35 m vs 0.85 m). Impact scenes also need a full-trajectory check."
             ],
-            "serial immediate sweep; momentum itself is cheap on small stacks",
+            "measure frame time at equal sweep counts on the selected solver",
             "the stack stands for the whole check",
             "warn",
         )

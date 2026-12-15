@@ -122,8 +122,11 @@ class Example:
         q_base = wp.transformf((0.0, 0.0, 0.1), q_b)
         q_base = np.array(q_base)
         q_base = np.tile(q_base, (self.world_count, 1))
+        # Worlds do not collide, so place them on a grid at the same height: stacked 0.2 m apart, world 4095
+        # would start 819 m up and a many-world run would mostly measure free fall.
+        side = int(np.ceil(np.sqrt(self.world_count)))
         for w in range(self.world_count):
-            q_base[w, :3] += np.array([0.0, 0.0, 0.2]) * float(w)
+            q_base[w, :2] += 0.5 * np.array([w % side, w // side], dtype=np.float32)
         self.base_q.assign(q_base)
         if self.preset.name == "kamino":
             reset_config = newton.solvers.SolverKamino.ResetConfig(
@@ -160,17 +163,15 @@ class Example:
 
     def build_solver(self):
         """Build the solver and everything bound to its instance; the tuner calls this again to swap it."""
-        if self.preset.name == "kamino":
-            # Create and configure settings for SolverKamino and the collision detector
-            solver_config = self.preset.make_config(self.model)
-            solver_config.collision_detector.max_contacts = 32 * self.model.world_count
-            self.solver = newton.solvers.SolverKamino(model=self.model, config=solver_config)
-        else:
-            self.solver = self.preset.make_solver(self.model)
+        self.solver = self.preset.make_solver(self.model)
 
-        # Create the contacts data container and the solver observables
-        self.collision_pipeline = newton.CollisionPipeline(self.model)
-        self.contacts = self.collision_pipeline.contacts()
+        # The example runs Newton's collision pipeline unless the solver owns one
+        if self.solver.collision_pipeline is not None:
+            self.collision_pipeline = None
+            self.contacts = self.solver.contacts
+        else:
+            self.collision_pipeline = newton.CollisionPipeline(self.model)
+            self.contacts = self.collision_pipeline.contacts()
         self.solver_observables = self.solver.observables(
             contacts=self.contacts, kinds={self.solver.ObservableKind.CONTACT_F}
         )
@@ -187,14 +188,13 @@ class Example:
         for substep in range(self.sim_substeps):
             self.state_0.clear_forces()
             self.viewer.apply_forces(self.state_0)
-            if self.preset.name != "kamino":
-                # Kamino runs its own collision detector; the other solvers take Newton's pipeline contacts
+            if self.collision_pipeline is not None:
                 self.collision_pipeline.collide(self.state_0, self.contacts)
             self.solver.step(
                 self.state_0,
                 self.state_1,
                 self.control,
-                self.contacts,
+                None if self.collision_pipeline is None else self.contacts,
                 self.sim_dt,
                 observables=self.solver_observables,
             )
@@ -223,7 +223,9 @@ class Example:
         self.viewer.end_frame()
 
     def test_final(self):
-        pass  # TODO: Add some assertions here once we have a more meaningful test scenario
+        """Verify final body poses and velocities remain finite."""
+        assert np.isfinite(self.state_0.body_q.numpy()).all(), "Body poses must remain finite"
+        assert np.isfinite(self.state_0.body_qd.numpy()).all(), "Body velocities must remain finite"
 
     @staticmethod
     def create_parser():

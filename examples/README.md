@@ -9,11 +9,13 @@ with a solver preset for every solver that can run it.
 cable and soft-body scenes), recorded, and set in as a miniature. The camera passes from room to room
 through the shelves to `jenga`, `franka_shirt_fold_stack` and `crane_wrecking_ball`.*
 
-The shelf holds 81 examples. 45 are Newton's own examples from the pinned Newton revision (see *Setup*), sorted
+The shelf holds 82 examples. 45 are Newton's own examples from the pinned Newton revision (see *Setup*), sorted
 by the feature they exercise rather than by solver. 27 are scenes from
 [steel-webgpu](https://github.com/skild-ai/steel-webgpu) that Newton has no example for (see *Ported scenes*).
 The other 9 are the shelf's own: three closed-loop mechanisms and six scenes adapted from
-MuJoCo's `model/` directory (`mjorg_*`). Newton examples that simulate only cloth, soft bodies, MPM or particles,
+MuJoCo's `model/` directory (`mjorg_*`). `nist_assembly` is a standalone Newton port of the NIST assembly demo in
+[isaac-sim/IsaacLab#9177](https://github.com/isaac-sim/IsaacLab/pull/9177); it runs a pretrained policy and needs
+`uv sync --extra policy` for torch. Newton examples that simulate only cloth, soft bodies, MPM or particles,
 with no rigid or articulated part for Steel, are left out. More examples are being validated with Steel and will be
 added.
 Every Newton example runs exactly as it does in Newton, but its solver settings live in a `presets.toml` next to it
@@ -33,7 +35,7 @@ uv run python -m shelf list
 ```
 
 Newton is pinned in `pyproject.toml` to a revision of [skild-ai/newton](https://github.com/skild-ai/newton), a
-Newton development fork, until the changes these examples need are in a Newton release. A GPU with CUDA is recommended; most examples also run on CPU.
+Newton development fork, until the changes these examples need are in a Newton release. A GPU with CUDA is recommended (the locked Warp 1.19 needs an NVIDIA Turing or newer GPU and an R580 or newer driver); most examples also run on CPU.
 
 ## Three ways to run an example
 
@@ -68,7 +70,10 @@ uv run python -m shelf play basic_pendulum --viewer usd --output-path pendulum.u
 
 **Throughput**: headless, at a world count you choose. Reports frame and substep time (mean, median,
 p95), throughput in frames, world-frames and world-substeps per second, and GPU memory (the process
-total and Warp's peak allocations).
+total and Warp's peak allocations). It also warns when the run dropped contacts (contact reduction overflow or a full
+rigid contact buffer) or ended with non-finite poses: a broken scene is often cheap to step, so its throughput looks
+good. The JSON records this as `healthy` and `health`, and `contact_buffers_checked` says how many contact buffers
+the check found (0 means contacts were not checked).
 
 ```bash
 uv run python -m shelf bench robot_cartpole --world-count 4096
@@ -104,8 +109,8 @@ effect, from cheapest up:
 
 | tier | what Apply does | settings |
 | --- | --- | --- |
-| live | sets the attribute the solver or example reads every step | `sim.fps`, `sim.substeps`, and per solver: XPBD `iterations` and the three `*_relaxation`; VBD `iterations`, `friction_epsilon`; SemiImplicit `angular_damping`, `friction_smoothing`, `enable_tri_contact`, `joint_mimic_ke/kd`; Featherstone `update_mass_matrix_interval`; Style3D `iterations`, `linear_iterations`; Steel `iterations`, `enable_restitution`; MuJoCo `iterations`, `ls_iterations`, `tolerance`, `ls_tolerance`, `update_data_interval`; implicit MPM `max_iterations`, `tolerance`; coupled `rho`, `gamma`, `iterations`, `contact_matching_force_scale` |
-| model | writes the Model array (entries still holding the old value) and calls `notify_model_changed` | `model.default_shape_cfg.*`, `model.default_joint_cfg.target_*`, `model.joint_target_ke/kd`, `model.soft_contact_*`, `model.cloth.tri_*` and `cloth.spring_*` |
+| live | sets the attribute the solver or example reads every step | `sim.fps`, `sim.substeps`, and per solver: XPBD `iterations` and the three `*_relaxation`; VBD `iterations`, `friction_epsilon`; SemiImplicit `angular_damping`, `enable_tri_contact`, `joint_mimic_ke/kd`; Featherstone `update_mass_matrix_interval`; Style3D `iterations`, `linear_iterations`; Steel `iterations`, `enable_restitution`; MuJoCo `iterations`, `ls_iterations`, `tolerance`, `ls_tolerance`, `update_data_interval`; implicit MPM `max_iterations`, `tolerance`; coupled `rho`, `gamma`, `iterations`, `contact_matching_force_scale` |
+| model | writes the Model array (entries still holding the old value) and calls `notify_model_changed` | `model.default_shape_cfg.*`, `model.rigid_gap`, `model.default_joint_cfg.target_*`, `model.joint_target_ke/kd`, `model.soft_contact_*`, `model.cloth.tri_*` and `cloth.spring_*` |
 | swap | builds a new solver on the running model and states (only the warm start is lost) | every other `solver.*` and `entries.*.solver.*` key: capacities, modes, Kamino and coupled configs |
 | rebuild | constructs the example again | every other `model.*` key, `collision.*` except Kamino's `interval`, and the Steel tabletop demos, which build their solver inside Newton |
 
@@ -193,6 +198,7 @@ shelf/
     07_articulations/             robots: arms, legs, hands, controllers
     08_thin_shells_and_rods/      cables
     09_coupling/                  two solvers in one scene
+    10_sensors/                   reading contact: tactile pads
 ```
 
 Each example folder holds `example.py` and `presets.toml`.

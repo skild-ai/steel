@@ -3,6 +3,8 @@
 How to pick settings for Newton's Steel solver (`newton.solvers.SolverSteel`) so a scene is correct first and
 fast second, and how to check that it is. Every number here was measured; section 11 says on what.
 
+The shelf now uses Nesterov momentum by default on CUDA. Set `solver.nesterov_momentum=false` to compare plain sweeps on the same solver path. The historical calibration measurements below name the build they used.
+
 The guide has two halves:
 
 - **Sections 1-5: getting a scene right.** A fast decision procedure (symptom, likely cause, setting to try, how
@@ -14,17 +16,22 @@ The guide has two halves:
 **Which Newton.** Steel is in Newton's `newton.solvers`. Two builds are in use and they spell two options
 differently:
 
-| Option | skild-ai/newton `f6fc82a8b` (the examples' pin; these numbers come from it) | upstream Newton main (2026-11) |
+| Option | skild-ai/newton `f6fc82a8b` (historical calibration build) | upstream Newton main (2026-11) |
 |---|---|---|
 | sweep order | `solve_mode="serial"` (default) or `"colored"` | `solve_mode="matrix_free"` (default) |
 | colored propagation | `solve_mode="colored"` + `articulated_contact_response="propagation"` | `articulated_contact_response="propagation_colored"` |
-| Nesterov momentum | `nesterov_momentum=True` | not yet (open PR newton-physics/newton#5229) |
+| Nesterov momentum | `nesterov_momentum=True` (off by default at `f6fc82a8b`; on by default on CUDA at the current pin) | `nesterov_momentum`, on by default on CUDA |
 | contact adhesion | `steel:adhesion` shape attribute | not yet |
 
 On `f6fc82a8b` the old names still work and warn (`matrix_free` maps to `serial`, `propagation_colored` to colored
 propagation, `split` runs `serial`). Use the spelling your installed `SolverSteel.__init__` accepts; the
 advisor detects it. Code citations below are to `newton/_src/solvers/steel/solver_steel.py` (`ss:`) at
-`f6fc82a8b` unless they say otherwise.
+`f6fc82a8b` unless they say otherwise. The examples' current pin spells every option as `f6fc82a8b` does but
+turns `nesterov_momentum` on by default on CUDA, sizes `articulation_constraint_max` and, under the immediate
+response, `free_body_constraint_max` from the model unless they are given, takes free-body spin and rolling friction
+from shape friction modes instead of `steel:condim`, and releases velocity-limit impulses once a DOF slows
+(`velocity_limit_mode="releasable"`); Newton 1.9.0 has the same spellings, Nesterov momentum (off by default), the
+articulation sizing and the friction modes.
 
 **Hardware.** One NVIDIA RTX PRO 6000 Blackwell per measurement.
 
@@ -51,7 +58,7 @@ Start a new scene from these, then run the loop in section 2.
 | Setting | Start with | Why |
 |---|---|---|
 | `row_watermark` | `True` while tuning | Costs almost nothing; without it you cannot size capacities (section 4.1). |
-| row capacities | measured, 1.3-2x the requested high-water mark | Defaults are 32 articulation rows, 512 free-body rows, and their sum (544) for propagation. Four of 105 audited scenes dropped rows at default capacities; three of them showed nothing on video. |
+| row capacities | measured, 1.3-2x the requested high-water mark | Defaults are 512 free-body rows, an articulation family sized from the model (32 to 256 rows; a fixed 32 when these scenes were audited), and their sum for propagation. Four of 105 audited scenes dropped rows at the fixed defaults; three of them showed nothing on video. |
 | `enable_joint_limits`, `drive_mode` | `True` if the model authors limits; `drive_mode="rows"` for PhysX-like clamped drives | Steel's default is `enable_joint_limits=False` (authored limits are not simulated at all), and `drive_mode="augmented"` leaves implicit drive reactions unbounded. |
 | `shape_margin` vs `shape_gap` | `shape_margin=0.0`; set detection via `shape_gap` / `rigid_gap` (1-2 mm for thin grasped walls) | `shape_margin` (`newton:contactMargin`, PhysX `restOffset`) inflates both surfaces outward and leaves a `margin_a + margin_b` resting gap (2 mm leaves a 4 mm floating grasp). |
 | `solve_mode`, `articulated_contact_response` | serial + immediate for articulated robots and small scenes; colored + propagation for piles of free bodies | Colored propagation won on every large free-body pile timed and lost on robots and small scenes (section 6.2). Loop-closing joints need immediate. |
@@ -124,7 +131,7 @@ Work top to bottom: an earlier row makes the later rows' numbers meaningless.
 |---|---|---|---|---|
 | The solver will not build: `Loop-closing joints are not supported with articulated_contact_response=...` | loop joints under propagation | `articulated_contact_response="immediate"`, serial | builds | serial |
 | `contact torsion ... requires contact_torsion_device=True`, or `Contact torsion graph capture requires contact_torsion_device=True` | shapes author `steel:min_torsional_patch_radius` | `contact_torsion_device=True` (and `velocity_iterations=0` with propagation) | builds; torsion rows fit (section 4.8) | small |
-| `nesterov_momentum requires solve_mode='serial' ...` | momentum outside the serial immediate sweep | serial + immediate | builds | see 6.4 |
+| `nesterov_momentum requires solve_mode='serial' ...` | historical Newton build | use the shelf's pinned Newton | requested sweep builds | see 6.4 |
 | `SolverSteel has no argument(s) [...]` | option renamed or removed in your Newton | drop it, find its replacement | builds | - |
 | Kernels fail to build with very large capacities under immediate | more rows than one world's immediate kernels hold | colored propagation, size `propagation_constraint_max` | builds, no overflow | often faster on piles |
 | `check_constraint_capacity()` raises; "overflow ... dropped rows" warning; `*_overflow_world_steps > 0` | row capacity too small | size from the requested mark (section 4.1) | rerun: zero overflowing world-steps | +0-22% (dropped rows now solved) |
@@ -158,8 +165,8 @@ grasp slip, warm-start bursts and match rates, and the failed check.
 
 | Family | Option (default) | Holds |
 |---|---|---|
-| articulation (dense) | `articulation_constraint_max` (32) | joint limits, mimic and loop rows, joint friction, drive rows with `drive_mode="rows"`, dense torsion rows; under the immediate response also every contact of an articulated body; under propagation, contacts within one articulation |
-| free body | `free_body_constraint_max` (512) | free-body contacts under the immediate response; under propagation only free-body velocity-limit rows |
+| articulation (dense) | `articulation_constraint_max` (`None`: sized from the model, 32 to 256) | joint limits, mimic and loop rows, joint friction, drive rows with `drive_mode="rows"`, dense torsion rows; under the immediate response also every contact of an articulated body; under propagation, contacts within one articulation |
+| free body | `free_body_constraint_max` (`None`: sized from the model, 512 to 1024 under the immediate response, else 512) | free-body contacts under the immediate response; under propagation only free-body velocity-limit rows |
 | propagation | `propagation_constraint_max` (`None`: the other two summed) | every contact under propagation except same-articulation ones, free bodies included, plus one spare row per positive-torsion-radius contact |
 
 `propagation_constraint_max` may only be set with the propagation response (`ValueError` otherwise, ss:2901). A
@@ -174,7 +181,7 @@ the capacity), `*_raw_high_water` (requested rows), `*_dropped_contact_rows_high
 **Size.**
 - Never size from `*_high_water`: it stops at the capacity (an overflowing box stack read 544).
 - While a family overflows, `*_raw_high_water` undercounts: the dropped contacts change the dynamics. The same
-  20-box stack requested 1,009-1,020 rows at the default 544 and 1,038 with room; a 20-substep projectile scene
+  20-box stack requested 1,009-1,020 rows at the then-default 544 and 1,038 with room; a 20-substep projectile scene
   705 against 713. Raise an overflowing family to about 2x its requested mark, rerun, then keep 1.3x headroom
   over the mark measured without overflow.
 - Measured fixes: the box stack 1,038 -> 1,344 propagation rows; the projectile scene 713 -> 896; a pinch grip
@@ -252,7 +259,8 @@ Two different limits look alike ("more substeps fixed it"), and they want opposi
 fails if a cube drops 5 cm. On a 6x6 grid of substeps {1,2,3,4,6,8} x iterations {4..24} at 256 worlds:
 
 - without momentum only 8 x 24 passed (192 sweeps per frame); every cell under 192 sweeps dropped the stack;
-- with `nesterov_momentum=True` (serial immediate) the pass boundary was about **96 sweeps per frame,
+- with `nesterov_momentum=True` (serial immediate at `f6fc82a8b`; the CUDA default and available for every sweep at
+  the current pin) the pass boundary was about **96 sweeps per frame,
   whatever the split**: 4 x 24, 6 x 16 and 8 x 12 passed, 8 x 8 and 6 x 12 failed;
 - at 16,384 worlds 1 x 88 ran 616k world-frames/s, 4 x 24 449k, the original 8 x 16 307k: once the requirement
   is a number of sweeps, spend it as iterations in the fewest substeps. With momentum off, the top cube ended
@@ -360,9 +368,9 @@ for a uniform disk of radius `R`).
   A fixed `joint_limit_activation_gap=0.1` builds limit rows only near a limit and was 8-40% faster than the
   speed-aware default on 8 scenes. A joint that can cross the gap in one step misses its row: keep the gap above
   2 x max |qd| x dt.
-- **Joint damping** is explicit on the build measured: it is unstable when `dt * damping / m_eff > 2` (light
-  links next to strong damping). Keep it below that per DOF (raise armature or substeps). An implicit damping
-  integration is proposed upstream (newton-physics/newton#5010).
+- **Joint damping** was explicit on the build measured (`f6fc82a8b`): it was unstable when
+  `dt * damping / m_eff > 2` (light links next to strong damping). The examples' current pin integrates passive
+  damping implicitly (newton-physics/newton#5010), so that limit is gone; passive springs stay explicit.
 - **Adhesion** (`steel:adhesion`, `f6fc82a8b` only): pull per shape pair within the pair's gap, friction bounded by
   `mu (N + A)`. Any adhesive shape forces the generic dense path (+14% on a legged scene); it is rejected with
   sleeping, compliance, regularization and contact torsion.
@@ -431,7 +439,7 @@ never which physics it solves.
 |---|---|
 | sizing capacities that overflowed | +0-22% (the rows are now solved) |
 | heavy impactor: 2x substeps x 2x iterations + baumgarte 0.5 | 2.6-2.8x |
-| `nesterov_momentum` | +7-16% per sweep (legged +15%, contact D6 +7.1%), and it bypasses the sparse mass, sparse-diagonal, local and paired-factor fast paths; off is bit-identical |
+| `nesterov_momentum` | +7-16% per sweep (legged +15%, contact D6 +7.1%), on the historical build, which bypassed several specialized paths; the current CUDA solver retains the selected path |
 | `contact_regularization=0.01` | ~0.015 mm extra resting penetration at 60 Hz x 3 |
 
 ---
@@ -452,12 +460,12 @@ can change between steps; everything else is fixed at construction. Two limits a
 | Option | Default | What it does | Tune when |
 |---|---|---|---|
 | `solve_mode` | `"serial"` | Gauss-Seidel order: one fused per-world kernel, or per-step colouring of propagation rows | colored for piles (requires propagation) |
-| `articulated_contact_response` | `"immediate"` | dense `H^-1 J^T` rows, or 6-wide body rows through the articulated-body factorization | propagation for colored; immediate for loops, momentum |
+| `articulated_contact_response` | `"immediate"` | dense `H^-1 J^T` rows, or 6-wide body rows through the articulated-body factorization | propagation for colored; immediate for loops |
 | `iterations` | 12 | sweeps per substep | convergence-limited scenes, loops, grasps |
 | `baumgarte` | 0.2 | position correction of contact and limit rows | up to 0.5 for sinking under heavy loads |
 | `relaxation` | 1.0 | SOR factor | 0.6 helped a momentum rope; above 1 hurt a heavy impactor |
-| `articulation_constraint_max` | 32 | dense rows per world | from watermarks |
-| `free_body_constraint_max` | 512 | free-body rows per world (immediate) | from watermarks |
+| `articulation_constraint_max` | `None` (from the model, 32-256) | dense rows per world; `None` sizes it from joint rows and estimated dense contacts | from watermarks |
+| `free_body_constraint_max` | `None` (from the model, 512-1024) | free-body rows per world (immediate) | from watermarks |
 | `propagation_constraint_max` | `None` (sum) | propagation rows per world | from watermarks; propagation only |
 | `row_watermark` | `False` | high-water counters for `constraint_row_watermarks()` | on while tuning |
 | `enable_joint_limits` | `False` | limit rows | on when limits are authored |
@@ -470,7 +478,7 @@ can change between steps; everything else is fixed at construction. Two limits a
 | `enable_restitution` | `True` | restitution targets above `restitution_velocity_threshold` (0.5 m/s) | |
 | `contact_torsion_device` | `False` | device torsion rows (graph capture) | on whenever torsion radii are authored |
 | `propagation_color_order` | `"contact"` | colour order | leave it; time another order on the scene |
-| `nesterov_momentum` | `False` | Nesterov extrapolation of impulses between sweeps, with gradient restart | resting stacks, large mass ratios, long chains (serial immediate, CUDA) |
+| `nesterov_momentum` | on for CUDA | Nesterov extrapolation of impulses between sweeps, with gradient restart | resting stacks, large mass ratios, long chains on CUDA |
 | `contact_gap_gate` | `None` | drops rows of contacts beyond this gap | 0 for speculative rows that never engage |
 | `contact_friction_gap_max` | `None` | friction rows only within this gap | `-inf` for a frictionless scene (at construction; see above) |
 | `enable_sleeping` | `False` | island sleeping | settling scenes (excludes warm start) |
@@ -480,9 +488,7 @@ can change between steps; everything else is fixed at construction. Two limits a
 
 **Nesterov momentum.** Each sweep after the first extrapolates impulses by `(k-1)/(k+2)` along the previous
 sweep's change; it restarts when the last correction opposes the extrapolation and when friction rows switch on
-(ss:16699). Velocity-limit rows are not extrapolated; contact and position-limit rows are. It requires
-`solve_mode="serial"`, `articulated_contact_response="immediate"`, `row_schedule="interleaved"` and CUDA
-(ss:2843-2850). Measure convergence on the scene before lowering iterations because of it: a better-converged
+(ss:16699). Velocity-limit rows are not extrapolated; contact and position-limit rows are. CUDA supports momentum on the selected serial, colored, immediate or propagation sweep, including phased and fused solves. Measure convergence on the scene before lowering iterations because of it: a better-converged
 solve also changes contact forces, so recheck force-sensitive tasks.
 
 ---
@@ -626,7 +632,7 @@ also turns on authored joint limits wherever a preset leaves them off.
 
 ## 11. Sources and provenance
 
-- **Newton.** skild-ai/newton `f6fc82a8b` (the revision `examples/pyproject.toml` pins), files under
+- **Newton.** skild-ai/newton `f6fc82a8b` (the revision `examples/pyproject.toml` pinned through v0.2.0), files under
   `newton/_src/solvers/steel/` and `newton/_src/sim/collide.py`, `newton/_src/geometry/contact_match.py`; upstream
   Newton main `0679304` (2026-11-04) for the spelling differences. Upstream issues and PRs cited by number are on
   newton-physics/newton.
