@@ -5,7 +5,7 @@
    Schematic: defects exaggerated; the travel inset is a sketch, not data. */
 SteelViz.register("loophealth", (root, lib) => {
   const { css, el, text } = lib;
-  const f = lib.frame(root, `<svg class="vizsvg" viewBox="0 0 640 404" role="img" aria-label="Four panels on one four-bar: an open closure gap, a hinge-axis misalignment, the closure's reaction force, and a mechanism stuck near a dead centre whose travel falls short of a reference."></svg>`);
+  const f = lib.frame(root, `<svg class="vizsvg" viewBox="0 0 640 404" role="img" aria-label="Four panels on one four-bar: an open closure gap, a hinge-axis misalignment, the reaction wrench at a tree joint, and a mechanism stuck near a dead centre whose travel falls short of a reference."></svg>`);
   const svg = f.querySelector("svg");
   const a = 1.0, b = 2.6, c = 2.1, d = 2.8, S = 30;
   function pose(th) {
@@ -59,7 +59,7 @@ SteelViz.register("loophealth", (root, lib) => {
     svg.appendChild(el("line", { x1: ox2, y1: oy2 + 48, x2: ox2, y2: oy2 - 62, stroke: fg, "stroke-width": 1.4, "stroke-dasharray": "5 3" }));
     svg.appendChild(el("line", { x1: ox2 - 11, y1: oy2 + 46, x2: ox2 + 15, y2: oy2 - 60, stroke: warn, "stroke-width": 1.6 }));
     svg.appendChild(el("path", { d: `M${ox2},${oy2 - 40} A40 40 0 0 1 ${ox2 + 9.5},${oy2 - 39}`, fill: "none", stroke: warn, "stroke-width": 1.4 }));
-    text(svg, ox2 - 6, oy2 + 60, "parent axis", { "text-anchor": "end", "font-size": 10 });
+    text(svg, ox2 + 8, oy2 + 60, "parent axis", { "font-size": 10 });
     text(svg, ox2 + 14, oy2 - 28, "child axis", { fill: warn, "font-size": 10 });
     svg.appendChild(el("circle", { cx: ox2, cy: oy2, r: 4, fill: css("--bg"), stroke: fg, "stroke-width": 1.6 }));
     panelText(462, 34, "ALIGNED?", "Hinge-axis error", ["axis_error [rad], hinge", "rotation_error, weld"], ["axes meant to be parallel", "should be exact copies"]);
@@ -67,15 +67,16 @@ SteelViz.register("loophealth", (root, lib) => {
     svg.appendChild(el("line", { x1: 20, x2: 620, y1: 196, y2: 196, stroke: css("--rule") }));
     svg.appendChild(el("line", { x1: 320, x2: 320, y1: 18, y2: 374, stroke: css("--rule") }));
 
-    // 3. Reaction force at the closure.
+    // 3. Joint reaction forces: body_parent_f is the wrench through each body's inbound tree joint, here the
+    //    coupler's joint at B. Closure impulses enter that wrench; the closing hinge has no reading of its own.
     const A3 = at(24, 340);
     ground(A3);
     bar(A3, [0, 0], P.B); bar(A3, P.B, P.C); bar(A3, [d, 0], P.C);
-    pin(A3, [0, 0]); pin(A3, P.B); pin(A3, [d, 0]); pin(A3, P.C, hot, 5);
-    const q3 = A3(P.C);
-    arrowTo(q3[0] - 4, q3[1] - 4, q3[0] - 34, q3[1] - 30, hot, 2.2);
-    text(svg, q3[0] - 34, q3[1] - 38, "closure force", { fill: hot, "text-anchor": "middle", "font-size": 10 });
-    panelText(140, 224, "RIGHT FORCES?", "Reaction force", ["body_parent_f, along the", "closure rows' directions"], ["pre-elimination leaves the", "closure reactions out"]);
+    pin(A3, [0, 0]); pin(A3, [d, 0]); pin(A3, P.C); pin(A3, P.B, hot, 5);
+    const q3 = A3(P.B);
+    arrowTo(q3[0] - 3, q3[1] - 5, q3[0] - 15, q3[1] - 30, hot, 2.2);
+    text(svg, q3[0] - 16, q3[1] - 38, "joint wrench", { fill: hot, "font-size": 10 });
+    panelText(140, 224, "RIGHT FORCES?", "Joint reaction forces", ["body_parent_f: wrench at", "each body's inbound joint"], ["closure impulses included;", "no per-closure reaction"]);
 
     // 4. Stuck: near the dead centre the loop holds its gap but stops moving. Inset: travel against a reference.
     const A4 = at(334, 340), D4 = pose(thDead + 0.05);

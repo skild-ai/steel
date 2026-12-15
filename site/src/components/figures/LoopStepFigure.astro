@@ -40,9 +40,8 @@ const { n } = Astro.props;
 	<text x="20" y="474" class="tm">green: the closure rows' solve · dashed: optional</text>
 </svg>
 	<Fragment slot="caption">
-		The iterative sweep solves the closure rows for impulses, one row at a time and together with every other row;
-		pre-elimination first projects a small articulation's closure and mimic rows jointly. The direct solver solves
-		all closures at once in velocity space and leaves only the other rows to a sweep. Velocity-only iterations and
-		the propagation response are left out.
+		Compare where each solver handles the closure rows: inside the sweep with every other row, projected before
+		it, or solved all at once with only the other rows left to the sweep. Velocity-only iterations and the
+		propagation response are not drawn.
 	</Fragment>
 </Figure>

@@ -49,8 +49,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	<rect x="584" y="200" width="96" height="58" rx="5" class="box"/><text x="632" y="224" text-anchor="middle" class="tb">Final</text><text x="632" y="242" text-anchor="middle" class="tb">settings</text>
 </svg>
 	<Fragment slot="caption">
-		The reference is the same scene with twice the substeps; a jam shows as travel short of it. A cheaper change
-		that fails health is undone before the next one. The same loop is the
+		The reference run uses twice the substeps; a jam shows as travel short of it. Undo a change that fails health
+		before trying the next. The same loop is the
 		<a href={`${base}/workflows/build-a-looped-mechanism/`}>build-a-looped-mechanism</a> workflow, step by step.
 	</Fragment>
 </Figure>
