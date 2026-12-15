@@ -18,11 +18,12 @@ status = "untested"
 status = "untested"
 
 [mujoco]
-status = "untested"
-# SolverMuJoCo turns the 181 closures into 362 CONNECT equalities; build_solver writes eq_solref / eq_solimp to all
-# of them. "discrete" (MJWarp's backward-Euler integrator) with a stiff, flat equality impedance (timeconst 1 ms,
-# damping ratio 1, solimp 0.999) holds them at 1 substep: under "discrete" the 2 dt refsafe clamp does not apply to
-# equalities (implicitfast needed 32 substeps for 3.5 mm in the P39 tuning). The solve converges in one Newton
+status = "works"
+# SolverMuJoCo turns the 181 closures into 362 CONNECT equalities (plus an inactive weld it keeps for a kinematic
+# root); build_solver writes eq_solref / eq_solimp to all 363, as the study did. "discrete" (MJWarp's backward-Euler
+# integrator) with a stiff, flat equality impedance (timeconst 1 ms, damping ratio 1, solimp 0.999) holds them at 1
+# substep: under "discrete" the 2 dt refsafe clamp does not apply to equalities (implicitfast needed 32 substeps for
+# 3.5 mm in the P39 tuning). The solve converges in one Newton
 # iteration (equality rows only), so iterations stay at their defaults. njmax = 1088 is the measured constraint row
 # count (1086) + 2; nconmax = 16 (nothing collides). These are the many-closure scaling study's settings
 # (mj_discrete_s1_tc1ms_dr1_si0.999_nj1088, job prefix mcz_flw_, newton main ef410d6e, warp 1.20.0, RTX PRO 6000,
@@ -33,6 +34,7 @@ status = "untested"
 sim = { fps = 60, substeps = 1 }
 solver = { integrator = "discrete", njmax = 1088, nconmax = 16 }
 model = { eq_solref = [0.001, 1.0], eq_solimp = [0.999, 0.999, 0.001, 0.5, 2.0] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
 [featherstone]
 status = "untested"
@@ -44,7 +46,7 @@ status = "untested"
 status = "untested"
 
 [steel]
-status = "untested"
+status = "works"
 # 905 closure rows in one 360-DOF articulation (articulation_constraint_max = 5 per revolute closure + 16). The
 # closures are solved directly: one sparse Cholesky factor of K = H~ + J^T W J per world (closure_direct_factor =
 # "sparse", static min-degree pattern) instead of PGS sweeps, so 1 substep x 1 iteration closes them, with row
@@ -60,9 +62,10 @@ status = "untested"
 # 196,608 worlds run out of GPU memory. PGS sweeps are 100-240x slower here (P39: 1 x 128 Nesterov sweeps, 167 ms).
 sim = { fps = 60, substeps = 1 }
 solver = { iterations = 1, baumgarte = 1.3, drive_stiffness_theta = 1.0, parallel_tree = true, reuse_kinematics = true, update_mass_matrix_interval = 16, articulation_constraint_max = 921, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_eps = 1e-4, mass_solve = "articulated_body" } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
 [kamino]
-status = "untested"
+status = "works"
 # The earworm example's SCC settings (sparse dynamics and Jacobian, CR with 9 iterations, tolerance 1e-5,
 # regularization 1e-8, 4 alternations, 3 sweeps) with the Baumgarte alpha raised from 0.1 to 1.0, the accuracy lever
 # (P39: 1 substep, alpha 0.1 / 0.5 / 1.0 gives 3.2 / 0.70 / 0.36 mm), and the bilateral block solved by the
@@ -76,6 +79,7 @@ status = "untested"
 # 1 world but stops at 1,024 worlds.
 sim = { fps = 60, substeps = 2 }
 solver = { dynamics_solver = "scc", sparse_jacobian = true, sparse_dynamics = true, use_fk_solver = false, constraints = { alpha = 1.0, beta = 0.011, gamma = 0.015 }, dynamics = { preconditioning = false, linear_solver_type = "CR", linear_solver_kwargs = { maxiter = 9 } }, scc = { bilateral_solver_type = "LDL", bilateral_solver_kwargs = {}, tolerance = 1e-5, regularization = 1e-8, max_alternating_iterations = 4, inequality_sweeps_per_iteration = 3, bilateral_solve_interval = 1 } }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
 [implicit_mpm]
 status = "untested"

@@ -305,7 +305,8 @@ class Example:
         """Build the solver and everything bound to its instance; the tuner calls this again to swap it."""
         self.solver = self.preset.make_solver(self.model)
         if self.preset.kind == "mujoco":
-            # the 362 CONNECT equalities SolverMuJoCo makes of the closures take the preset's impedance
+            # all 363 equalities take the preset's impedance: the 362 CONNECTs SolverMuJoCo makes of the closures and
+            # its inactive weld for a kinematic root (the study's probe set all of them the same way)
             m = self.solver.mjw_model
             for key, array in (("eq_solref", m.eq_solref), ("eq_solimp", m.eq_solimp)):
                 value = self.preset.model.get(key)
