@@ -15,7 +15,7 @@
 #
 # Usage:
 #     python shelf/05_looped_linkages/loop_hoberman_sphere/reference_tier_h.py          # writes reference_tier_h.npz
-#     python shelf/05_looped_linkages/loop_hoberman_sphere/reference_tier_h.py --compare OTHER.npy
+#     python shelf/05_looped_linkages/loop_hoberman_sphere/reference_tier_h.py --compare OTHER.npy  # compares, writes nothing
 #
 ###########################################################################
 
@@ -108,15 +108,19 @@ def main():
     ap = argparse.ArgumentParser(description="write reference_tier_h.npz (the scaling study's tier-H reference)")
     ap.add_argument("--substeps", type=int, default=2)
     ap.add_argument("--frames", type=int, default=200)
-    ap.add_argument("--out", default=str(HERE / "reference_tier_h.npz"))
-    ap.add_argument("--compare", help="a .npy of phi or a reference .npz to compare with")
+    ap.add_argument("--out", help="where to write (default: the shipped reference_tier_h.npz, unless --compare)")
+    ap.add_argument("--compare", help="a .npy of phi or a reference .npz to compare with; writes only with --out")
     args = ap.parse_args()
     phi = generate(args.substeps, args.frames)
-    pathlib.Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     if args.compare:
         other = np.load(args.compare)
         other = other["phi"] if args.compare.endswith(".npz") else other
         print(f"max |phi - {args.compare}| = {np.abs(phi - other).max():.3e} rad")
+        if args.out is None:
+            return
+    if args.out is None:
+        args.out = str(HERE / "reference_tier_h.npz")
+    pathlib.Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         args.out,
         phi=phi,

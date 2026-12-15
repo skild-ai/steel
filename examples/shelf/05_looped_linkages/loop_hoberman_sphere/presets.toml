@@ -109,7 +109,7 @@ kind = "steel"
 # Many worlds: the Steel preset of the many-closure scaling study (mcz_, jobs mcz_sph_, Hoberman sphere one-hub row
 # `sp_s2i1_b0.6_e0.001_pt_T192_world`), run on its exact scene (sim.clock = "counter", see example.py). The 91 loop
 # closures (455 rows) are solved directly, not swept: closure_direct_factor "sparse" factors them with a static-pattern
-# sparse Cholesky (pivot floor closure_direct_eps 1e-3) on top of the articulated-body mass solve, so 1 iteration is
+# sparse Cholesky (row regularization closure_direct_eps 1e-3) on top of the articulated-body mass solve, so 1 iteration is
 # enough; parallel_tree walks the tree's branches in parallel. closure_ds_threads 192 (the solve's block size) is
 # +29 % world-frames/s at 16,384 worlds over the default 256 (which is faster at 1 world: 1.74 against 1.89 ms), and
 # closure_row_basis "world" +5-6 % with a smaller axis error. baumgarte 0.6 and 1.0 run at the same speed (gap
