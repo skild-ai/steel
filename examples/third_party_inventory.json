@@ -1,8 +1,8 @@
 {
-  "review_date": "2026-12-08",
+  "review_date": "2026-12-14",
   "scope": "Steel Shelf tracked source, documentation media, built wheel and sdist, and the runtime asset references at this revision. Dependencies and user-supplied optional files are not vendored.",
   "package_license_expression": "Apache-2.0 AND BSD-3-Clause",
-  "newton_revision": "2d6900ee5ee5f61effd7cb71e192115767aeed22",
+  "newton_revision": "a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e",
   "newton_assets_default_revision": "ac1f172b6f53915f9b81aa9ccd765ae792cc264c",
   "bundled_scenes": [
     {
@@ -539,16 +539,12 @@
   ],
   "builtin_newton_assets": {
     "license": "Apache-2.0 unless a file below names a different license",
-    "source_license": "https://github.com/skild-ai/newton/blob/2d6900ee5ee5f61effd7cb71e192115767aeed22/LICENSE.md",
+    "source_license": "https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/LICENSE.md",
     "distribution": "dependency assets; not copied into Steel Shelf wheel or sdist",
     "files": [
       {
         "path": "newton/examples/assets/ant.usda",
         "git_blob": "ba87f1ec5c7ffb062d34ab4cf2d78a89790660a3"
-      },
-      {
-        "path": "newton/examples/assets/anymal_walking_policy.pt",
-        "git_blob": "14b1a9f276c202cfe4b153dda528f643283e072b"
       },
       {
         "path": "newton/examples/assets/axis_cube.usda",
@@ -590,19 +586,19 @@
         "path": "newton/examples/assets/fanuc_palletizer/LICENSE",
         "git_blob": "da6ab6cc8f333d7e89a99812866df8f24374d47c",
         "license": "CC-BY-4.0",
-        "source_license": "https://github.com/skild-ai/newton/blob/2d6900ee5ee5f61effd7cb71e192115767aeed22/newton/examples/assets/fanuc_palletizer/LICENSE"
+        "source_license": "https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/newton/examples/assets/fanuc_palletizer/LICENSE"
       },
       {
         "path": "newton/examples/assets/fanuc_palletizer/README.md",
         "git_blob": "6db96daccebd802294ac0caef734c0399f1e24f2",
         "license": "CC-BY-4.0",
-        "source_license": "https://github.com/skild-ai/newton/blob/2d6900ee5ee5f61effd7cb71e192115767aeed22/newton/examples/assets/fanuc_palletizer/LICENSE"
+        "source_license": "https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/newton/examples/assets/fanuc_palletizer/LICENSE"
       },
       {
         "path": "newton/examples/assets/fanuc_palletizer/palletizer_trajectory.csv",
         "git_blob": "78817461571e07bcd6f24c2000ae52fb1234a215",
         "license": "CC-BY-4.0",
-        "source_license": "https://github.com/skild-ai/newton/blob/2d6900ee5ee5f61effd7cb71e192115767aeed22/newton/examples/assets/fanuc_palletizer/LICENSE"
+        "source_license": "https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/newton/examples/assets/fanuc_palletizer/LICENSE"
       },
       {
         "path": "newton/examples/assets/humanoid.usda",
@@ -692,8 +688,7 @@
         "path": "newton/examples/assets/unisex_shirt.usd",
         "git_blob": "f8817bfee07174dcb01cf0b53819a2dc02d3c471"
       }
-    ],
-    "policy_note": "The legacy anymal_walking_policy.pt belongs to Newton; Shelf robot_policy uses the separately licensed downloaded rl_policies entries listed above."
+    ]
   },
   "runtime_call_sites": {
     "shelf/00_basics/basic_shapes/example.py": [
@@ -1136,7 +1131,7 @@
   },
   "newton_test_assets": {
     "license": "Apache-2.0 under the pinned Newton repository license",
-    "source_license": "https://github.com/skild-ai/newton/blob/2d6900ee5ee5f61effd7cb71e192115767aeed22/LICENSE.md",
+    "source_license": "https://github.com/skild-ai/newton/blob/a43b52fbfac1bfc9d7ab3af41cf7425d0f03540e/LICENSE.md",
     "source_helper": "newton/tests/__init__.py:get_kamino_basics_asset",
     "distribution": "separately installed dependency; not copied into Steel Shelf wheel or sdist",
     "files": [
