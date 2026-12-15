@@ -30,11 +30,12 @@ status = "untested"
 # 1.20). Thin margins: block-walker penetration p99 0.96 mm at 64 worlds (limit 1 mm), walk 4.1 % off the reference
 # (limit 5 %): the pyramidal cone creeps in friction.
 [mujoco]
-status = "untested"
+status = "works"
 sim = { fps = 60, substeps = 9 }
 collision = { broad_phase = "sap", rigid_contact_max_per_world = 48, shape_pairs_max_per_world = 96, speculative_contact_gap_max = 0.0 }
 solver = { use_mujoco_cpu = false, use_mujoco_contacts = false, use_speculative_contacts = true, integrator = "euler", cone = "pyramidal", iterations = 5, ls_iterations = 3, njmax = 320, nconmax = 48, run_qacc_smooth = false }
 model = { eq_solref = [1e-4, 1.0], eq_solimp = [0.9999, 0.9999, 0.001], geom_solref = [1e-4, 1.0], geom_solimp = [0.99, 0.99, 0.001, 0.5, 2.0], disableflags = ["eulerdamp", "frictionloss", "sensor", "spring", "damper"] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -60,7 +61,7 @@ status = "untested"
 # 1.20). The tightest tier is block-walker penetration p99 (worst 0.96 mm at 64 worlds, limit 1 mm), which is
 # noise-bound: the previous preset failed it at 1,024 worlds in 1 of 3 rounds.
 [steel]
-status = "untested"
+status = "works"
 sim = { fps = 60, substeps = 9 }
 collision = { broad_phase = "sap", rigid_contact_max_per_world = 48, shape_pairs_max_per_world = 96 }
 model = { rigid_body_max_depenetration_velocity = 1.0, rigid_body_angular_damping = 0.0, rigid_body_linear_damping = 0.0 }
@@ -73,6 +74,7 @@ solver = { iterations = 1, update_mass_matrix_interval = 1, articulation_constra
 # Flagged: misses the closure-gap tier at 4, 64, 160, 256 and 1,024 worlds (0.10-1.6 mm; holds at 1 and 16).
 # 244.7 / 2,270 ms per frame at 1 / 1,024 worlds, peak 451 world-frames/s at 1,024; 16,384 worlds run out of GPU
 # memory (the dense Delassus matrix).
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 [kamino]
 status = "untested"
 sim = { fps = 60, substeps = 10 }

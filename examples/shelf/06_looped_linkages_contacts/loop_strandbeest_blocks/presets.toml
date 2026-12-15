@@ -27,11 +27,12 @@ status = "untested"
 # 21.3 J; dense non-finite worlds) and overflows at 65,536. 20.18 / 101.72 / 687.22 ms per frame at 1 / 1,024 /
 # 16,384 worlds, 25,470 world-frames/s at 65,536 (98,304: GPU out of memory; RTX PRO 6000 Blackwell, warp 1.20).
 [mujoco]
-status = "untested"
+status = "works"
 sim = { fps = 60, substeps = 16 }
 collision = { broad_phase = "explicit", rigid_contact_max_per_world = 1024 }
 solver = { use_mujoco_cpu = false, use_mujoco_contacts = false, integrator = "euler", cone = "elliptic", impratio = 10.0, iterations = 50, ls_iterations = 25, tolerance = 1e-10, ls_tolerance = 1e-6, njmax = 1200, nconmax = 256 }
 model = { eq_solref = [1e-4, 1.0], eq_solimp = [0.9999, 0.9999, 0.001, 0.5, 2.0], geom_solref = [1e-4, 1.0], geom_solimp = [0.99, 0.99, 0.001, 0.5, 2.0] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [featherstone]
 status = "untested"
@@ -58,8 +59,10 @@ status = "untested"
 # Flagged, chosen as the fastest: in the world-set checks (other jitter offsets) 0 of 19 light and 2 of 11 dense runs
 # miss tier H in one world each, a closure-gap spike (0.19 mm for one frame) or an energy jump at a heavy slab's
 # landing. No preset on main holds every dense world set.
+# Shelf port at the pin (warp 1.19, RTX PRO 6000, 2026-12-15): 60.3 ms per frame at 1,024 worlds; worst closure gap
+# 0.024 mm at 1 world, but 0.106 mm (light) and 0.254 mm (dense) at 1,024 worlds in one landing each, the same flag.
 [steel]
-status = "untested"
+status = "works"
 sim = { fps = 60, substeps = 7 }
 collision = { broad_phase = "explicit", rigid_contact_max_per_world = 1024, shape_gap = 0.003, speculative_contact_gap_max = 0.04, contact_matching = "latest", contact_matching_sort = "keys" }
 model = { rigid_body_max_depenetration_velocity = 1.0, rigid_body_angular_damping = 0.0 }
@@ -71,11 +74,13 @@ solver = { iterations = 1, update_mass_matrix_interval = 1, articulation_constra
 # misses the light closure gap (0.102 mm) and is unstable at 64-96. Passes the jam test (Coulomb-exact).
 # Tier H at every light ladder point 1-32,768 worlds and dense 1 / 1,024 / 16,384 (65,536: GPU out of memory):
 # 85.09 / 309.59 / 3,987.93 ms per frame at 1 / 1,024 / 16,384 worlds, peak 4,153 world-frames/s at 32,768.
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 [kamino]
-status = "untested"
+status = "works"
 sim = { fps = 60, substeps = 24 }
 collision = { broad_phase = "explicit", rigid_contact_max_per_world = 1024 }
 solver = { dynamics_solver = "lox", rotation_correction = "continuous" }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [implicit_mpm]
 status = "untested"
