@@ -363,6 +363,14 @@
    "preview_seconds": 5.0,
    "poster": 6.1
   },
+  "loop_excavator": {
+   "preset": "steel",
+   "speed": 1.0,
+   "clip_seconds": 10.0,
+   "preview_start": 2.5,
+   "preview_seconds": 5.0,
+   "poster": 5.0
+  },
   "loop_five_bar": {
    "preset": "steel",
    "speed": 1.0,
