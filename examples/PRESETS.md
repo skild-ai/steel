@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-103 examples, 1087 presets: 253 works, 6 unstable, 30 unsupported, 798 untested.
+105 examples, 1107 presets: 257 works, 7 unstable, 31 unsupported, 812 untested.
 
 
 ## 00_basics
@@ -110,8 +110,10 @@ scene) and `none` (examples that build no physics solver).
 | [loop_dr_legs](shelf/06_looped_linkages_contacts/loop_dr_legs/presets.toml) | · | · | · | · | · | · | **✅** | ✅ | · | · | kamino_dvi ✅, steel_terrain ✅, mujoco_terrain ✅, kamino_terrain ✅ |
 | [loop_excavator](shelf/06_looped_linkages_contacts/loop_excavator/presets.toml) | · | · | · | · | · | · | **⚠️** | ⚠️ | · | · |  |
 | [loop_hoberman_throw](shelf/06_looped_linkages_contacts/loop_hoberman_throw/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · | mujoco_drop ✅, steel_drop ✅, kamino_drop ⚠️ |
+| [loop_iit_softfoot](shelf/06_looped_linkages_contacts/loop_iit_softfoot/presets.toml) | · | · | ✅ | · | · | · | **✅** | — | · | · |  |
 | [loop_lerobot_legs](shelf/06_looped_linkages_contacts/loop_lerobot_legs/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_limx_luna](shelf/06_looped_linkages_contacts/loop_limx_luna/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [loop_robotiq_curl](shelf/06_looped_linkages_contacts/loop_robotiq_curl/presets.toml) | · | · | ✅ | · | · | · | **✅** | ⚠️ | · | · |  |
 | [loop_strandbeest](shelf/06_looped_linkages_contacts/loop_strandbeest/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_strandbeest_blocks](shelf/06_looped_linkages_contacts/loop_strandbeest_blocks/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [loop_strandbeest_terrain](shelf/06_looped_linkages_contacts/loop_strandbeest_terrain/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
