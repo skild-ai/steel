@@ -12,7 +12,7 @@ SteelViz.register("loops", (root, lib) => {
       <label>sweep iterations <output></output><input type="range" min="1" max="64" step="1" value="4" data-k="iters"></label>
     </div>
     <svg class="vizsvg" data-role="scene" viewBox="0 0 640 300" role="img" aria-label="Two copies of a ladder of four-bar cells hanging from two pivots: closure rows swept by Gauss-Seidel on the left, solved directly on the right."></svg>
-    <svg class="vizsvg" data-role="toy" role="img" aria-label="Largest closure gap over time in the toy model, for the sweep and the direct solve."></svg><div class="legend" data-role="lt"></div>
+    <svg class="vizsvg" data-role="toy" role="img" aria-label="Largest closure gap over time in the toy model, for the sweep and the direct solver."></svg><div class="legend" data-role="lt"></div>
     <p class="readout" aria-live="polite"></p>
     <svg class="vizsvg" data-role="steel" role="img" aria-label="Closure gap of the four-bar tutorial measured with Steel."></svg><div class="legend" data-role="ls"></div>`);
   const svg = f.querySelector("[data-role=scene]"), toy = f.querySelector("[data-role=toy]"), steel = f.querySelector("[data-role=steel]");
@@ -28,7 +28,7 @@ SteelViz.register("loops", (root, lib) => {
     // Paused (or with reduced motion), show the frame where the sweep's gap peaks.
     frame = playing ? 0 : sweep.gap.indexOf(Math.max(...sweep.gap)); clock = 0; last = 0;
     const peak = (r) => Math.max(...r.gap) * 1000;
-    out.innerHTML = `Toy model, ${p.cells} cell${p.cells > 1 ? "s" : ""}: the sweep at ${p.iters} iteration${p.iters > 1 ? "s" : ""} opens the loops by up to <b>${peak(sweep).toFixed(1)} mm</b>; the direct solve by up to <b>${peak(direct).toFixed(2)} mm</b>. Raise the iterations, or lighten the bottom rung, and the sweep catches up.`;
+    out.innerHTML = `Toy model, ${p.cells} cell${p.cells > 1 ? "s" : ""}: the sweep at ${p.iters} iteration${p.iters > 1 ? "s" : ""} opens the loops by up to <b>${peak(sweep).toFixed(1)} mm</b>; the direct solver by up to <b>${peak(direct).toFixed(2)} mm</b>. Raise the iterations, or lighten the bottom rung, and the sweep catches up.`;
     drawCharts(); draw();
   }
 
@@ -38,7 +38,7 @@ SteelViz.register("loops", (root, lib) => {
       h: 180, ylabel: "largest closure gap [mm] · toy model", legend: f.querySelector("[data-role=lt]"), ymin: 0,
       series: [
         { label: `Gauss-Seidel sweep, ${p.iters} iteration${p.iters > 1 ? "s" : ""}`, values: sweep.gap.map((g) => g * 1000), dt: 1 / FPS, color: css("--series-3") },
-        { label: "direct solve", values: direct.gap.map((g) => g * 1000), dt: 1 / FPS, color: css("--series-2") },
+        { label: "direct solver", values: direct.gap.map((g) => g * 1000), dt: 1 / FPS, color: css("--series-2") },
       ],
       cursor: frame / FPS,
     });
@@ -57,9 +57,9 @@ SteelViz.register("loops", (root, lib) => {
     svg.innerHTML = "";
     // Fit the whole swing (released 0.7 rad from vertical) into each half.
     const span = 0.25 * p.cells, scale = Math.min(300, 220 / span, 140 / (0.2 + Math.sin(0.7) * span));
-    [[sweep, 165, `Gauss-Seidel sweep, ${p.iters} it.`], [direct, 475, "direct solve"]].forEach(([run, ox], side) => {
+    [[sweep, 165, `Gauss-Seidel sweep, ${p.iters} it.`], [direct, 475, "direct solver"]].forEach(([run, ox], side) => {
       const oy = 52, X = (q) => ox + q[0] * scale, Y = (q) => oy - q[1] * scale;
-      text(svg, ox, 22, side ? "direct solve: one factorization" : `sweep: ${p.iters} Gauss-Seidel iteration${p.iters > 1 ? "s" : ""}`, { "text-anchor": "middle", fill: css("--fg") });
+      text(svg, ox, 22, side ? "direct solver: one factorization" : `sweep: ${p.iters} Gauss-Seidel iteration${p.iters > 1 ? "s" : ""}`, { "text-anchor": "middle", fill: css("--fg") });
       [-0.2, 0.2].forEach((x) => svg.appendChild(el("rect", { x: X([x, 0]) - 12, y: oy - 8, width: 24, height: 6, fill: css("--static") })));
       const segs = run.frames[k], gaps = run.gaps[k], n = p.cells;
       segs.forEach(([a, b], j) => {

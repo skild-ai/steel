@@ -21,7 +21,7 @@ Experimental support is coming soon: a differentiable Steel step is in progress.
 - mimic relationships across articulations or on BALL, FREE and DISTANCE joints, loop-closing joints other than BALL, REVOLUTE and FIXED, and loop closures between two dynamic articulations
 - enabled MuJoCo equality constraints other than joint equalities between two REVOLUTE or PRISMATIC joints of one articulation, unless the importer converted them to loop joints (`convert_mjc_equality_constraints=True` for CONNECT and WELD)
 - on CPU, the CUDA-only features listed under [Does Steel run on CPU?](#does-steel-run-on-cpu)
-- with the experimental direct loop-closure solve, the features its contact mode does not build ([Looped linkages](/guides/looped-linkages/#what-the-direct-solve-refuses))
+- with the experimental direct loop-closure solver, the features its contact mode does not support ([Looped linkages](/guides/looped-linkages/#direct-solver-requirements-and-limitations))
 
 Steel does not simulate tendons. With `enable_joint_limits=True` it enforces the `min_distance` and `max_distance` of a DISTANCE joint that roots its articulation and raises for a DISTANCE joint deeper in a tree; without limits a DISTANCE joint moves like a free joint.
 
@@ -39,7 +39,7 @@ Yes. Heterogeneous worlds are supported and scheduled per world. Global bodies a
 
 ### Does Steel run on CPU?
 
-The core solve runs on CPU with world-serial portable kernels; `"colored"` sweeps in serial order there. Contact compliance, joint friction, the non-default friction modes, an explicit `nesterov_momentum=True`, ROD joints and the direct loop-closure solve raise on CPU, as does sleeping with the colored sweep; contact torsion raises `ValueError`. Momentum is on by default on CUDA and off on CPU, so CPU and CUDA runs of the same scene differ at a fixed iteration count; pass `nesterov_momentum=False` to compare them.
+The core solve runs on CPU with world-serial portable kernels; `"colored"` sweeps in serial order there. Contact compliance, joint friction, the non-default friction modes, an explicit `nesterov_momentum=True`, ROD joints and the direct loop-closure solver raise on CPU, as does sleeping with the colored sweep; contact torsion raises `ValueError`. Momentum is on by default on CUDA and off on CPU, so CPU and CUDA runs of the same scene differ at a fixed iteration count; pass `nesterov_momentum=False` to compare them.
 
 ### Does Steel run on a Mac?
 
@@ -79,11 +79,11 @@ What to expect otherwise: in these runs warm start changed the frame time by −
 
 ### How do I simulate a closed-loop linkage?
 
-Leave the joint that closes each loop out of `add_articulation`. In USD, set `physics:excludeFromArticulation = true` on it; in MJCF, use a `<connect>` or `<weld>`. Steel enforces BALL, REVOLUTE and FIXED closures as bilateral rows, solved in the sweep by default. [Looped linkages](/guides/looped-linkages/) covers declaring them, choosing between the sweep, pre-elimination and the experimental direct solve, and checking that a loop holds and still moves. [Loop closures](/concepts/loop-closures/) explains how the rows are built and solved.
+Leave the joint that closes each loop out of `add_articulation`. In USD, set `physics:excludeFromArticulation = true` on it; in MJCF, use a `<connect>` or `<weld>`. Steel enforces BALL, REVOLUTE and FIXED closures as bilateral rows, solved in the sweep by default. [Looped linkages](/guides/looped-linkages/) covers declaring them, choosing between the iterative sweep, bilateral pre-elimination and the experimental direct solver, and checking that a loop holds and still moves. [Loop closures](/concepts/loop-closures/) explains how the rows are built and solved.
 
 ### Why does a `kernel_overrides` setting change nothing?
 
-`kernel_overrides` (in `newton._src.solvers.steel._testing`) is a private test and tuning seam, not a `SolverSteel` argument. The solver reads it once, at construction, so the solver must be built inside the `with` block. Keys it does not know are ignored without an error, so a misspelled key silently keeps the default. Check the spelling against the keys listed on [Looped linkages](/guides/looped-linkages/#kernel-overrides). No public attribute reports which closure solve is on; the private `solver._closure_ds_active` is `True` when the direct solve is, and a run confirms it through the closure gap or the step time.
+`kernel_overrides` (in `newton._src.solvers.steel._testing`) is a private interface for testing and tuning, not a `SolverSteel` argument. The solver reads it once, at construction, so the solver must be built inside the `with` block. Keys it does not know are ignored without an error, so a misspelled key silently keeps the default. Check the spelling against the keys listed on [Looped linkages](/guides/looped-linkages/#kernel-overrides). No public attribute reports which closure solver is active; the private `solver._closure_ds_active` is `True` when the direct solver is, and a run confirms it through the closure gap or the step time.
 
 ### How do I port a PhysX scene?
 

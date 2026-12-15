@@ -1,16 +1,16 @@
 # Measure closure health
 
-> **Does:** measures whether a looped mechanism's closures hold (gap, hinge-axis and weld errors) and whether the mechanism still moves (joint travel against a reference run), over a whole episode at the world count you run.
+> **Does:** measures whether a looped mechanism's closures hold (gap, hinge-axis and weld errors) and whether the mechanism still moves (joint travel against a reference run), over a whole episode at your target batch size.
 > **Use in:** build-a-looped-mechanism, debug-instability.
 > **Passes when:** every closure stays within the task's gap and axis bounds over every world and frame, the joint travel is within 5% of the reference run's, no frame is non-finite, and the example's check passes.
 
 **Inputs.** An example with loop closures; candidate settings; a reference setting that is the same with more
-substeps (twice, or the most the scene allows), so it is closer to the exact motion; the world count; the bounds the
+substeps (twice, or the most the scene allows), so it is closer to the exact motion; the target batch size; the bounds the
 task needs (a gap in mm and a hinge-axis error in rad). **Tools.** `shelf trial` (its episode probe measures the
-closure gap every frame, in every world) for sweep and pre-elimination settings; the guide's `closure_residuals`
-helper in your own loop for the direct solve, and for the axis errors and joint travel on any path.
+closure gap every frame, in every world) for iterative-sweep and pre-elimination settings; the guide's `closure_residuals`
+helper in your own loop for the direct solver, and for the axis errors and joint travel with any solver.
 
-## Shelf settings (sweep, pre-elimination)
+## Shelf settings (iterative sweep, pre-elimination)
 
 ```bash
 cd examples
@@ -28,7 +28,7 @@ for run in ('cand', 'ref'):
 Drop `--world-count` for examples that do not take it. `loop_gap_max_m` is the largest distance between a
 closure's two anchors over every closure, world and frame; `loop_gap_joint` names the closure.
 
-## Your own loop (direct solve, axis errors, travel)
+## Your own loop (direct solver, axis errors, travel)
 
 Step the candidate and the reference from the same initial state, with the same drive targets, and record per frame,
 using `closure_residuals` from the [Looped linkages](../../../site/src/content/docs/guides/looped-linkages.mdx) guide:
@@ -53,8 +53,8 @@ using `closure_residuals` from the [Looped linkages](../../../site/src/content/d
 
 - The gap is computed from `body_q`, which is float32 in world coordinates: worlds far from the origin limit what it
   can resolve (31 µm per component at 256 m). For bounds below about 0.1 mm, check worlds near the origin before
-  blaming the solve.
-- A gap that grows with the world count but not with the distance from the origin is rare failures; one that grows
+  blaming the solver.
+- A gap that grows with the number of worlds but not with the distance from the origin points to rare failures; one that grows
   with the distance is float32 position rounding.
 - Joint travel compares like with like only when both runs start from the same state and drive the same targets.
 
@@ -67,7 +67,7 @@ shows, or skip them and say so:
 - the mean gap, axis and weld errors and joint travel in `shelf trial` (today it reports only the worst gap);
 - momentum drift of a floating mechanism (linear and angular momentum over the episode, zero gravity, no contacts);
 - driven-coordinate tracking per drive (target against achieved), a sharper jam check than travel;
-- a public count of the direct solve's pivot-shift refactors (today a private solver field), which shows
+- a public count of the direct solver's pivot-shift refactors (today a private solver field), which shows
   `closure_direct_eps` below what float32 resolves;
 - the gap from float64 forward kinematics of `joint_q`, so worlds far from the origin measure as precisely as
   world 0;

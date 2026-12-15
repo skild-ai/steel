@@ -39,7 +39,7 @@ when` for steps). Run commands from the repository root unless a step says `cd e
 | [check-parity](steps/check-parity/README.md) | two traces compared by name, each difference traced to a cause |
 | [randomize-one-factor](steps/randomize-one-factor/README.md) | domain randomization one factor at a time, both backends |
 | [benchmark-throughput](steps/benchmark-throughput/README.md) | matched throughput and memory, and the tuning order |
-| [choose-closure-solve](steps/choose-closure-solve/README.md) | the closure solve and its settings for a looped mechanism |
+| [choose-closure-solve](steps/choose-closure-solve/README.md) | the closure solver and its settings for a looped mechanism |
 | [measure-closure-health](steps/measure-closure-health/README.md) | closure gap, axis errors and joint travel against a reference run |
 
 ## Reference

@@ -1,12 +1,12 @@
-# Choose the closure solve
+# Choose a closure solver
 
-> **Does:** picks how Steel solves a looped mechanism's closures (sweep, pre-elimination or the direct solve) and the settings that go with it, from the mechanism's size, contacts, poses and the features it needs.
+> **Does:** picks the closure solver for a looped mechanism (iterative sweep, bilateral pre-elimination or the experimental direct solver) and the settings that go with it, from the mechanism's size, contacts, poses and the features it needs.
 > **Use in:** build-a-looped-mechanism, debug-instability.
 > **Passes when:** a short run with the chosen settings builds and steps (no `NotImplementedError`), the number of closures Steel built equals the number you declared, and the choice is written down with its reason.
 
-**Inputs.** An example with loop closures (`uv run python -m shelf list`); the world count you will run; what the
+**Inputs.** An example with loop closures (`uv run python -m shelf list`); your target batch size; what the
 mechanism touches (nothing, the ground or static geometry, free objects); whether it passes a flat or folded
-(singular) pose. **Tools.** `shelf trial` for the facts and for sweep candidates; your own script for direct-solve
+(singular) pose. **Tools.** `shelf trial` for the facts and for iterative-sweep candidates; your own script for direct-solver
 candidates. The rules are on the site's [Looped linkages](../../../site/src/content/docs/guides/looped-linkages.mdx)
 guide; this step applies them.
 
@@ -30,10 +30,10 @@ print('contacts max', f['episode']['contact_count_max'], 'solver', {k: f['solver
   loop-closing joint means the loop must be cut at a revolute, ball or weld.
 - The articulated DOFs of world 0 give the mechanism's size (closure joints add their own DOFs to this count).
 
-## 2. Which direct-solve mode can run?
+## 2. Which direct-solver mode can run?
 
-The direct solve needs CUDA and one loop-closed mechanism per world, identical in every world, with no closure
-touching more than 64 DOFs. Then the contact mode (`closure_direct_contacts`) decides what else it takes:
+The direct solver needs CUDA and one loop-closed mechanism per world, identical in every world, with no closure
+touching more than 64 DOFs. Then the contact mode (`closure_direct_contacts`) decides what else it supports:
 
 - **`"off"`**: no contacts and no enforced joint limits (both raise at the first step), no swept mimic rows, no free bodies or other articulations, no
   drive rows, `velocity_iterations=0`, no warm start.
@@ -43,22 +43,22 @@ touching more than 64 DOFs. Then the contact mode (`closure_direct_contacts`) de
 - **`"sweep"`**: everything the regular sweep builds, free bodies and drive rows included; not with a `row_schedule`
   other than `"interleaved"`, `solve_mode="colored"`, pre-elimination, rod joints or the propagation response.
 
-If no mode fits, take the sweep in step 3.
+If no mode fits, use the iterative sweep in step 3.
 
 ## 3. Pick
 
 | Mechanism | Settings to start from |
 |---|---|
-| Small loops (up to about 24 DOFs), nothing to touch | direct: `{"closure_direct_factor": "sparse", "closure_direct_eps": 1e-3}`, `iterations=1` |
+| Small loops (up to about 24 DOFs), without contacts | direct solver: `{"closure_direct_factor": "sparse", "closure_direct_eps": 1e-3}`, `iterations=1` |
 | The same on the ground or static geometry | add `"closure_direct_contacts": "elim"` and `"closure_direct_contact_sweeps"`: 4 for small mechanisms, 8 for drops, 16 for throws and heavy impacts at scale |
 | Holding a free object, or needing drive rows, joint friction, velocity limits or warm start | `"closure_direct_contacts": "sweep"` instead of `"elim"` |
 | Medium (about 20-60 DOFs) | as above, plus `parallel_tree=True` for branched trees |
-| Large (hundreds of DOFs and closures) | direct with `"mass_solve": "articulated_body"`, `parallel_tree=True`, `iterations=1`, `baumgarte=1.3` |
-| Passes a flat or folded pose (scissors), or a closure touches more than 64 DOFs | sweep: `iterations=4`, `velocity_terms_theta=0.5`, 16-32 substeps; `"mass_solve": "articulated_body"` for long chains |
-| No direct-solve mode fits (step 2), or CPU | sweep at the preset's iterations; add `enable_bilateral_preelimination=True` when every articulation owns at most 8 bilateral rows and no closure has a world or kinematic parent, and time it at your world count |
+| Large (hundreds of DOFs and closures) | direct solver with `"mass_solve": "articulated_body"`, `parallel_tree=True`, `iterations=1`, `baumgarte=1.3` |
+| Passes a flat or folded pose (scissors), or a closure touches more than 64 DOFs | iterative sweep: `iterations=4`, `velocity_terms_theta=0.5`, 16-32 substeps; `"mass_solve": "articulated_body"` for long chains |
+| No direct-solver mode fits (step 2), or CPU | iterative sweep at the preset's iterations; add `enable_bilateral_preelimination=True` when every articulation owns at most 8 bilateral rows and no closure has a world or kinematic parent, and time it at your target batch size |
 
 Keys in quotes inside a dict are `kernel_overrides` keys; the others are `SolverSteel` arguments. Then the two
-dynamics options, on every path:
+dynamics options, with every solver:
 
 - passive, swinging loops: `velocity_terms_theta=0.5`;
 - stiff PD drives that ring after an impact or a settle: `drive_stiffness_theta=0`; keep the default 1 otherwise.
@@ -68,7 +68,7 @@ For a floating mechanism you will compare with a reference or another solver, ze
 
 ## 4. Check that it builds
 
-**Sweep and pre-elimination** go through the shelf. `cand.json` is the settings dict (`{"sim": {...}, "solver":
+**Iterative sweep and pre-elimination** go through the shelf. `cand.json` is the settings dict (`{"sim": {...}, "solver":
 {...}}`) with constructor arguments only:
 
 ```bash
@@ -78,7 +78,7 @@ uv run python -m shelf trial EXAMPLE --settings "$(cat cand.json)" --seconds 1 -
 
 Add `--world-count N` for examples that take it.
 
-**The direct solve** cannot go in `cand.json`: the shelf rejects keys that are not constructor arguments. Build the
+**The direct solver** cannot go in `cand.json`: the shelf rejects keys that are not constructor arguments. Build the
 example's model in a script and construct the solver inside `kernel_overrides`:
 
 ```python
@@ -87,20 +87,20 @@ from newton._src.solvers.steel._testing import kernel_overrides
 overrides = {"closure_direct_factor": "sparse", "closure_direct_contacts": "elim", "closure_direct_contact_sweeps": 8}
 with kernel_overrides(overrides):  # read once, at construction
     solver = newton.solvers.SolverSteel(model, iterations=1, baumgarte=1.0)
-assert solver._closure_ds_active, "the direct solve is not on: check the override keys"
+assert solver._closure_ds_active, "the direct solver is not on: check the override keys"
 ```
 
-Build it at the world count you will run: the dense closure kernel is chosen by the world count, so a small run can
-take another kernel than the shipping one. Run a few steps too: contacts and enforced joint limits under `"off"` raise at the
+Build it at your target batch size: the dense closure kernel is chosen by the number of worlds, so a small run can
+take another kernel than the final one. Run a few steps too: contacts and enforced joint limits under `"off"` raise at the
 first step, not at construction (joint limits need `"elim"` or `"sweep"`). A `NotImplementedError` naming
-`closure_direct_factor` or `closure_direct_contacts` lists the conflict: change the mode, remove the conflict from the scene, or take the sweep.
+`closure_direct_factor` or `closure_direct_contacts` lists the conflict: change the mode, remove the conflict from the scene, or use the iterative sweep.
 `kernel_overrides` does not validate its keys, so check every key against the guide's table. No public attribute
-reports the active solve; the private `_closure_ds_active` in the assert above catches a misspelled
+reports the active solver; the private `_closure_ds_active` in the assert above catches a misspelled
 `closure_direct_factor`.
 
-**Outputs.** `cand.json` or the override dict, and one line: the path chosen, the rows of the table that decided it,
+**Outputs.** `cand.json` or the override dict, and one line: the solver chosen, the rows of the table that decided it,
 and the facts that ruled the others out.
 
-**Missing tool.** `shelf advise` has no closure-solve rule, and shelf presets cannot select the direct solve: the
+**Missing tool.** `shelf advise` has no closure-solver rule, and shelf presets cannot select the direct solver: the
 table above is applied by hand. The advisor's loop-gap rule always doubles `iterations` (then substeps), which is
-right for the sweep and wrong for the direct solve, where `iterations` counts refinements and should stay 1.
+right for the iterative sweep and wrong for the direct solver, where `iterations` counts refinements and should stay 1.
