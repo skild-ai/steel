@@ -28,7 +28,11 @@ class Example(LargeArticulationExample):
     scene = "tree"
     size = 128  # revolute DOFs: 6 + 128 = 134 DOFs
     camera: ClassVar = {"eye": (2.4, -2.8, 1.3), "target": (0.0, 0.0, 0.5)}
-    max_trajectory_error: ClassVar = {"ground": 66e-3, "air": 10.2e-3}  # [m] the study's tier-H bounds
+    # [m] the study's tier-H bounds. Ground: 3 x the reference's own spread under a tiny nudge of the initial state (the
+    # contact-rich fall is chaotic, so two near-identical references part by ~22 mm over the 0.25 s window). Air:
+    # the integrator offset in free fall only (no contact), as for every free-falling tree. Measured at the pin:
+    # Steel 16.9 mm and MuJoCo 6.9 mm on the ground, so the ground bound tolerates a ~3-4x larger trajectory error.
+    max_trajectory_error: ClassVar = {"ground": 66e-3, "air": 10.2e-3}
 
 
 if __name__ == "__main__":
