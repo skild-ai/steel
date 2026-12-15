@@ -69,7 +69,7 @@ status = "untested"
 # Tier H at every ladder point 1 ... 65,536 worlds; 1.72 / 5.92 / 64.2 ms, trajectory 2.95 mm, penetration p99
 # 1.6-2.6 mm, max 8.4-8.9 mm; peak 256.0k wf/s at 32,768; GPU out of memory at 98,304. MJWarp: 1.9-2.6x slower.
 [steel]
-status = "untested"
+status = "works"
 sim = { fps = 240, substeps = 2 }
 model = { shape_gap = 0.0005 }
 solver = { iterations = 2, articulation_constraint_max = 256, baumgarte = 0.8, friction_anchor_beta = 0.0, reuse_kinematics = true, update_mass_matrix_interval = 2, kernel_overrides = { mass_solve = "articulated_body" } }
@@ -81,13 +81,15 @@ check = { args = ["--num-frames", "720", "--env", "ground"] }
 # (69 used). Tier H at every ladder point 1 ... 98,304 worlds; 1.29 / 3.38 / 16.5 ms, trajectory 2.95 mm, self
 # penetration p99 0.4-0.8 mm, max 5.8-14.4 mm; peak 1.01M wf/s at 32,768; GPU out of memory at 131,072.
 # MJWarp: 7.0 / 7.6 / 13.8x slower at 1 / 1,024 / 16,384 worlds.
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A5000"
 [steel_air]
 kind = "steel"
-status = "untested"
+status = "works"
 sim = { fps = 240, substeps = 2 }
 model = { shape_gap = 0.002 }
 solver = { iterations = 1, articulation_constraint_max = 160, friction_anchor_beta = 0.0, reuse_kinematics = true, update_mass_matrix_interval = 2, kernel_overrides = { mass_solve = "articulated_body" } }
 check = { args = ["--num-frames", "720", "--env", "air"] }
+checked = "2026-12-15, newton a43b52fbf, NVIDIA RTX A6000"
 
 [kamino]
 status = "untested"
