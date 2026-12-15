@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""A small toolkit for procedural looped machines: the V-twin engine, the Jansen leg, the excavator, the suspension.
+"""A small toolkit for procedural looped machines: the Jansen leg, the excavator, the suspension.
 
 The machines in ``shelf/05_looped_linkages`` and ``shelf/06_looped_linkages_contacts`` that come from the looped
 linkage gallery are written with this toolkit. Every body is built at its reference pose with an identity
