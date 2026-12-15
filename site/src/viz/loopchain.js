@@ -6,11 +6,13 @@ SteelViz.register("loopchain", (root, lib) => {
   const { css, el, text } = lib;
   const f = lib.frame(root, `
     <div class="vizbar"><label>crank angle <output></output><input type="range" min="0" max="355" step="5" value="70"></label></div>
-    <svg class="vizsvg" viewBox="0 0 640 270" role="img" aria-label="Left: crank, coupler and rocker with the last hinge open; each joint angle moves on its own. Right: the same links with the last hinge closed into a four-bar, where the crank angle sets every other link."></svg>
+    <svg class="vizsvg" viewBox="0 0 640 300" role="img" aria-label="Left: crank, coupler and rocker with the last hinge open; each joint angle moves on its own. Right: the same links with the last hinge closed into a four-bar, where the crank angle sets every other link."></svg>
     <p class="readout" aria-live="polite"></p>`);
   const svg = f.querySelector("svg"), input = f.querySelector("input"), out = f.querySelector(".readout");
   // A Grashof crank-rocker: crank a, coupler b, rocker c, ground d. The crank turns all the way round.
-  const a = 1.0, b = 2.6, c = 2.1, d = 2.8, S = 52;
+  // S and the panel origins keep every pose inside its panel: over a full crank turn the open chain spans
+  // x -1 to 3.8, y -1.75 to 2.1 and the four-bar x -1 to 3.3, y -1 to 2.1 (link lengths in units of the crank).
+  const a = 1.0, b = 2.6, c = 2.1, d = 2.8, S = 50, Y0 = 186;
 
   function closed(th) {
     const B = [a * Math.cos(th), a * Math.sin(th)], D = [d, 0];
@@ -36,7 +38,7 @@ SteelViz.register("loopchain", (root, lib) => {
     };
 
     // Left: the last hinge is open. Crank, coupler and rocker angles are three independent coordinates.
-    const L = panel(46, 222);
+    const L = panel(92, Y0);
     text(svg, 20, 22, "LAST HINGE OPEN", { fill: css("--muted"), "letter-spacing": ".07em" });
     text(svg, 20, 40, "three joint angles, three degrees of freedom", { fill: fg, "font-family": css("--body"), "font-size": 12.5 });
     ground(L);
@@ -52,10 +54,10 @@ SteelViz.register("loopchain", (root, lib) => {
     pin(L, [0, 0]); pin(L, Bc); pin(L, [d, 0]);
     pin(L, Cc, open, css("--bg"), 4.5); pin(L, Cr, open, css("--bg"), 4.5);
     const gl = L([(Cc[0] + Cr[0]) / 2, (Cc[1] + Cr[1]) / 2]);
-    text(svg, Math.min(gl[0] + 14, 270), gl[1] - 6, "open", { fill: open });
+    text(svg, Math.min(gl[0] + 14, 284), gl[1] - 6, "open", { fill: open });
 
     // Right: the same links with the last hinge closed. One coordinate, the crank angle, sets the rest.
-    const R = panel(366, 222);
+    const R = panel(424, Y0);
     text(svg, 340, 22, "LAST HINGE CLOSED: A FOUR-BAR", { fill: hot, "letter-spacing": ".07em" });
     text(svg, 340, 40, "the crank angle sets every other link", { fill: fg, "font-family": css("--body"), "font-size": 12.5 });
     ground(R);
@@ -68,9 +70,11 @@ SteelViz.register("loopchain", (root, lib) => {
     const m = R([(P.B[0] + P.C[0]) / 2, (P.B[1] + P.C[1]) / 2]);
     svg.appendChild(el("circle", { cx: m[0], cy: m[1], r: 3, fill: css("--series-1") }));
     const cl = R(P.C);
-    text(svg, Math.min(cl[0] + 10, 560), cl[1] - 10, "closing hinge", { fill: hot });
-    text(svg, 340, 262, "dashed: the coupler midpoint over one crank turn", { "font-size": 10.5 });
-    svg.appendChild(el("line", { x1: 322, x2: 322, y1: 14, y2: 250, stroke: css("--rule") }));
+    // The label sits right of the hinge, or left of it once the hinge nears the frame's right edge.
+    const right = cl[0] < 520;
+    text(svg, right ? cl[0] + 10 : cl[0] - 10, cl[1] - 10, "closing hinge", { fill: hot, "text-anchor": right ? "start" : "end" });
+    text(svg, 340, 290, "dashed: coupler midpoint over one crank turn", { "font-size": 10.5 });
+    svg.appendChild(el("line", { x1: 322, x2: 322, y1: 14, y2: 286, stroke: css("--rule") }));
     out.innerHTML = `Crank at <b>${input.value}°</b>. Left: the crank carries the coupler along, and the coupler and rocker angles stay whatever their own joints make them (faint: other poses at the same crank angle). Right: the closing hinge ties the chain to the ground at both ends, so the coupler and rocker angles follow from the crank's.`;
   }
   input.addEventListener("input", draw);
