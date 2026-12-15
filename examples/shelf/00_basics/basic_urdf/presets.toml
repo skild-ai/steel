@@ -51,7 +51,7 @@ checked = "2026-12-09, newton 2d6900ee5, NVIDIA RTX PRO 6000 Blackwell Server Ed
 [kamino]
 status = "works"
 sim = { fps = 100, substeps = 5 }
-solver = { dynamics_solver = "dvi", sparse_dynamics = false, sparse_jacobian = true, use_collision_detector = true, integrator = "moreau", dvi = { bilateral_solver_type = "LLTBRCM", max_alternating_iterations = 8, use_schur_complement = true } }
+solver = { dynamics_solver = "dvi", sparse_dynamics = false, sparse_jacobian = true, integrator = "moreau", collision_pipeline = {}, dvi = { bilateral_solver_type = "LLTBRCM", max_alternating_iterations = 8, use_schur_complement = true } }
 model = { rigid_gap = 0.01, default_joint_cfg = { target_ke = 2000.0, target_kd = 1.0 }, default_shape_cfg = { mu = 1.0 } }
 checked = "2026-12-09, newton 2d6900ee5, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 

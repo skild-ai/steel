@@ -50,7 +50,7 @@ solver = { dynamics_solver = "padmm", sparse_dynamics = false, sparse_jacobian =
 checked = "2026-12-09, newton 2d6900ee5, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 # The original's DVI mode (--dynamics-solver dvi): 12 substeps, a wider contact margin, sparse DVI.
-# integrator = "moreau" matches the original with Kamino's own contacts (the default).
+# integrator = "moreau" matches the original; SolverKamino then runs its own collision pipeline.
 [kamino_dvi]
 kind = "kamino"
 status = "works"
