@@ -28,7 +28,7 @@ SteelViz.register("loopperf", (root, lib) => {
         ["far", "contact_gap_gate", ["drops rows of contacts farther", "apart than the gate"], "fast, thin bodies need them"],
         ["friction", "contact_friction_gap_max=-inf", ["no contact friction rows", "at all"], "frictionless scenes only"],
       ],
-      t: "Rows that rarely act. By default the limit rows of every joint a closure or mimic row can move are built every step; a finite joint_limit_activation_gap gates them like the rest. contact_gap_gate drops rows of speculative contacts in Steel; the pipeline's speculative_contact_gap_max stops reporting them at all.",
+      t: "Rows that rarely act. By default the limit rows of every joint a closure or mimic row can move are built every step; a finite joint_limit_activation_gap gates them like the rest. contact_gap_gate drops rows of speculative contacts in Steel; a smaller shape gap stops the pipeline from reporting them at all.",
     },
     size: {
       on: ["spare", "cspare"],

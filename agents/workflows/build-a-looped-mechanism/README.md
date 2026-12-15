@@ -46,8 +46,9 @@ they cover the iterative sweep and pre-elimination. The direct closure solver is
 4. Make it cheaper while it stays healthy, one change at a time, re-running step 3 for each
    ([tune-one-knob](../../steps/tune-one-knob/README.md) for preset settings):
    - reduce constraint rows and solver overhead (guide, "Improving performance"): a finite `joint_limit_activation_gap`,
-     `contact_gap_gate` or the pipeline's `speculative_contact_gap_max`, `contact_friction_gap_max=-inf` where every
-     contact is frictionless, `closure_direct_contact_refinements=0` with the direct solver;
+     `contact_gap_gate` or a smaller shape gap (`ShapeConfig.gap`, `model.rigid_gap` in a preset; the pipeline's
+     `speculative_contact_gap_max` cannot go below it), `contact_friction_gap_max=-inf` where every contact is
+     frictionless, `closure_direct_contact_refinements=0` with the direct solver;
    - fewer substeps (with `velocity_terms_theta=0.5` on passive swinging loops, or `drive_stiffness_theta=0` with
      stiff PD drives and impacts);
    - point friction (`friction_anchor_beta=0`) where nothing is held and trajectory accuracy on the ground does not
