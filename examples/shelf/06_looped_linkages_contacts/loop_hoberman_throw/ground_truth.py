@@ -25,13 +25,10 @@ Penetration is corrected with a small Baumgarte term; gaps below ``--margin`` en
 Per frame the compact file keeps what the check reads: the mechanism COM [m], its velocity [m/s], the mean
 scissor angle phi [rad] and the lowest contact-sphere clearance [m].
 
-The shipped files are the many-closure scaling study's references at dt = 1.25e-5 s (converged: 12.5 vs 25 us agree
-to 0.07 mm at 1 s), reduced to those fields from the float32 body poses they stored. This script remakes
-reference_drop.npz to float32 rounding (COM 1e-8 m, phi 2e-6 deg). reference_throw.npz predates the equal-compliance
-contact solve (the throw's first impact is not indeterminate, so it was made with the plain solve, a version not
-kept): remade here, its first-bounce COM velocity (frames 22-23, what the check scores) moves by 6.6 mm/s
-horizontally and 6.2 mm/s vertically, and the later rolling drifts apart (a polyhedron rolling on a plane is
-sensitive to every impact).
+Both shipped files are this script's output at dt = 1.25e-5 s (converged: 12.5 vs 25 us agree to 0.07 mm at 1 s),
+made with the two commands below. An earlier throw reference made with the plain (not equal-compliance) contact solve
+differed from it by up to 13 mm/s in the first-bounce COM velocity (frames 20-25) and drifted apart in the later
+rolling (a polyhedron rolling on a plane is sensitive to every impact); the check scores only the first bounce.
 
 Usage (a few minutes each on one CPU core)::
 
@@ -747,7 +744,7 @@ def solve_contacts(W, b, target, mu, lam, MinvJT, nu_scale, compliance=0.02, tol
 
 
 def main():
-    ap = argparse.ArgumentParser(description="P38 reference: thrown Hoberman sphere in reduced coordinates.")
+    ap = argparse.ArgumentParser(description="Float64 reference: thrown or dropped Hoberman sphere in reduced coordinates.")
     add_throw_args(ap)
     ap.add_argument("--dt", type=float, default=1e-4, help="time step [s]")
     ap.add_argument("--margin", type=float, default=0.005, help="speculative contact margin [m]")

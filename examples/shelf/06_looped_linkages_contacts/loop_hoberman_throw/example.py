@@ -25,8 +25,8 @@
 # velocity error while airborne after the first bounce (frames 22-23) <= 0.05 m/s horizontally and vertically;
 # for the drop the COM error at 1 s <= 5 mm and the scissor angle within 1 degree, worst over the sampled worlds.
 # The drop runs at 200 fps, so it has its own preset tables (`<solver>_drop`, same settings as `<solver>`).
-# Both references are independent float64 solutions, not Steel runs; ground_truth.py next to this file is their
-# generator (reference_drop.npz regenerates with it; see its docstring for reference_throw.npz).
+# Both references are independent float64 solutions, not Steel runs; ground_truth.py next to this file regenerates
+# both (the commands are in its docstring).
 #
 # Command: python -m shelf run loop_hoberman_throw --world-count 16
 #
