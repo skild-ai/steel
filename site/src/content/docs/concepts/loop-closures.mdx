@@ -7,21 +7,29 @@ sidebar:
 
 import Viz from '~/components/Viz.astro';
 import Term from '~/components/Term.astro';
+import LoopStepFigure from '~/components/figures/LoopStepFigure.astro';
 
-Many robotic mechanisms contain closed kinematic loops. Examples include four-bar linkages, parallel grippers, closed-chain legs and parallel manipulators. In each case, two or more paths through the mechanism connect the same pair of bodies.
+Many robotic mechanisms contain closed kinematic loops. Examples include four-bar linkages, parallel grippers, closed-chain legs and parallel manipulators. In each case, two or more paths through the mechanism connect the same pair of bodies, so the joint angles are no longer independent.
+
+<Viz name="loopchain" n={14} title="Closing a chain into a loop removes degrees of freedom.">
+The same crank, coupler and rocker, with the last hinge open and closed. Open, each joint angle is a coordinate of its own; closed, the crank angle alone sets the pose. A planar sketch, not a simulation: the closed pose is the four-bar's exact geometry.
+</Viz>
 
 Steel represents the mechanism as a spanning tree of joints ([Reduced coordinates](/concepts/reduced-coordinates/)). The remaining joints become loop closures, which constrain the relative position of the bodies they connect and, for hinges and welds, their relative orientation.
 
 The tree joints are satisfied by construction. The accuracy of the loop closures depends on how their constraints are solved. Steel provides three solvers: an iterative sweep, bilateral pre-elimination and an experimental direct solver.
 
-You choose the spanning tree: a loop-closing joint is a joint left out of the articulation. In a builder, add it with `add_joint_*` and leave it out of `add_articulation`. In USD, set `physics:excludeFromArticulation`. MJCF `<connect>` and `<weld>` equalities import as BALL and FIXED loop joints. Each closure becomes a few bilateral constraint rows:
+You choose the spanning tree: a loop-closing joint is a joint left out of the articulation. In a builder, add it with `add_joint_*` and leave it out of `add_articulation`. In USD, set `physics:excludeFromArticulation`. MJCF `<connect>` and `<weld>` equalities import as BALL and FIXED loop joints.
 
-| Closure | Rows |
-|---|---|
-| BALL | 3 point rows pin the two anchors together |
-| REVOLUTE | the 3 point rows, plus 2 rows that keep the child's hinge axis on the parent's hinge line |
-| FIXED (weld) | the 3 point rows, plus 3 rows that hold the anchor frames' relative rotation at zero |
-| PRISMATIC, D6, DISTANCE and others | none: construction raises `NotImplementedError` |
+<Viz name="loopcut" n={15} title="A loop is declared as a spanning tree plus a closure.">
+Cut at a hinge, the closing joint becomes a closure: it has no coordinate, and its rows pull the two frames together. Cut through a link, every hinge stays a tree joint, so it can take a drive, a limit or a mimic, and a FIXED closure welds the link's two halves ([Looped linkages](/guides/looped-linkages/#what-steel-builds)). The cut halves are drawn apart for clarity; in a model the closure's frames coincide.
+</Viz>
+
+Each closure becomes a few bilateral constraint rows: 3 for BALL, 5 for REVOLUTE and 6 for FIXED (Figure 16). A PRISMATIC, D6, DISTANCE or other loop-closing joint raises `NotImplementedError` at construction.
+
+<Viz name="looprows" n={16} title="Each closure type removes a fixed set of relative motions.">
+All three pin the two anchors together with 3 point rows. A REVOLUTE closure adds 2 rows that keep the child's hinge axis on the parent's hinge line; a FIXED closure adds 3 that hold the frames' relative rotation at zero. Drawn along the anchor frame's axes; Steel builds each row group in its eigenbasis (Figure 17), which spans the same directions.
+</Viz>
 
 A closure belongs to its child body's articulation. Its parent is a body of the same articulation, the world or a kinematic body. Steel raises a `NotImplementedError` if the parent belongs to another dynamic articulation.
 
@@ -33,6 +41,10 @@ A closure's gap and lever arms are measured from the articulation's root, not fr
 
 A closure's rows should constrain only the directions in which the mechanism can open the loop. On a planar loop, the tree cannot move the anchors apart along the plane normal, so the out-of-plane point row should carry no constraint. Rows fixed to the world axes, as in earlier releases, meet this only while the loop lies in a world-axis plane. When the loop tilts out of that plane, the out-of-plane row picks up a small norm, normalization scales it into a near copy of an in-plane row, and $J\tilde H^{-1}J^\top$ becomes nearly singular. An anchor error $d_n$ that the mechanism cannot correct then becomes an in-plane miss of about $\tfrac12\beta\,d_n/\tan(\text{tilt})$, largest at small tilts.
 
+<Viz name="loopbasis" n={17} title="World-axis rows depend on the loop's orientation; eigenbasis rows do not.">
+A planar loop seen edge-on, with an anchor error $d_n$ along its normal that the tree cannot correct. Tilted out of a world-axis plane, the normalized world y row pulls along the plane against the z row. The eigenbasis gives one live in-plane row and an exactly inert normal row. Schematic, with $d_n$ exaggerated; the readout evaluates the estimate above.
+</Viz>
+
 To make the rows independent of the loop's orientation, Steel builds each row group (the point rows, a weld's rotation rows, a hinge's two axis rows) along the eigenvectors of its Gram matrix $RR^\top$, where $R$ holds the group's rows over the articulation's DOFs. This is `closure_row_basis="eig"`, the default. A row below $10^{-4}$ in norm, or below $10^{-5}$ of its group's largest, is inert. A direction in which the mechanism cannot move, such as the plane normal of a planar loop, then gives an exactly null row however the loop is oriented.
 
 `closure_row_basis="world"` keeps the world-axis rows of earlier releases, bit for bit. The basis applies to all three closure solvers, and `body_parent_f` reports closure forces along the rows' own directions.
@@ -41,7 +53,9 @@ To make the rows independent of the loop's orientation, Steel builds each row gr
 
 ## Closure solvers
 
-<Viz name="loops" n={14} title="Sweeping the closure rows against solving them directly.">
+<LoopStepFigure n={18} />
+
+<Viz name="loops" n={19} title="Sweeping the closure rows against solving them directly.">
 Top: a toy model, not Steel's code. A ladder of four-bar cells hangs from two pivots, released sheared at 120 Hz steps. Each rung's free end is pinned to its rail by a cut joint whose two rows are either swept by plain Gauss-Seidel (no momentum) or solved once in the regularized form of the direct solver below. Rings mark each cut joint and grow with its gap. A heavy bottom rung makes the sweep iteration-limited, as large mass ratios do for stacks. Bottom: the four-bar tutorial measured with Steel (skild-ai/newton `a43b52fbf`): the iterative sweep at 2 and 12 iterations (Nesterov momentum on) and pre-elimination at 2. <span class="tutinline">Tutorial: [Four-bar loop closure](/tutorials/loop-closure/) · Examples: [Four-bar](/examples/loop_fourbar/) · [Hoberman sphere](/examples/loop_hoberman_sphere/)</span>
 </Viz>
 
@@ -58,6 +72,10 @@ $$
 where $\tilde H$ is the augmented mass matrix ([The step pipeline](/concepts/step-pipeline/)), $J$ is the closure Jacobian, $W$ contains the regularization weights and $r = J\hat v + b$ is the closure velocity residual, including the Baumgarte stabilization term $b$. The residual is taken at the velocity $\hat v$ that enters the solve, normally the unconstrained velocity, and the closure solve sets the velocity to $\hat v + \Delta v$. Each row's weight is $W_i = 1/(\varepsilon \sum_d J_{id}^2/\tilde H_{dd})$.
 
 Solving the closures together avoids the slow convergence of a row-by-row sweep in mechanisms with many coupled loops or large mass ratios. One solve is followed by `iterations` − 1 refinements. The sparsity of $K = \tilde H + J^\top W J$ follows the tree and the closures, so it is analysed once at construction, and each world factors $K$ in shared memory.
+
+<Viz name="loopsparse" n={20} title="The direct solver factors a small sparse matrix in place of a dense one.">
+A Strandbeest walking linkage has 55 DOFs and 24 REVOLUTE closures, 120 rows. Solving for one impulse per row means a dense 120 × 120 system, because the tree couples every closure through the frame. Solving for one velocity per DOF gives the same velocity change, up to the compliance W⁻¹, from a 55 × 55 factor with 460 nonzero entries. The pattern is the one Steel's direct solver plans for this mechanism (skild-ai/newton `main`, December 2026).
+</Viz>
 
 The direct solver is not a `SolverSteel` argument. It is selected through `kernel_overrides`, a private interface for testing and tuning that the solver reads once, at construction:
 
