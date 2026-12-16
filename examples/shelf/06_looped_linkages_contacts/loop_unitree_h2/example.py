@@ -156,8 +156,9 @@ class Example:
 
         self.viewer.set_model(self.model)
         if self.world_count > 1:
-            # display only (the worlds share the origin): the sampled worlds, up to 9 terrains, in a 3 x 3 grid
-            if hasattr(self.viewer, "set_visible_worlds"):
+            # display only (the worlds share the origin): every world on a grid up to 64 worlds; above that the
+            # sampled worlds, up to 9 terrains, in a 3 x 3 grid (viewer speed)
+            if self.world_count > 64 and hasattr(self.viewer, "set_visible_worlds"):
                 self.viewer.set_visible_worlds(H2.sampled_worlds(self.world_count)[:9])
             self.viewer.set_world_offsets((2.8, 2.8, 0.0))
             camera = (wp.vec3(6.5, -6.5, 3.2), -16.0, 135.0)
