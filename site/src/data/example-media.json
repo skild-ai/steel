@@ -527,9 +527,9 @@
    "preset": "steel",
    "speed": 1.0,
    "clip_seconds": 7.8,
-   "preview_start": 1.0,
+   "preview_start": 2.3,
    "preview_seconds": 5.0,
-   "poster": 3.5
+   "poster": 4.8
   },
   "mjorg_falling_chain": {
    "preset": "steel",
