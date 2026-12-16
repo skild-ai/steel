@@ -7,7 +7,8 @@ default = "steel"
 args = ["--num-frames", "120"]
 
 [gallery]
-short = "DR Legs in many worlds on Kamino."
+title = "DR Legs"
+short = "Disney Research's DR Legs, with four-bar knees and looped ankles, walks its 22 s clip over seeded rough terrain."
 
 [xpbd]
 status = "untested"

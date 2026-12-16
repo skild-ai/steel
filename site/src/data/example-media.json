@@ -348,12 +348,16 @@
    "poster": 1.5
   },
   "loop_dr_legs": {
-   "preset": "steel",
+   "preset": "steel_terrain",
    "speed": 1.0,
    "clip_seconds": 10.0,
-   "preview_start": 0.0,
+   "preview_start": 6.0,
    "preview_seconds": 5.0,
-   "poster": 5.0
+   "poster": 8.5,
+   "args": [
+    "--scene",
+    "walk"
+   ]
   },
   "loop_dr_testmech": {
    "preset": "steel",
