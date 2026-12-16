@@ -106,7 +106,7 @@ solver = newton.solvers.SolverSteel(
 assert solver.closure_direct_factor == "sparse"
 ```
 
-Each argument reads back as a read-only attribute of the same name. A misspelled name raises a `TypeError`. An invalid value raises a `ValueError` that gives the valid range, and so does an option set without the option it acts with, such as `closure_direct_contacts` without `closure_direct_factor="sparse"`. The defaults keep the solver's own choices.
+Each argument reads back as a read-only attribute of the same name. The solver and accuracy options read back the value in use; the kernel launch options read back the argument as given, so an automatic `None` stays `None`. The launch options may change or be removed once a later Newton chooses them itself; see [Closure and mass-solve options](/reference/closure-options/#factor-kernels-and-launch-shape). A misspelled name raises a `TypeError`. An invalid value raises a `ValueError` that gives the valid range, and so does an option set without the option it acts with, such as `closure_direct_contacts` without `closure_direct_factor="sparse"`. The defaults keep the solver's own choices.
 
 | Argument | Default | What it does |
 |---|---|---|

@@ -24,7 +24,7 @@ These options are constructor arguments in Newton builds that include them; [Ver
 | [Accuracy](#accuracy-of-the-direct-solver) | `closure_direct_eps`, `closure_direct_pivot_floor`, `closure_direct_pivot_shift`, `closure_direct_bias`, `closure_direct_timeconst`, `closure_direct_dampratio` | how tightly loops close, and what happens near singular poses |
 | [Kernels](#factor-kernels-and-launch-shape) | `closure_direct_dense_max_dofs`, `closure_dd_lanes`, `closure_dd_threads`, `closure_ds_threads`, `closure_ds_bc`, `closure_ds_contact_warps`, `closure_ds_contact_rows_per_warp`, `closure_compact_worlds_per_warp` | speed only |
 
-All are keyword-only and fixed at construction; each reads back as a read-only attribute of the same name. Their defaults keep the solver's own choices. An invalid value raises a `ValueError` that gives the valid range, and so does an option set without the option it acts with:
+All are keyword-only and fixed at construction; each reads back as a read-only attribute of the same name. `mass_solve`, `closure_direct_factor`, `parallel_tree_ab_factor_max_articulations` and the accuracy options read back the value the solver uses. The others read back the argument as given, so an automatic `None` stays `None` while the kernel picks its own value. Their defaults keep the solver's own choices. An invalid value raises a `ValueError` that gives the valid range, and so does an option set without the option it acts with:
 
 <ClosureOptionsMapFigure n={25} />
 
@@ -65,6 +65,10 @@ Each closure row is a stiff spring whose compliance is set relative to the row's
 <ClosureEpsFigure n={26} />
 
 ## Factor kernels and launch shape
+
+:::caution[May change or be removed]
+`closure_dd_lanes`, `closure_dd_threads`, the `closure_ds_*` options, `closure_compact_worlds_per_warp`, `parallel_tree_ab_factor_max_articulations`, `closure_sweep_row_offset` and `closure_direct_pivot_shift` describe how the current kernels are laid out, not the physics. A later Newton is expected to choose them automatically, and they may change or be removed then. Prefer the defaults, and keep any non-default value next to the measurement that justified it.
+:::
 
 These options change how the factor and the contact sweeps are mapped onto the GPU, never the equations: results agree to float32 rounding, and bit for bit where noted. Settle the accuracy options first, then measure each change at your target batch size.
 
