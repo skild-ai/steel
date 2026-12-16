@@ -13,12 +13,14 @@
 # World w stands on terrain variant floor(64 w / W); all worlds share the origin and each collides only
 # with its own patch. check compares the measured worlds with reference.npz, a Steel self-reference: the study's
 # stiff Steel run (serial PGS, 1 ms, 128 iterations), a frozen study output that this repo cannot regenerate
-# (squat_targets.npz and terrain_seeds.json are inputs, not references).
+# (squat_targets.npz and terrain_seeds.json are inputs, not references). The viewer draws the decimated vendor
+# meshes (cassie_visual_meshes.npz, visual only, added only when drawn).
 #
 # Command: python -m shelf run loop_cassie --world-count 64 --scene push
 #
 ###########################################################################
 
+import json
 import os
 
 import numpy as np
@@ -264,6 +266,9 @@ class Example:
                 robot.joint_q[q_start[j] : q_start[j] + 4] = jn["quat_xyzw"]
         for i in range(len(robot.shape_gap)):
             robot.shape_gap[i] = gap
+        # vendor meshes only when the viewer draws: headless runs (check, bench) build the study's model exactly
+        if not isinstance(self.viewer, newton.viewer.ViewerNull):
+            self._add_visuals(robot)
 
         variants = [cs.variant_of(w, W) for w in range(W)]
         patches = {v: cs.terrain_patch(v) for v in sorted(set(variants))}
@@ -311,6 +316,27 @@ class Example:
         per_world = self.preset.model.get("rigid_contact_max_per_world")
         if per_world is not None:
             self.model.rigid_contact_max = int(per_world) * W
+
+    @staticmethod
+    def _add_visuals(robot):
+        """Decimated vendor visual meshes (cassie_visual_meshes.npz), visual only (no collision, no mass); the collision
+        capsules and the pelvis ellipsoid are hidden from the default view."""
+        data = np.load(_here("cassie_visual_meshes.npz"))
+        meta = json.loads(str(data["meta"]))
+        body = {_name(lab): i for i, lab in enumerate(robot.body_label)}  # MJCF names, as in the npz
+        for s in range(robot.shape_count):  # the stand-in shapes stay in the model, drawn only under Show Collision
+            robot.shape_flags[s] &= ~int(newton.ShapeFlags.VISIBLE)
+        cfg = newton.ModelBuilder.ShapeConfig(density=0.0, has_shape_collision=False, has_particle_collision=False)
+        for k, m in enumerate(meta["meshes"]):
+            lo, hi = data[f"m{k}_box"].astype(np.float64)
+            verts = lo + data[f"m{k}_v"].astype(np.float64) / 65535.0 * (hi - lo)
+            faces = data[f"m{k}_f"].astype(np.int32).ravel()
+            mesh = newton.Mesh(verts.astype(np.float32), faces, compute_inertia=False)
+            w, x, y, z = m["quat_wxyz"]
+            robot.add_shape_mesh(
+                body[m["body"]], xform=wp.transform(m["pos"], wp.quat(x, y, z, w)), mesh=mesh, cfg=cfg,
+                color=tuple(m["rgb"]),
+            )  # fmt: skip
 
     def build_solver(self):
         """Build the solver and everything bound to its instance; the tuner calls this again to swap it."""
