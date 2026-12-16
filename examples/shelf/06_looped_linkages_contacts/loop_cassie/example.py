@@ -32,6 +32,9 @@ from common import presets
 
 import cassie_scene as cs  # next to this file, which the runner puts on sys.path
 
+# terrain colour, display only: a warm grey shared by the legged-terrain examples, apart from every robot colour
+TERRAIN_COLOR = (0.60, 0.57, 0.51)
+
 # Scene table: duration [s], scripted motor targets (squat_targets.npz) or the initial targets held, push
 # (start [s], duration [s], force [N] along +y on the pelvis) or none. Every scene starts from the statically
 # loaded stance with the lowest foot point 0.5 mm above the terrain.
@@ -289,7 +292,7 @@ class Example:
             world.add_builder(robot)
             p = patches[v]
             hf = newton.Heightfield(data=p["heights"], nrow=p["n"], ncol=p["n"], hx=p["hx"], hy=p["hy"])
-            world.add_shape_heightfield(heightfield=hf, cfg=terrain_cfg, label=f"terrain_{v}")
+            world.add_shape_heightfield(heightfield=hf, cfg=terrain_cfg, color=TERRAIN_COLOR, label=f"terrain_{v}")
             builder.replicate(world, n)
         self.model = builder.finalize()
         if hasattr(self.model, "steel") and hasattr(self.model.steel, "rigid_body_angular_damping"):

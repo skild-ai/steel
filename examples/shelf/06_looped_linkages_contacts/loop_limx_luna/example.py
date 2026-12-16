@@ -32,6 +32,9 @@ import warp as wp
 
 from common import presets
 
+# terrain colour, display only: a warm grey shared by the legged-terrain examples, apart from every robot colour
+TERRAIN_COLOR = (0.60, 0.57, 0.51)
+
 HERE = Path(__file__).resolve().parent
 MODEL_XML = HERE / "luna_looped_sim.xml"
 
@@ -259,7 +262,7 @@ class Example:
                 t.add_builder(robot)
                 p = self.patches[v]
                 hf = newton.Heightfield(data=p["heights"], nrow=p["n"], ncol=p["n"], hx=p["hx"], hy=p["hy"])
-                t.add_shape_heightfield(heightfield=hf, cfg=terrain_cfg, label=f"terrain_{v}")
+                t.add_shape_heightfield(heightfield=hf, cfg=terrain_cfg, color=TERRAIN_COLOR, label=f"terrain_{v}")
                 templates[v] = t
             main.replicate(templates[v], n)
         model = main.finalize()
