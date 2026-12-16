@@ -11,7 +11,7 @@ import InfoCard from '~/components/InfoCard.astro';
 
 Get a scene right first, then make it fast without breaking it. Most wrong settings look fine for the first second.
 
-For mechanisms with loop closures, choose a closure solver first: [Looped linkages](/guides/looped-linkages/). To tune one of the examples step by step, or have a coding agent do it, follow the [tune-a-scene](/workflows/tune-a-scene/) workflow: `shelf trial` and `shelf autotune` apply the rules on this page in order and check the result.
+For mechanisms with loop closures, choose a closure solver first: [Looped linkages](/guides/looped-linkages/). The options of the direct closure solver and the articulated-body mass solve, with the symptom that calls for each and the values our benchmark presets use, are on [Closure and mass-solve options](/reference/closure-options/). To tune one of the examples step by step, or have a coding agent do it, follow the [tune-a-scene](/workflows/tune-a-scene/) workflow: `shelf trial` and `shelf autotune` apply the rules on this page in order and check the result.
 
 ## Start here
 
@@ -107,7 +107,7 @@ Elsewhere momentum helped or did nothing: stacks, mass ratios and four-bar loops
 - **A fixed limit gap** (`joint_limit_activation_gap=0.1`) builds limit rows only near limits. Keep it above $2\max|\dot q|\,h$.
 - **Contact buffer near the peak**: size `rigid_contact_max` just above the measured peak contact count; contact bookkeeping runs over the whole buffer.
 - **`contact_gap_gate=0`** where speculative rows never engage.
-- **Looped mechanisms**: a finite `joint_limit_activation_gap` (the default keeps every limit row of a closure or mimic subtree each step), `contact_friction_gap_max=-inf` where every contact is frictionless, an `articulation_constraint_max` sized to the measured peak, and the `CollisionPipeline` built before the solver so contact arrays follow its capacity. [Improving performance](/guides/looped-linkages/#improving-performance) gives the reason for each.
+- **Looped mechanisms**: a finite `joint_limit_activation_gap` (the default keeps every limit row of a closure or mimic subtree each step), `contact_friction_gap_max=-inf` where every contact is frictionless, an `articulation_constraint_max` sized to the measured peak, and the `CollisionPipeline` built before the solver so contact arrays follow its capacity. [Improving performance](/guides/looped-linkages/#improving-performance) gives the reason for each. With the direct closure solver, the kernel options on [Closure and mass-solve options](/reference/closure-options/#factor-kernels-and-launch-shape) change speed only.
 - **Colored propagation** for piles of free bodies; serial immediate for articulated scenes.
 - **`parallel_tree`, `use_parallel_streams`, `reuse_kinematics`**: time them on your scene; each helps some models and slows others.
 

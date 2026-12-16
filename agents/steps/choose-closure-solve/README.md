@@ -7,7 +7,7 @@
 **Inputs.** An example with loop closures (`uv run python -m shelf list`); your target batch size; what the
 mechanism touches (nothing, the ground or static geometry, free objects); whether it passes a flat or folded
 (singular) pose. **Tools.** `shelf trial` for the facts and for candidates of every solver (direct-solver keys go under
-`solver.kernel_overrides`); your own script only for override keys the shelf does not accept. The rules are on the site's [Looped linkages](../../../site/src/content/docs/guides/looped-linkages.mdx)
+`solver.kernel_overrides`); your own script only for options the shelf does not accept. The rules are on the site's [Looped linkages](../../../site/src/content/docs/guides/looped-linkages.mdx)
 guide; this step applies them.
 
 ## 1. Read the facts
@@ -62,8 +62,10 @@ If no mode fits, use the iterative sweep in step 3.
 | Passes a flat or folded pose (scissors), or a closure touches more than 64 DOFs | iterative sweep: `iterations=4`, `velocity_terms_theta=0.5`, 16-32 substeps; `"mass_solve": "articulated_body"` for long chains |
 | No direct-solver mode fits (step 2), or CPU | iterative sweep at the preset's iterations; add `enable_bilateral_preelimination=True` when every articulation owns at most 8 bilateral rows and no closure has a world or kinematic parent, and time it at your target batch size |
 
-Keys in quotes inside a dict are `kernel_overrides` keys (in `cand.json`, under `solver.kernel_overrides`); the others
-are `SolverSteel` arguments. Then the two
+Keys in quotes inside a dict are the direct solver's and the mass solve's options: in `cand.json` they go under
+`solver.kernel_overrides`, and in a script they are `SolverSteel` arguments where the Newton build has them (step 4).
+The others are `SolverSteel` arguments everywhere. Every option, with the values the example presets use, is on the
+site's [Closure and mass-solve options](../../../site/src/content/docs/reference/closure-options.mdx). Then the two
 dynamics options, with every solver:
 
 - passive, swinging loops: `velocity_terms_theta=0.5`;
@@ -101,24 +103,37 @@ take another kernel than the final one. Run a few steps too: contacts and enforc
 during stepping, not at construction (joint limits need `"elim"` or `"sweep"`). A `NotImplementedError` naming
 `closure_direct_factor` or `closure_direct_contacts` lists the conflict: change the mode, remove the conflict from the scene, or use the iterative sweep.
 
-**Keys the shelf does not accept** (`closure_direct_pivot_floor`, `closure_direct_pivot_shift`) need a script that
-builds the example's model and constructs the solver inside `kernel_overrides`:
+**Options the shelf does not accept** (such as `closure_direct_pivot_floor` and `closure_direct_pivot_shift`; the
+reference lists all ten) need a script that builds the example's model. On a Newton build that has these options as
+`SolverSteel` arguments, pass them to the constructor; on the Newton the shelf pins, construct the solver inside
+`kernel_overrides`. The script below takes whichever form the installed Newton offers:
 
 ```python
-from newton._src.solvers.steel._testing import kernel_overrides
+import inspect
 
-overrides = {"closure_direct_factor": "sparse", "closure_direct_eps": 1e-4, "closure_direct_pivot_shift": 3e-3}
-with kernel_overrides(overrides):  # read once, at construction
-    solver = newton.solvers.SolverSteel(model, iterations=1, baumgarte=1.0)
-assert solver._closure_ds_active, "the direct solver was not selected: check the override keys"
+import newton
+
+options = {"closure_direct_factor": "sparse", "closure_direct_eps": 1e-4, "closure_direct_pivot_shift": 3e-3}
+if "closure_direct_factor" in inspect.signature(newton.solvers.SolverSteel).parameters:
+    solver = newton.solvers.SolverSteel(model, iterations=1, baumgarte=1.0, **options)  # constructor arguments
+else:
+    from newton._src.solvers.steel._testing import kernel_overrides
+
+    with kernel_overrides(options):  # the Newton the shelf pins: read once, at construction
+        solver = newton.solvers.SolverSteel(model, iterations=1, baumgarte=1.0)
+assert solver._closure_ds_active, "the direct solver was not selected: check the option names"
 ```
 
-There Newton ignores unknown keys, which leaves those settings at their defaults, so check every key against the
-guide's table. At the pinned Newton revision the private `_closure_ds_active` in the assert above shows whether the
-direct solver was selected; it does not verify individual tuning settings. A misspelled `closure_direct_factor`
-together with `"closure_direct_contacts": "elim"` or `"sweep"` raises a `ValueError` at construction instead.
+With constructor arguments, a misspelled name raises a `TypeError`, an invalid value or an option set without the one it
+acts with raises a `ValueError`, and each option reads back as an attribute of the same name
+(`solver.closure_direct_pivot_shift`). Through `kernel_overrides`, Newton ignores unknown keys, which leaves those
+settings at their defaults, so check every key against the reference; only a misspelled `closure_direct_factor`
+together with `"closure_direct_contacts": "elim"` or `"sweep"` raises, with a `ValueError` at construction. The private
+`_closure_ds_active` in the assert above shows on either build whether the direct solver was selected; it does not
+verify individual tuning settings. Do not build the solver inside a `kernel_overrides` context and also pass the same
+option as an argument: the context's key replaces the argument.
 
-**Outputs.** `cand.json` (or, for keys the shelf does not accept, the script and its override dict), and one line: the
+**Outputs.** `cand.json` (or, for options the shelf does not accept, the script and its options dict), and one line: the
 solver chosen, the rows of the table that decided it, and the facts that ruled the others out.
 
 **Missing tool.** `shelf advise` has no closure-solver rule: the table above is applied by hand. The advisor's loop-gap rule always doubles `iterations` (then substeps), which is

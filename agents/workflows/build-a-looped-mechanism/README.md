@@ -11,12 +11,15 @@ driven motion and output); the closure-gap and hinge-axis bounds the task needs.
 the solver table, the performance options and the failure modes.
 
 **Tools.** `shelf` presets and `shelf trial --settings` take `SolverSteel` constructor arguments and, under
-`solver.kernel_overrides`, the keys of `kernel_overrides`, the private interface for testing and tuning that selects
-the direct closure solver. So all three solvers go through the shelf, and the shelf refuses override keys it does not
-know with a `PresetError`. Only keys outside its list (`closure_direct_pivot_floor`, `closure_direct_pivot_shift`)
-need your own script that builds the example's model, as
-[choose-closure-solve](../../steps/choose-closure-solve/README.md) shows; there Newton ignores unknown keys without an
-error.
+`solver.kernel_overrides`, the options of the direct closure solver and the articulated-body mass solve: at the Newton
+revision the shelf pins, those are keys of `kernel_overrides`, a private interface for testing. So all three solvers
+go through the shelf, and the shelf refuses keys it does not know with a `PresetError`. Only options outside its list
+(such as `closure_direct_pivot_floor` and `closure_direct_pivot_shift`) need your own script that builds the example's
+model, as [choose-closure-solve](../../steps/choose-closure-solve/README.md) shows. On a Newton build that has these
+options as `SolverSteel` arguments, the script passes them to the constructor, which raises a `TypeError` on a
+misspelled name; through `kernel_overrides`, Newton ignores unknown keys without an error. The site's
+[Closure and mass-solve options](../../../site/src/content/docs/reference/closure-options.mdx) lists every option with
+the values the example presets use.
 
 ## Steps
 
@@ -79,9 +82,11 @@ error.
   size. With the direct solver the dense closure kernel is chosen by the number of worlds, so a run with another
   batch size can take another kernel: results can differ slightly between batch sizes due to floating-point rounding.
 - The settings reached the solver: `trial.json` `facts.settings` (as passed) and `facts.solver_kwargs` (as
-  resolved). The shelf refuses unknown `kernel_overrides` keys with a `PresetError`. In a script, print the solver's
-  resolved options; there Newton ignores unknown override keys, which leaves those settings at their defaults, and
-  `solver._closure_ds_active` shows only whether the direct solver was selected.
+  resolved). The shelf refuses unknown `kernel_overrides` keys with a `PresetError`. In a script with constructor
+  arguments, read each option back from the solver (`solver.closure_direct_eps`), and construct the solver outside
+  any `kernel_overrides` context, whose keys would replace the arguments. In a script through `kernel_overrides`,
+  Newton ignores unknown keys, which leaves those settings at their defaults, and `solver._closure_ds_active` shows
+  only whether the direct solver was selected.
 - A floating mechanism compared with a reference or another solver runs with zero free-root angular damping, and
   the report says so.
 - Physics the task relies on stays on: joint limits, friction that holds a grasp, collision between the
@@ -90,8 +95,8 @@ error.
 ## Deliverables
 
 The `[steel]` table in `presets.toml`, the direct solver's keys under `solver.kernel_overrides`, with a comment per
-setting saying why (the solver and the facts that chose it); a script and its `kernel_overrides` dict only for keys the
-shelf does not accept; the closure-health rows of steps 3-4
+setting saying why (the solver and the facts that chose it); a script and its options (constructor arguments, or a
+`kernel_overrides` dict on the Newton the shelf pins) only for options the shelf does not accept; the closure-health rows of steps 3-4
 (candidate and reference); the throughput comparison of step 7; the gallery for the scene; and a short report:
 solver, settings, health numbers and result (pass, fail or incomplete, naming any required measurement that could
 not be made), cost, and what was rejected and why.
