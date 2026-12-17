@@ -38,7 +38,8 @@ than doubling sweeps at a fixed step. Substeps cost more, though: each step repe
 mass-matrix work and integration."""
 here = """\
 At 48 sweeps per 30 Hz frame the 11-box stack falls at 2×24, 4×12 and 8×6 and stands at 16×3, \
-with or without momentum; when it falls changes between runs and Newton builds."""
+with or without momentum; when it falls changes between runs and Newton builds, and at 8×6 one of five \
+recordings stood."""
 
 [[concept.consider]]
 term = "Cost"
