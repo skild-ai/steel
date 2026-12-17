@@ -132,7 +132,7 @@ sim = { fps = 60, substeps = 4 }
 solver = { iterations = 1, baumgarte = 1.0, closure_direct_factor = "sparse", closure_direct_contacts = "sweep", closure_direct_eps = 1e-3 }
 ```
 
-The shelf checks each `solver` key against the `SolverSteel` signature, so a typo fails at construction with a `PresetError`. The example presets set them under `solver.kernel_overrides`, which still works but takes only twelve of the options and refuses any other key ([In shelf presets](/reference/closure-options/#in-shelf-presets)).
+The shelf checks each `solver` key against the `SolverSteel` signature, so a typo fails at construction with a `PresetError`. Most example presets set them under `solver.kernel_overrides`, which still works but takes only twelve of the options and refuses any other key; the Hoberman flower sets `closure_ds_bc` as a plain `solver` key ([In shelf presets](/reference/closure-options/#in-shelf-presets)).
 
 The public options that matter most for loops are `closure_row_basis`, `parallel_tree`, `velocity_terms_theta`, `enable_bilateral_preelimination`, `baumgarte`, `iterations` and `nesterov_momentum`; they are in the [options reference](/reference/options/).
 
