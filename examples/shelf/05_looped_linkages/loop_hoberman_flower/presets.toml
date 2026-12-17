@@ -47,23 +47,23 @@ status = "untested"
 
 [steel]
 status = "works"
-# 905 closure rows in one 360-DOF articulation (articulation_constraint_max = 5 per revolute closure + 16). The closures
+# 905 closure rows (5 per revolute closure) in one 360-DOF articulation; articulation_constraint_max = 905 sizes the row
+# buffers to exactly those rows, and warn_constraint_overflow = false drops the per-step overflow check. The closures
 # are solved directly: one sparse Cholesky factor of K = H~ + J^T W J per world (closure_direct_factor = "sparse",
 # static min-degree pattern) instead of PGS sweeps, so 1 substep x 1 iteration closes them, with row regularization
 # closure_direct_eps = 1e-4; mass_solve = "articulated_body" replaces the dense 360-DOF Cholesky mass solve;
 # parallel_tree spreads the tree passes across threads. closure_row_basis = "world" builds the closure rows along the
 # world axes and the hinge normals instead of the eigenvectors of each closure's rows: the same accuracy here and 6 %
-# faster at 16,384 worlds. baumgarte 1.3 (1.0-1.5 hold; 2 blows up), drive_stiffness_theta 1 (0: 8.9 mm, 0.5: 4.5 mm);
-# reuse_kinematics is the study's setting (Steel ignores it under parallel_tree). These are the flower re-tune's
-# settings (variant "world"; skild-ai/newton a43b52fbf, warp 1.20.0, RTX PRO 6000, 6 s breath at every count, 3
-# rounds): tier H at every point of the ladder 1 to 98,304 worlds (trajectory 0.258 mm, worst joint gap 0.024 mm,
-# hinge axes 0.0037 deg), 0.88 / 4.49 / 62.6 ms per frame at 1 / 1,024 / 16,384 worlds, peak 266.0k world-frames/s at
-# 98,304; 131,072 worlds run out of GPU memory. The re-tune's pick adds kernel_overrides.closure_ds_bc = 8,
-# articulation_constraint_max = 905 and warn_constraint_overflow = false (267.8k world-frames/s at 98,304, +0.7 %).
-# closure_ds_bc is not in the shelf's kernel_overrides allowlist at this Newton pin; add the three once it is. PGS
-# sweeps are 100-240x slower here (earlier flower tuning: 1 x 128 Nesterov sweeps, 167 ms).
+# faster at 16,384 worlds. closure_ds_bc = 8 (default 4) lets the block factorization update 8 columns per pass; with
+# the row cap and the overflow check off it adds about 1 % at the peak. baumgarte 1.3 (1.0-1.5 hold; 2 blows up),
+# drive_stiffness_theta 1 (0: 8.9 mm, 0.5: 4.5 mm); reuse_kinematics is the study's setting (Steel ignores it under
+# parallel_tree). These are the flower re-tune's settings (pick world_bc8_r905_nw; skild-ai/newton a43b52fbf, warp
+# 1.20.0, RTX PRO 6000, 6 s breath at every count, 3 rounds): tier H at every point of the ladder 1 to 98,304 worlds
+# (trajectory 0.258 mm, worst joint gap 0.024 mm, hinge axes 0.0037 deg), 0.88 / 4.46 / 62.1 ms per frame at 1 / 1,024
+# / 16,384 worlds, peak 267.8k world-frames/s at 98,304; 131,072 worlds run out of GPU memory. PGS sweeps are 100-240x
+# slower here (earlier flower tuning: 1 x 128 Nesterov sweeps, 167 ms).
 sim = { fps = 60, substeps = 1 }
-solver = { iterations = 1, baumgarte = 1.3, drive_stiffness_theta = 1.0, parallel_tree = true, reuse_kinematics = true, closure_row_basis = "world", articulation_constraint_max = 921, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_eps = 1e-4, mass_solve = "articulated_body" } }
+solver = { iterations = 1, baumgarte = 1.3, drive_stiffness_theta = 1.0, parallel_tree = true, reuse_kinematics = true, closure_row_basis = "world", articulation_constraint_max = 905, warn_constraint_overflow = false, closure_ds_bc = 8, kernel_overrides = { closure_direct_factor = "sparse", closure_direct_eps = 1e-4, mass_solve = "articulated_body" } }
 checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"
 
 [kamino]
