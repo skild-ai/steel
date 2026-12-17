@@ -85,7 +85,7 @@ The direct solver is selected at construction, with the `SolverSteel` argument `
 solver = newton.solvers.SolverSteel(model, iterations=1, closure_direct_factor="sparse", closure_direct_eps=1e-3)
 ```
 
-At the Newton revision the shelf pins, the same names are keys of `kernel_overrides`, a private interface for testing, and a `[steel]` preset sets them under `solver.kernel_overrides`. [Looped linkages](/guides/looped-linkages/#constructor-arguments) shows both forms.
+A `[steel]` preset sets the same names as plain `solver` keys. [Looped linkages](/guides/looped-linkages/#constructor-arguments) lists the arguments most mechanisms need.
 
 $\varepsilon$ is `closure_direct_eps`, default $10^{-3}$. The closure then behaves like a stiff spring whose compliance scales with $\varepsilon$. Each solve also carries float32 noise of about $u/\varepsilon$, where $u$ is the float32 unit roundoff. Below $10^{-4}$, floating-point rounding can outweigh the benefit of tighter constraints.
 

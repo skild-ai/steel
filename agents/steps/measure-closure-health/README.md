@@ -7,11 +7,10 @@
 **Inputs.** An example with loop closures; candidate settings; a reference setting that is the same with more
 substeps (twice, or the most the scene allows), so it is closer to the exact motion; the target batch size; the bounds the
 task needs (a gap in mm and a hinge-axis error in rad). **Tools.** `shelf trial` (its episode probe measures the
-closure gap every frame, in every world) for every solver, the direct solver's keys under `solver.kernel_overrides`
+closure gap every frame, in every world) for every solver, with the direct solver's options as plain `solver` keys
 in the settings; the guide's `closure_residuals` helper in your own loop for the axis errors and joint travel with any
-solver, and for options the shelf does not accept. In that loop, build the solver as
-[choose-closure-solve](../choose-closure-solve/README.md) step 4 does: with the direct solver's options as `SolverSteel`
-arguments on a Newton build that has them, or inside `kernel_overrides` on the Newton the shelf pins.
+solver, and for options you try outside a preset. In that loop, build the solver as
+[choose-closure-solve](../choose-closure-solve/README.md) step 4 does, with the options as `SolverSteel` arguments.
 
 ## Shelf settings (every solver)
 
