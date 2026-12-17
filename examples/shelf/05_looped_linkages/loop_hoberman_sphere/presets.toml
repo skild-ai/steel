@@ -88,11 +88,11 @@ status = "works"
 # closure_ds_threads 192 sets the solve's block size, and closure_row_basis "world" sets the closure rows' directions.
 # 2 substeps: at 1 the drive lags (trajectory 0.69 mm in the study). These are the [steel_scale] settings, the
 # many-closure scaling study's pick (peak 256k world-frames/s at 65,536 worlds there; see [steel_scale]), on this
-# example's own drive clock (sim.clock "time"). Shelf harness (newton a43b52fbf, RTX PRO 6000, 2026-12-16): the check
-# holds (scissor angle within 0.056 deg of the closed form, shape within 0.068 mm) at 1.88 / 4.99 / 67.7 / 259 ms per
-# frame at 1 / 1,024 / 16,384 / 65,536 worlds (253k world-frames/s at 65,536), 50x faster at 1 world and 133x at 1,024
+# example's own drive clock (sim.clock "time"). Shelf harness (newton aaf2b6a22, RTX PRO 6000, 2026-12-16): the check
+# holds (scissor angle within 0.056 deg of the closed form, shape within 0.068 mm) at 1.91 / 5.08 / 68.2 / 260 ms per
+# frame at 1 / 1,024 / 16,384 / 65,536 worlds (253k world-frames/s at 65,536), 51x faster at 1 world and 132x at 1,024
 # than the serial sweep this table held before (4 substeps x 64 iterations, the fewest that kept the sphere on its
-# closed form: 94.6 ms per frame at 1 world, 665 ms at 1,024).
+# closed form: 96.6 ms per frame at 1 world, 669 ms at 1,024).
 sim = { fps = 50, substeps = 2 }
 solver = { solve_mode = "serial", iterations = 1, baumgarte = 0.6, parallel_tree = true, closure_row_basis = "world", enable_joint_limits = false, articulation_constraint_max = 519, free_body_constraint_max = 16, kernel_overrides = { mass_solve = "articulated_body", closure_direct_factor = "sparse", closure_direct_eps = 1e-3, closure_ds_threads = 192 } }
 checked = "2026-12-16, newton aaf2b6a22, NVIDIA RTX PRO 6000 Blackwell Server Edition"

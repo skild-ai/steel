@@ -62,9 +62,9 @@ status = "untested"
 # - rigid_body_angular_damping = 0 removes Steel's default 0.05 1/s damping of the free frame.
 # - articulation_constraint_max = 120 closure rows + 64.
 # Tuned 2026-12-08 (the Steel 0.4.0 docs tuning study, 3 processes per count, gate over every world). Re-timed
-# 2026-12-16 in the shelf harness on newton a43b52fbf (RTX PRO 6000 Blackwell, warp 1.19, mean frame time over 300
-# frames): 1.58 / 2.48 / 14.98 / 57.51 ms per frame at 1 / 1,024 / 16,384 / 65,536 worlds; 1.7 / 1.9 / 5.4 / 16.6 GB.
-# The check passes at 1 and 1,024 worlds: worst closure gap 0.051 / 0.064 mm; foot penetration p99 0.50 / 0.48 mm,
+# 2026-12-16 in the shelf harness on newton aaf2b6a22 (RTX PRO 6000 Blackwell, warp 1.19, mean frame time over 300
+# frames): 1.58 / 2.47 / 15.00 / 57.44 ms per frame at 1 / 1,024 / 16,384 / 65,536 worlds; 1.7 / 1.9 / 5.4 / 16.6 GB.
+# The check passes at 1 and 1,024 worlds: worst closure gap 0.051 / 0.063 mm; foot penetration p99 0.50 / 0.48 mm,
 # peak 2.5 / 2.6 mm; mean walk 6.37 / 6.34 m.
 [steel]
 status = "works"
