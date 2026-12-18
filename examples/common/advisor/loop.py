@@ -42,9 +42,9 @@ def run_trial(args, passthrough: list[str]) -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     settings = adapt_spellings(settings, steel_params())
+    extra = [*check_contract(data), *thumbs._split_check_args(passthrough)[0]]
     toml = (out / "presets.toml").resolve()
-    toml.write_text(trial_toml(data, settings, row_watermark=True))
-    extra = check_contract(data)
+    toml.write_text(trial_toml(data, settings, row_watermark=True, check_args=extra))
     presets.select("steel", {}, file=str(toml))
     os.environ["SHELF_PRESETS"] = str(toml)
     fps = float(settings.get("sim", {}).get("fps") or 60)
@@ -53,7 +53,7 @@ def run_trial(args, passthrough: list[str]) -> None:
     t0 = time.perf_counter()
     error = None
     try:
-        modes.run_example(path, ["--viewer", "null", "--quiet", *extra, *passthrough], loop)
+        modes.run_example(path, ["--viewer", "null", "--quiet", *extra], loop)
     except SystemExit as exc:
         if exc.code not in (None, 0):
             error = f"SystemExit: {exc.code}"[-600:]
@@ -80,6 +80,8 @@ def run_trial(args, passthrough: list[str]) -> None:
         }
     else:
         result = loop.result
+        if "facts" in result:
+            result["facts"]["check_args"] = extra
         if error:
             # The example raised after its episode (teardown, its own post-run test): the trial failed.
             result["status"] = "error"
@@ -337,12 +339,12 @@ def check_contract(data: dict) -> list[str]:
     return thumbs._split_check_args(cli.check_args(data, "steel"))[0]
 
 
-def trial_toml(data: dict, settings: dict, row_watermark: bool) -> str:
+def trial_toml(data: dict, settings: dict, row_watermark: bool, check_args: list[str] | None = None) -> str:
     """A presets.toml with the example's metadata and one [steel] table holding ``settings``."""
     doc = tomlkit.document()
     doc["example"] = data.get("example", "example")
     doc["default"] = "steel"
-    doc["check"] = {"args": check_contract(data)}
+    doc["check"] = {"args": check_contract(data) if check_args is None else list(check_args)}
     doc["gallery"] = {"short": data.get("gallery", {}).get("short", "trial")}
     table = tomlkit.table()
     table["status"] = "works"
@@ -468,12 +470,13 @@ def _solver_kwargs(solver) -> dict:
 
 
 def _num_frames(args: list[str]) -> int | None:
+    found = None
     for i, a in enumerate(args):
         if a == "--num-frames" and i + 1 < len(args):
-            return int(args[i + 1])
-        if a.startswith("--num-frames="):
-            return int(a.split("=", 1)[1])
-    return None
+            found = int(args[i + 1])
+        elif a.startswith("--num-frames="):
+            found = int(a.split("=", 1)[1])
+    return found
 
 
 def _spawn(cmd: list[str], log: Path, timeout: int) -> int | str:

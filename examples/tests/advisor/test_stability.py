@@ -642,6 +642,66 @@ def test_check_contract_keeps_the_presets_own_task_arguments_and_drops_settings_
     assert "check" not in parsed["steel"]
 
 
+def test_run_trial_passes_passthrough_scene_args_to_both_probe_and_check(tmp_path, monkeypatch):
+    import json as _json
+    from argparse import Namespace
+
+    from common.advisor import loop
+
+    data = {
+        "example": "nut_bolt_sdf",
+        "check": {"args": ["--num-frames", "120", "--world-count", "1"]},
+        "steel": {
+            "sim": {"fps": 120, "substeps": 3},
+            "solver": {"iterations": 6},
+            "check": {"args": ["--num-frames", "900", "--world-count", "100"]},
+        },
+    }
+    monkeypatch.setattr(loop.cli, "find", lambda name: tmp_path / name / "example.py")
+    monkeypatch.setattr(loop.presets, "read", lambda path, file=None: tomllib.loads(pathlib.Path(file).read_text()) if file else data)
+    monkeypatch.setattr(loop.presets, "select", lambda *a, **k: None)
+    monkeypatch.setattr(loop, "steel_params", lambda: {})
+
+    seen = {}
+
+    def fake_run_example(path, argv, episode):
+        seen["probe_argv"] = list(argv)
+        episode.ran = True
+        episode.result = {
+            "status": "ok",
+            "error": None,
+            "settings": episode.settings,
+            "facts": _facts(frames_planned=episode.frames, frames_done=episode.frames),
+            "advice": {"actions": [], "flags": [], "critical": []},
+            "summary": {"capacity_check": "ok"},
+        }
+
+    def fake_run_check(example, path, name, timeout, file):
+        saved = tomllib.loads(pathlib.Path(file).read_text())
+        seen["check_args"] = loop.cli.check_args(saved, name)
+        return True, "", 0.5
+
+    monkeypatch.setattr(loop.modes, "run_example", fake_run_example)
+    monkeypatch.setattr(loop.cli, "run_check", fake_run_check)
+
+    args = Namespace(
+        example="nut_bolt_sdf",
+        settings=None,
+        out=str(tmp_path / "t0"),
+        frames=None,
+        seconds=None,
+        no_check=False,
+        timeout=60,
+    )
+    loop.run_trial(args, ["--world-count", "1024", "--set", "solver.iterations=1"])
+
+    expected = ["--num-frames", "900", "--world-count", "100", "--world-count", "1024"]
+    assert seen["probe_argv"] == ["--viewer", "null", "--quiet", *expected]
+    assert seen["check_args"] == expected
+    trial = _json.loads((tmp_path / "t0" / "trial.json").read_text())
+    assert trial["facts"]["check_args"] == expected
+
+
 def test_tune_loop_spends_unused_fix_trials_on_cost_and_stops_at_the_total(tmp_path, monkeypatch):
     import json as _json
     from argparse import Namespace
