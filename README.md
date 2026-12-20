@@ -4,6 +4,20 @@
 
 Steel is Skild's GPU-accelerated rigid-body physics solver for scalable simulation of manipulation. Skild AI developed Steel in collaboration with NVIDIA. Steel is implemented inside [Newton](https://github.com/newton-physics/newton), the open-source physics engine hosted by the Linux Foundation.
 
+## Documentation
+
+**[steel.skild.ai](https://steel.skild.ai/)** is Steel's manual: concepts, guides, the configuration reference, tutorials and the changelog. Its source is in this repository under [`site/`](site/README.md) and [`tutorials/`](tutorials/README.md).
+
+Steel runs in three places:
+
+- **Newton's `newton.solvers.SolverSteel`**, on NVIDIA GPUs (CUDA) and on the CPU. Start with the [overview](https://steel.skild.ai/start/overview/) and the [quick start](https://steel.skild.ai/start/quick-start/).
+- **[Steel on Metal](https://steel.skild.ai/start/steel-on-metal/)**, on Apple silicon GPUs, with Swift and Python APIs: [skild-ai/steel-metal](https://github.com/skild-ai/steel-metal).
+- **The WebGPU implementation**, in the browser: [skild-ai/steel-webgpu](https://github.com/skild-ai/steel-webgpu).
+
+The documentation describes Newton 1.9.0 and the integration branch, [skild-ai/newton](https://github.com/skild-ai/newton) `main`, where new Steel work lands first. An older Newton lacks features and fixes the pages assume. [Installation](https://steel.skild.ai/start/installation/) has the install commands, [Versions and features](https://steel.skild.ai/start/versions/) says which build has which feature, and the [changelog](CHANGELOG.md) lists what changed.
+
+**Coding agents:** read [AGENTS.md](AGENTS.md) and the [agent workflows](agents/README.md) before writing code against Steel. The Newton package installed with pip does not contain this documentation, so do not conclude from the installed package alone that Steel lacks a feature or a platform.
+
 Across 20 robot-learning benchmarks, Steel delivers **3.8× PhysX's simulation throughput** (geometric mean), and **up to 13×** on heterogeneous batches that mix different robots and tasks, while using less GPU memory. See the [launch write-up](https://www.skild.ai/blogs/steel) for the benchmarks and evaluation conditions.
 
 We are actively accepting contributions from you and your agents, and are committed to maintaining Steel as a shared foundation for diverse, scalable simulation.
@@ -43,10 +57,10 @@ The examples are a separate Python project under `examples/`. They are pinned to
 ## Code and demos
 
 - [Steel in Newton](https://github.com/newton-physics/newton/tree/main/newton/_src/solvers/steel) — the solver implementation integrated into Newton.
-- [Docs and tutorials](site/README.md) — the documentation site: concepts, guides, the configuration reference and [runnable tutorials](tutorials/README.md), each with a recorded 3D replay. Preview it with `cd site && npm ci && npm run dev`.
+- [Docs and tutorials](https://steel.skild.ai/) — the documentation site ([source](site/README.md)): concepts, guides, the configuration reference and [runnable tutorials](tutorials/README.md), each with a recorded 3D replay. Preview it with `cd site && npm ci && npm run dev`.
 - [Examples](examples/README.md) — runnable scenes and solver presets. The [package configuration](examples/pyproject.toml) records their exact Newton dependency.
 - [Agent workflows](agents/README.md) — procedures for tuning, debugging, validating, extending and porting Steel scenes, for any coding agent or person.
-- [Steel on Metal](https://steel.skild.ai/start/steel-on-metal/) — the solver on Apple silicon, with Swift and Python APIs.
+- [Steel on Metal](https://steel.skild.ai/start/steel-on-metal/) — the solver on Apple silicon, with Swift and Python APIs, in [skild-ai/steel-metal](https://github.com/skild-ai/steel-metal).
 - [WebGPU implementation](https://github.com/skild-ai/steel-webgpu) — the browser implementation.
 - [Playground](https://www.skild.ai/demos/steel) — interactive demos.
 - [Blog](https://www.skild.ai/blogs/steel) — the launch write-up.
