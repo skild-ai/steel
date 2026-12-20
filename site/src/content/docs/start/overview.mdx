@@ -11,8 +11,6 @@ Steel (Scalable Throughput-optimized Engine for Embodied Learning) is a GPU solv
 
 <p class="chips"><span class="chip"><b>newton.solvers.SolverSteel</b></span><span class="chip">experimental in Newton 1.9</span></p>
 
-Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and the CPU, [Steel on Metal](/start/steel-on-metal/) on Apple silicon, and the [WebGPU implementation](https://github.com/skild-ai/steel-webgpu) in the browser.
-
 We benchmark Steel against PhysX and MuJoCo Warp on single-task and mixed-task Isaac Lab workloads in the [launch post](https://www.skild.ai/blogs/steel).
 
 ## What it is for
@@ -44,6 +42,8 @@ Newton has several solvers that simulate articulated bodies. From their source a
 | **XPBD** | In the same solver | No | CPU, CUDA | Yes |
 | **Semi-implicit** | In the same solver | Basic (diffsim examples) | CPU, CUDA | Yes |
 | **VBD** | In the same solver | No | CPU, CUDA | Yes |
+
+Steel runs in three places: Newton's `SolverSteel` on NVIDIA GPUs and the CPU, [Steel on Metal](/start/steel-on-metal/) on Apple silicon, and the [WebGPU implementation](https://github.com/skild-ai/steel-webgpu) in the browser.
 
 Newton marks Steel, Kamino and VBD experimental. Steel can be one entry of Newton's experimental coupled solvers, next to VBD or XPBD for cloth, cables and soft bodies; see [Coupling](/guides/coupling/). Model features Steel rejects at construction are listed in the [FAQ](/faq/#what-does-steel-reject-at-construction).
 
