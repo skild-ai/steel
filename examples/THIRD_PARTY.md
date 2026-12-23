@@ -80,6 +80,21 @@ The example's README.md lists what the derived files change from the Menagerie m
 the Menagerie visual meshes, decimated, which the example draws but does not simulate.
 Its `reference.npz`, `squat_targets.npz` and `terrain_seeds.json` are project-generated Apache-2.0 data.
 
+## Bundled MuJoCo Menagerie I2RT YAM collision geometry
+
+| Bundled files | Example | Terms | Source |
+| --- | --- | --- | --- |
+| `yam_colliders.json` (derived from `i2rt_yam/yam.xml`: 34 of its 37 collision geoms) | `robot_yam` | [MIT, Copyright (c) 2025 i2rt robotics](licenses/MuJoCo-Menagerie-i2rt_yam-MIT.txt) | [mujoco_menagerie `0b8773ab` i2rt_yam/yam.xml](https://github.com/google-deepmind/mujoco_menagerie/blob/0b8773ab17a2472e819ac366cd9f73d4df352435/i2rt_yam/yam.xml) |
+
+The file holds only collision geoms (capsules, finger-pad boxes and fingertip spheres), with their sizes unchanged; the
+three on the gripper housing are left out, and the example collides the v1 housing as a convex hull of its mesh. They are
+re-expressed in the link frames of the I2RT v1 URDF that the example downloads at runtime (see the runtime table
+below). The arm geoms keep their Menagerie placement, with the frames raised 9.5 mm so that every arm joint axis lies on
+the URDF's. The finger geoms are placed on the v1 finger, whose blade is a V-shaped frame where the Menagerie finger is
+solid: the pads run along the two legs of the V at Menagerie's depth behind the inner face, the fingertip spheres sit on
+the tip and the legs, and the capsules lie inside the top bar and the legs. The file's `adaptation` field lists each
+change. No visual meshes, materials, actuators or friction values are taken from the Menagerie model.
+
 ## HydroShear tactile model and GelSight Mini background image (MIT)
 
 `common/tactile.py` ports the marker model of
@@ -190,6 +205,7 @@ are pinned below and in the inventory.
 | `universal_robots_ur10` | BSD-3-Clause | [Full notice](licenses/runtime-assets/universal_robots_ur10.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/universal_robots_ur10/LICENSE) |
 | `wonik_allegro` | BSD-2-Clause | [Full notice](licenses/runtime-assets/wonik_allegro.txt) · [Pinned source](https://github.com/newton-physics/newton-assets/blob/ac1f172b6f53915f9b81aa9ccd765ae792cc264c/wonik_allegro/LICENSE) |
 | `MuJoCo Menagerie UR10e` | BSD-3-Clause | [Full notice](licenses/UR10e-BSD-3-Clause.txt) · [Pinned source](https://github.com/google-deepmind/mujoco_menagerie/blob/f054586a8e90465d49ee5be15335c4a0c7f57caf/universal_robots_ur10e/LICENSE) |
+| `I2RT YAM (URDF and meshes)` | MIT | [Full notice](licenses/runtime-assets/i2rt-yam.txt) · [Pinned source](https://github.com/i2rt-robotics/i2rt/blob/120c3c81400171174604e503943f8d1ebc891058/LICENSE) |
 | `IsaacGymEnvs factory nut/bolt` | BSD-3-Clause | [Full notice](licenses/runtime-assets/IsaacGymEnvs-BSD-3-Clause.txt) · [Pinned source](https://github.com/isaac-sim/IsaacGymEnvs/blob/aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3/LICENSE.txt) |
 | `Isaac Lab NIST assets and alphaNIST policy` | Isaac Lab content terms (Isaac Sim License for assets not listed in Isaac Lab's `docs/licenses`) | [Notice](licenses/runtime-assets/isaaclab-nist.txt) · [Source](https://github.com/isaac-sim/IsaacLab/pull/9177) |
 

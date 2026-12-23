@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Skild AI and the Steel contributors
+# SPDX-License-Identifier: Apache-2.0
+
+example = "robot_yam"
+source = "I2RT Robotics i2rt/i2rt/robot_models/arm/yam/v1 @ 120c3c81400171174604e503943f8d1ebc891058"
+default = "steel"
+
+[check]
+# 13 s: the whole plan, from the open gripper at home to backing off the placed cube.
+args = ["--num-frames", "780"]
+
+[gallery]
+title = "I2RT YAM"
+short = "A YAM arm grips a cube with its finger pads, lifts it, carries it and sets it down on a target."
+frame = 480
+
+[xpbd]
+status = "untested"
+
+[vbd]
+status = "untested"
+
+[mujoco]
+status = "untested"
+
+[featherstone]
+status = "untested"
+
+[semi_implicit]
+status = "untested"
+
+[feather_pgs]
+status = "untested"
+
+[steel]
+status = "works"
+sim = { fps = 60, substeps = 4 }
+# Implicit position drives for the scripted waypoints, with the URDF travel limits enforced. Contacts come from
+# Newton's collision pipeline once per frame; only the cube touches anything (fingers and ground).
+solver = { enable_joint_limits = true, drive_mode = "augmented" }
+checked = "2026-12-23, newton 4616e85f4, NVIDIA GeForce RTX 4090"
+
+[steel.model]
+# Contact gap [m] for shapes that do not set ShapeConfig.gap, as in the other contact robots (robot_g1, robot_anymal_d).
+rigid_gap = 0.005
+# Joint order is six arm axes followed by the two independent finger drives.
+joint_target_ke = [300.0, 300.0, 300.0, 300.0, 300.0, 300.0, 300.0, 300.0]
+joint_target_kd = [15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0]
+joint_armature = [0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01]
+# Match the pinned I2RT arm MJCF's 10 N·m effort caps. Keep the URDF's finger effort caps.
+joint_effort_limit = [10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 1.0, 1.0]
+
+[kamino]
+status = "untested"
+
+[implicit_mpm]
+status = "untested"
+
+[style3d]
+status = "untested"

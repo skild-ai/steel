@@ -1,0 +1,645 @@
+{
+ "source": "https://github.com/google-deepmind/mujoco_menagerie/blob/0b8773ab17a2472e819ac366cd9f73d4df352435/i2rt_yam/yam.xml",
+ "license": "MIT, Copyright (c) 2025 i2rt robotics (licenses/MuJoCo-Menagerie-i2rt_yam-MIT.txt)",
+ "adaptation": "34 of the 37 collision geoms of the Menagerie YAM (all but the three on the gripper housing, which the example replaces with a convex hull of the v1 housing mesh), with their sizes unchanged, re-expressed in the link frames of the I2RT v1 URDF. Arm geoms: frames raised 9.5 mm so every arm joint axis lies on the URDF's (within 1 mm). Finger geoms: placed on the v1 finger, whose blade is a V-shaped frame where the Menagerie finger is solid with one slanted edge. Both v1 fingers get the same placement, mirrored: the finger pads run along the two legs of the V, following the inner face at Menagerie's depth; the fingertip spheres keep their heights, the lowest pair on the solid tip and the upper pairs moved sideways onto the legs; the two thin capsules lie inside the back of the legs with Menagerie's lean; the long capsule is centred on the top bar, the slanted one runs down a leg and the short one is moved 12.8 mm sideways with the fingertip. Capsule size is (radius, half length along local Z), box size is half extents, sphere size is (radius,).",
+ "colliders": [
+  {
+   "link": "base",
+   "type": "capsule",
+   "pos": [
+    0.0,
+    0.0,
+    0.0355
+   ],
+   "quat_xyzw": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "size": [
+    0.033,
+    0.01
+   ]
+  },
+  {
+   "link": "link2",
+   "type": "capsule",
+   "pos": [
+    0.0,
+    -0.03387,
+    0.13
+   ],
+   "quat_xyzw": [
+    0.0,
+    0.0,
+    -0.70711,
+    0.70711
+   ],
+   "size": [
+    0.032,
+    0.11
+   ]
+  },
+  {
+   "link": "link2",
+   "type": "capsule",
+   "pos": [
+    0.0,
+    -0.03388,
+    0.0
+   ],
+   "quat_xyzw": [
+    -0.5,
+    -0.5,
+    -0.5,
+    0.5
+   ],
+   "size": [
+    0.033,
+    0.02
+   ]
+  },
+  {
+   "link": "link2",
+   "type": "capsule",
+   "pos": [
+    0.0,
+    -0.03387,
+    0.265
+   ],
+   "quat_xyzw": [
+    -0.5,
+    -0.5,
+    -0.5,
+    0.5
+   ],
+   "size": [
+    0.033,
+    0.025
+   ]
+  },
+  {
+   "link": "link3",
+   "type": "capsule",
+   "pos": [
+    -0.06,
+    -0.03493,
+    -0.14
+   ],
+   "quat_xyzw": [
+    0.0,
+    0.0,
+    -0.70711,
+    0.7071
+   ],
+   "size": [
+    0.034,
+    0.12
+   ]
+  },
+  {
+   "link": "link3",
+   "type": "capsule",
+   "pos": [
+    -0.06,
+    -0.03492,
+    -0.24
+   ],
+   "quat_xyzw": [
+    -0.5,
+    -0.5,
+    -0.5,
+    0.5
+   ],
+   "size": [
+    0.034,
+    0.015
+   ]
+  },
+  {
+   "link": "link4",
+   "type": "capsule",
+   "pos": [
+    -0.06,
+    0.03388,
+    -0.073
+   ],
+   "quat_xyzw": [
+    0.0,
+    -0.70711,
+    0.0,
+    0.70711
+   ],
+   "size": [
+    0.03,
+    0.015
+   ]
+  },
+  {
+   "link": "link5",
+   "type": "capsule",
+   "pos": [
+    0.0405,
+    0.0,
+    -0.025
+   ],
+   "quat_xyzw": [
+    0.0,
+    0.0,
+    -0.70711,
+    0.7071
+   ],
+   "size": [
+    0.03,
+    0.015
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "capsule",
+   "pos": [
+    0.024,
+    -0.06451,
+    -0.0245
+   ],
+   "quat_xyzw": [
+    0.0,
+    -0.70711,
+    0.0,
+    0.70711
+   ],
+   "size": [
+    0.01,
+    0.03
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "capsule",
+   "pos": [
+    0.00491,
+    -0.05451,
+    -0.045
+   ],
+   "quat_xyzw": [
+    -0.00437,
+    0.98304,
+    0.02361,
+    0.18181
+   ],
+   "size": [
+    0.01,
+    0.02
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "capsule",
+   "pos": [
+    0.02379,
+    -0.06451,
+    -0.01552
+   ],
+   "quat_xyzw": [
+    0.0,
+    0.99504,
+    0.09951,
+    0.0
+   ],
+   "size": [
+    0.01,
+    0.01
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "capsule",
+   "pos": [
+    0.00262,
+    -0.05702,
+    -0.039
+   ],
+   "quat_xyzw": [
+    -0.03998,
+    0.95927,
+    0.21614,
+    0.17742
+   ],
+   "size": [
+    0.003,
+    0.022
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "capsule",
+   "pos": [
+    0.04538,
+    -0.05702,
+    -0.039
+   ],
+   "quat_xyzw": [
+    -0.03998,
+    -0.95927,
+    -0.21614,
+    0.17742
+   ],
+   "size": [
+    0.003,
+    0.022
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "box",
+   "pos": [
+    0.00669,
+    -0.04887,
+    -0.04965
+   ],
+   "quat_xyzw": [
+    -0.00437,
+    0.98304,
+    0.02361,
+    0.18181
+   ],
+   "size": [
+    0.006,
+    0.002,
+    0.04
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "box",
+   "pos": [
+    0.04095,
+    -0.04883,
+    -0.05058
+   ],
+   "quat_xyzw": [
+    -0.00437,
+    -0.98304,
+    -0.02361,
+    0.18181
+   ],
+   "size": [
+    0.006,
+    0.002,
+    0.039
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "sphere",
+   "pos": [
+    0.0208,
+    -0.04491,
+    -0.08152
+   ],
+   "quat_xyzw": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "sphere",
+   "pos": [
+    0.0268,
+    -0.04491,
+    -0.08152
+   ],
+   "quat_xyzw": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "sphere",
+   "pos": [
+    0.01584,
+    -0.04491,
+    -0.07352
+   ],
+   "quat_xyzw": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "sphere",
+   "pos": [
+    0.03216,
+    -0.04491,
+    -0.07352
+   ],
+   "quat_xyzw": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "sphere",
+   "pos": [
+    0.01201,
+    -0.04491,
+    -0.06352
+   ],
+   "quat_xyzw": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  },
+  {
+   "link": "tip_left",
+   "type": "sphere",
+   "pos": [
+    0.03599,
+    -0.04491,
+    -0.06352
+   ],
+   "quat_xyzw": [
+    0.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "capsule",
+   "pos": [
+    -0.024,
+    0.06451,
+    -0.0245
+   ],
+   "quat_xyzw": [
+    0.70711,
+    0.0,
+    0.70711,
+    0.0
+   ],
+   "size": [
+    0.01,
+    0.03
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "capsule",
+   "pos": [
+    -0.00491,
+    0.05451,
+    -0.045
+   ],
+   "quat_xyzw": [
+    0.98304,
+    0.00437,
+    -0.18181,
+    0.02361
+   ],
+   "size": [
+    0.01,
+    0.02
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "capsule",
+   "pos": [
+    -0.02379,
+    0.06451,
+    -0.01552
+   ],
+   "quat_xyzw": [
+    0.99504,
+    0.0,
+    0.0,
+    0.09951
+   ],
+   "size": [
+    0.01,
+    0.01
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "capsule",
+   "pos": [
+    -0.00262,
+    0.05702,
+    -0.039
+   ],
+   "quat_xyzw": [
+    0.95927,
+    0.03998,
+    -0.17742,
+    0.21614
+   ],
+   "size": [
+    0.003,
+    0.022
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "capsule",
+   "pos": [
+    -0.04538,
+    0.05702,
+    -0.039
+   ],
+   "quat_xyzw": [
+    0.95927,
+    -0.03998,
+    0.17742,
+    0.21614
+   ],
+   "size": [
+    0.003,
+    0.022
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "box",
+   "pos": [
+    -0.00669,
+    0.04887,
+    -0.04965
+   ],
+   "quat_xyzw": [
+    0.98304,
+    0.00437,
+    -0.18181,
+    0.02361
+   ],
+   "size": [
+    0.006,
+    0.002,
+    0.04
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "box",
+   "pos": [
+    -0.04095,
+    0.04883,
+    -0.05058
+   ],
+   "quat_xyzw": [
+    0.98304,
+    -0.00437,
+    0.18181,
+    0.02361
+   ],
+   "size": [
+    0.006,
+    0.002,
+    0.039
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "sphere",
+   "pos": [
+    -0.0208,
+    0.04491,
+    -0.08152
+   ],
+   "quat_xyzw": [
+    -1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "sphere",
+   "pos": [
+    -0.0268,
+    0.04491,
+    -0.08152
+   ],
+   "quat_xyzw": [
+    -1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "sphere",
+   "pos": [
+    -0.01584,
+    0.04491,
+    -0.07352
+   ],
+   "quat_xyzw": [
+    -1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "sphere",
+   "pos": [
+    -0.03216,
+    0.04491,
+    -0.07352
+   ],
+   "quat_xyzw": [
+    -1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "sphere",
+   "pos": [
+    -0.01201,
+    0.04491,
+    -0.06352
+   ],
+   "quat_xyzw": [
+    -1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  },
+  {
+   "link": "tip_right",
+   "type": "sphere",
+   "pos": [
+    -0.03599,
+    0.04491,
+    -0.06352
+   ],
+   "quat_xyzw": [
+    -1.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "size": [
+    0.0006
+   ]
+  }
+ ]
+}

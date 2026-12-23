@@ -5,7 +5,7 @@ click an example for its `presets.toml`. *other* lists coupled presets (several 
 scene) and `none` (examples that build no physics solver).
 
 ✅ works · ⚠️ unstable · — unsupported · · untested. **Bold** is the example's default.
-104 examples, 1097 presets: 254 works, 7 unstable, 31 unsupported, 805 untested.
+105 examples, 1107 presets: 255 works, 7 unstable, 31 unsupported, 814 untested.
 
 
 ## 00_basics
@@ -137,6 +137,7 @@ scene) and `none` (examples that build no physics solver).
 | [robot_g1](shelf/07_articulations/robot_g1/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
 | [robot_policy](shelf/07_articulations/robot_policy/presets.toml) | · | · | ✅ | · | · | · | **✅** | · | · | · |  |
 | [robot_ur10](shelf/07_articulations/robot_ur10/presets.toml) | · | · | ✅ | · | · | · | **✅** | ✅ | · | · |  |
+| [robot_yam](shelf/07_articulations/robot_yam/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
 | [toaster](shelf/07_articulations/toaster/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
 | [toy_train](shelf/07_articulations/toy_train/presets.toml) | · | · | · | · | · | · | **✅** | · | · | · |  |
 
