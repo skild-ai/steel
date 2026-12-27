@@ -94,12 +94,20 @@ class Provenance(unittest.TestCase):
             "gpu": "OLD",
             "runner": "timing.py",
             "runner_sha256": workload_sha256(runners()["patch"]),
-            "rows": [{"ms": 99}],
+            "rows": [{"group": "patch", "ms": 99}],
         },
     }
 
     def test_unchanged_recording_keeps_its_cost_table(self):
         self.assertEqual(self.record("s1", "n1", self.OLD)["timing"], self.OLD["timing"])
+
+    def test_changed_group_with_same_runner_drops_the_cost_table(self):
+        self.assertEqual(runners()["velocity_iterations"], self.RUNNER)
+        other = {"group": "velocity_iterations"}
+        for rows in ([other], [{"group": "patch"}, other], [], [{"ms": 99}]):
+            with self.subTest(rows=rows):
+                stale = dict(self.OLD, timing=dict(self.OLD["timing"], rows=rows))
+                self.assertNotIn("timing", self.record("s1", "n1", stale))
 
     def test_changed_script_drops_the_cost_table(self):
         self.assertNotIn("timing", self.record("s2", "n1", self.OLD))

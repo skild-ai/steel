@@ -14,7 +14,7 @@ sys.path.insert(0, str(TOOLS.parent))
 
 from source_hash import source_bytes, source_sha256  # noqa: E402
 
-__all__ = ["runners", "source_sha256", "workload_sha256"]
+__all__ = ["rows_match_group", "runners", "source_sha256", "workload_sha256"]
 
 
 def runners():
@@ -40,6 +40,14 @@ def runners():
                     )
                 out[key] = path
     return out
+
+
+def rows_match_group(timing, group):
+    """A runner can measure several groups, but each cost table is for just one."""
+    rows = timing.get("rows") if isinstance(timing, dict) else None
+    return isinstance(rows, list) and bool(rows) and all(
+        isinstance(row, dict) and row.get("group") == group for row in rows
+    )
 
 
 def workload_sha256(runner):
