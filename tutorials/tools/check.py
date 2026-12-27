@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 import tomllib
-from timing_groups import runners, source_sha256
+from timing_groups import rows_match_group, runners, source_sha256
 
 TUTORIALS = Path(__file__).resolve().parent.parent
 TIMING_RUNNERS = runners()
@@ -83,9 +83,9 @@ def main():
             errors.append(
                 f"{tid}: no tools/timing*.py runner defines group {meta['timing'].get('group')}"
             )
-        if "timing" in meta and "timing" not in rec:
+        elif "timing" in meta and not rows_match_group(rec.get("timing"), meta["timing"]["group"]):
             errors.append(
-                f"{tid}: [timing] is set but the recording has no cost rows; record with --timing"
+                f"{tid}: expected cost rows for {meta['timing']['group']}; record with --timing"
             )
         if args.poses:
             errors += [f"{tid}: {e}" for e in check_poses(rec)]

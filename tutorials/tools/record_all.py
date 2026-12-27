@@ -10,8 +10,8 @@ Runs every tutorial in ``tutorials/index.toml`` (or only the given ids) from the
 in the active Python environment, which needs the Newton build the docs describe. ``--timing`` also
 runs the timing runner (``tools/timing*.py``) of every ``[timing]`` group and stores the cost rows,
 with the Newton commit and runner hash they were measured with, in the recordings. Without it, a
-recording keeps its old cost rows only if its script, the Newton commit and the timed workload are
-unchanged.
+recording keeps its old cost rows only if its script, the Newton commit, the selected timing group
+and the timed workload are unchanged.
 """
 
 import argparse
@@ -24,7 +24,7 @@ import tempfile
 from pathlib import Path
 
 import tomllib
-from timing_groups import runners, workload_sha256
+from timing_groups import rows_match_group, runners, workload_sha256
 
 TUTORIALS = Path(__file__).resolve().parent.parent
 
@@ -83,13 +83,15 @@ def main():
 
 
 def timing_current(meta, timing):
-    """Whether a stored cost table came from the current runner, timing.py and scene scripts.
+    """Whether a stored cost table came from the selected group and current workload.
     Tables without that provenance are not reused."""
     if not timing or "timing" not in meta or "runner_sha256" not in timing:
         return False
-    runner = runners().get(meta["timing"]["group"])
+    group = meta["timing"]["group"]
+    runner = runners().get(group)
     return (
         runner is not None
+        and rows_match_group(timing, group)
         and timing.get("runner") == runner.name
         and (timing["runner_sha256"] == workload_sha256(runner))
     )
