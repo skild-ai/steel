@@ -112,8 +112,11 @@ def parse_override(text: str) -> tuple[str, Any]:
         raise PresetError(f"--set expects section.key=value, got {text!r}")
     key, raw = text.split("=", 1)
     key = key.strip()
-    if key.split(".", 1)[0] not in (*SECTIONS, "entries"):
+    section, _, name = key.partition(".")
+    if section not in (*SECTIONS, "entries"):
         raise PresetError(f"--set key must start with one of {SECTIONS}, got {key!r}")
+    if not name:
+        raise PresetError(f"--set expects section.key=value, got {text!r}")
     try:
         value = tomllib.loads(f"v = {raw}")["v"]
     except tomllib.TOMLDecodeError:
