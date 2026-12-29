@@ -103,6 +103,13 @@ def test_other_solvers_refuse_overrides(fake_newton):
         kamino.make_config(model=None)
 
 
+def test_set_needs_a_key_inside_the_section():
+    assert presets.parse_override("solver.iterations=8") == ("solver.iterations", 8)
+    for text in ("solver=mujoco", "solver.=8", "entries=1"):
+        with pytest.raises(presets.PresetError, match="expects section.key=value"):
+            presets.parse_override(text)
+
+
 def test_shipped_presets_use_known_keys():
     used = set()
     for path in SHELF.glob("*/*/presets.toml"):
